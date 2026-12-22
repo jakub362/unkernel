@@ -13,7 +13,8 @@ export const sessionEnv = (id: string) => `/run/user/$(id -u)/kw-session-${id}`;
 /**
  * `./session.sh ID CMD [ARGS...]` (an app file, mode 0o755), started inside
  * the session's bus and with its display set: writes the file, runs CMD (the
- * session) and removes the file at its end.
+ * session) and removes the file at its end. KW_READY=NAME: the file comes
+ * once a process of that name runs.
  */
 export const SESSION_SH = `#!/bin/sh
 # Say how to open windows in this session (the page's Settings, Desktop:
@@ -22,7 +23,7 @@ f=/run/user/$(id -u)/kw-session-$1
 export KW_SESSION=$1
 shift
 {
-	echo "export KW_SESSION='$KW_SESSION' DBUS_SESSION_BUS_ADDRESS='$DBUS_SESSION_BUS_ADDRESS' XDG_CURRENT_DESKTOP='$XDG_CURRENT_DESKTOP'"
+	echo "export KW_SESSION='$KW_SESSION' XDG_RUNTIME_DIR='$XDG_RUNTIME_DIR' DBUS_SESSION_BUS_ADDRESS='$DBUS_SESSION_BUS_ADDRESS' XDG_CURRENT_DESKTOP='$XDG_CURRENT_DESKTOP'"
 	if [ -n "\${WAYLAND_DISPLAY:-}" ]; then
 		echo "export WAYLAND_DISPLAY='$WAYLAND_DISPLAY' KW_SESSION_TYPE=wayland; unset DISPLAY"
 	else
@@ -30,8 +31,13 @@ shift
 		echo "export DISPLAY='$DISPLAY' KW_SESSION_TYPE=x11 XDG_SESSION_TYPE=x11 GDK_BACKEND=x11 QT_QPA_PLATFORM=xcb SDL_VIDEODRIVER=x11 ELECTRON_OZONE_PLATFORM_HINT=x11"
 	fi
 } > "$f.new"
-mv "$f.new" "$f"
-trap 'rm -f "$f"' EXIT
+# Only once the desktop is up (its process KW_READY): windows need its window manager.
+{
+	i=0
+	while [ -n "\${KW_READY:-}" ] && [ $i -lt 300 ] && ! pgrep -x "$KW_READY" >/dev/null; do i=$((i + 1)); sleep 1; done
+	mv "$f.new" "$f"
+} &
+trap 'rm -f "$f" "$f.new"' EXIT
 trap 'exit 130' INT TERM HUP
 "$@"
 `;

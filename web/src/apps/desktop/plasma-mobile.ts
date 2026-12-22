@@ -20,6 +20,8 @@ export QT_QPA_PLATFORMTHEME=KDE QT_QUICK_CONTROLS_STYLE=org.kde.breeze QT_QUICK_
 export QT_ENABLE_GLYPH_CACHE_WORKAROUND=1 PLASMA_PLATFORM=phone:handset PLASMA_DEFAULT_SHELL=org.kde.plasma.mobileshell
 export XDG_CONFIG_DIRS="$HOME/.config/plasma-mobile:/etc/xdg\${XDG_CONFIG_DIRS:+:$XDG_CONFIG_DIRS}"
 cd "$(dirname "$0")"
+# No welcome wizard: its questions are the phone's (Wi-Fi, mobile data).
+grep -qs wizardRun "$HOME/.config/plasmamobilerc" || printf '[InitialStart]\\nwizardRun=true\\n' >> "$HOME/.config/plasmamobilerc"
 QT_QPA_PLATFORM=offscreen plasma-mobile-envmanager --apply-settings
 # Once the shell is up, the session's file for other apps (session.sh), with
 # the inner display from the shell's environment.
@@ -31,7 +33,13 @@ QT_QPA_PLATFORM=offscreen plasma-mobile-envmanager --apply-settings
 		WAYLAND_DISPLAY=$d exec ./session.sh plasma-mobile tail --pid=$p -f /dev/null
 	done
 ) &
-startplasma-wayland --width "$1" --height "$2" --xwayland --inputmethod maliit-keyboard
+# plasma_session starts KWin by name, without a size: bin/ comes first.
+export KW_WIDTH=$1 KW_HEIGHT=$2 PATH="$PWD/bin:$PATH"
+startplasma-wayland
+`;
+
+const KWIN_SH = `#!/bin/sh
+exec /usr/bin/kwin_wayland_wrapper --width "$KW_WIDTH" --height "$KW_HEIGHT" --inputmethod maliit-keyboard "$@"
 `;
 
 /** A phone's size, no larger than the workspace (less a title bar). */
@@ -49,11 +57,12 @@ export default {
 	colors: ["#22d3ee", "#1d4ed8"],
 	needs: { net: true, wayland: true },
 	session: true,
-	waylandIds: ["org.kde.kwin_wayland", "kwin_wayland"],
+	waylandIds: ["org.kde.kwin_wayland"],
 	packages: { debian: ["plasma-mobile", "kwin-wayland", "xwayland", "breeze", "breeze-icon-theme", "dbus-daemon", "procps", "fonts-dejavu-core"] },
 	files: {
 		"session.sh": { content: SESSION_SH, mode: 0o755 },
 		"setup.sh": { content: SETUP_SH, mode: 0o755 },
+		"bin/kwin_wayland_wrapper": { content: KWIN_SH, mode: 0o755 },
 		"mobile.sh": { content: MOBILE_SH, mode: 0o755 },
 	},
 	// Read when it launches (run.sh): the size for the workspace then.

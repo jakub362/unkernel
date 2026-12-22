@@ -88,5 +88,5 @@ export default {
 		"panel.sh": { content: PANEL_SH, mode: 0o755 },
 		"kde.sh": { content: KDE_SH, mode: 0o755 },
 	},
-	commands: [XWL_PREP, "./setup.sh", "XWL_ROOTFUL=1 XDG_CURRENT_DESKTOP=KDE ./xwl.sh -g 1280x800 dbus-run-session -- ./session.sh kde ./kde.sh"],
+	commands: [XWL_PREP, "./setup.sh", "XWL_ROOTFUL=1 XDG_CURRENT_DESKTOP=KDE KW_READY=plasmashell ./xwl.sh -g 1280x800 dbus-run-session -- ./session.sh kde ./kde.sh"],
 } satisfies TerminalApp;

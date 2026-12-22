@@ -676,6 +676,12 @@ async function start(vm: KernelHandle, d: TerminalApp, dir: string): Promise<voi
 		starting.delete(d.id); // the terminal is listed from here on
 		const info = await opened;
 		if (wayland && d.terminal === "window" && info.window) wm.minimize(info.window);
+		// In a desktop session no window of its own maps on the page: show the session's.
+		if (session) {
+			const [{ APPS }, { appWindow }] = await Promise.all([import("./apps/index.ts"), import("./appwindows.ts")]);
+			const s = sessionFor(d, APPS), w = s && appWindow(APPS.find((a) => a.id === s.id)!);
+			if (w) wm.focus(w.id);
+		}
 	} finally {
 		starting.delete(d.id);
 	}

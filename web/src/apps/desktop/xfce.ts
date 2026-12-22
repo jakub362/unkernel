@@ -57,5 +57,5 @@ export default {
 			'  </property>\n' +
 			"</channel>\n",
 	},
-	commands: [XWL_PREP, "./setup.sh", "XWL_ROOTFUL=1 XDG_CURRENT_DESKTOP=XFCE ./xwl.sh -g 1280x800 dbus-run-session -- ./session.sh xfce xfce4-session"],
+	commands: [XWL_PREP, "./setup.sh", "XWL_ROOTFUL=1 XDG_CURRENT_DESKTOP=XFCE KW_READY=xfce4-panel ./xwl.sh -g 1280x800 dbus-run-session -- ./session.sh xfce xfce4-session"],
 } satisfies TerminalApp;
