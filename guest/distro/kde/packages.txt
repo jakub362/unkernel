@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 jakub362 <jakub362@users.noreply.github.com>
+# The packages of the KDE image (build.sh), without recommends.
+
+# What the Debian image has (guest/distro/debian/build.sh DEBIAN_PACKAGES).
+curl wget ca-certificates unzip procps less vim-tiny xz-utils zstd iproute2 htop tmux sudo libatomic1 sysv-rc dbus-daemon libxcb-cursor0 libfontconfig1
+# X on the page: the window Plasma runs in (web/src/apps/shared/xwl.ts).
+xwayland xauth libdecor-0-plugin-1-gtk
+# Plasma.
+plasma-desktop plasma-workspace plasma-workspace-wallpapers kwin-x11 systemsettings plasma-pa plasma-systemmonitor kinfocenter plasma-discover
+breeze breeze-icon-theme breeze-cursor-theme breeze-gtk-theme kde-config-gtk-style dbus dbus-x11 polkitd
+# Its applications.
+konsole dolphin kate gwenview okular ark kde-spectacle kcalc kcharselect kolourpaint elisa
+firefox-esr firefox-esr-l10n-pl
+libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-qt6 libreoffice-l10n-pl
+# Plasma Mobile.
+plasma-mobile kwin-wayland
+# Games.
+kmines kpat ksudoku kblocks kbounce kapman kbreakout granatier bovo katomic klines kreversi ksnakeduel kolf supertux
+# Fonts, languages, GL.
+fonts-dejavu-core fonts-noto-color-emoji locales mesa-utils libgl1-mesa-dri

@@ -88,6 +88,8 @@ import { isHeld, isRunning, ui$ } from "./store.ts";
 import { selectTerminal } from "./terminals.ts";
 import { webBluetoothBlocker, webSerialBlocker, type KernelHandle } from "./sdk.ts";
 import { SUDO_SH } from "./sudo.ts";
+import { sessionEnv } from "./apps/session.ts";
+import { sessionFor, waitSessionSh } from "./session-apps.ts";
 import { termWindow } from "./termtabs.ts";
 import { startTransfer } from "./transfers.ts";
 import { wm } from "./wm.ts";
@@ -534,10 +536,12 @@ async function prepare(vm: KernelHandle, d: TerminalApp, dir: string, ctl: Insta
 // Runs in an app's window as `sh -lc WRAP_SH sh DIR SHOWN [close]`: run.sh in DIR
 // (relative to ~, or absolute; SHOWN is how to print it), then the login
 // shell, or with "close" nothing more when run.sh ended with status 0 (the
-// terminal goes).
+// terminal goes). A fourth argument is a desktop session's file (apps/session.ts),
+// read first: the app opens there.
 // The INT trap (a handler, reset in children) keeps this shell alive
 // when Ctrl-C stops run.sh.
 const WRAP_SH = `trap : INT
+[ -z "$4" ] || . "$4"
 printf '\\033[90m$ cd %s && ./run.sh\\033[0m\\n' "$2"
 cd && cd "$1" && ./run.sh
 s=$?
@@ -631,18 +635,42 @@ export async function launch(d: AppDef): Promise<void> {
 	}
 }
 
+/** How long an app waits for the desktop session it opens in (KDE Plasma's first start on a slow machine). */
+const SESSION_WAIT_S = 300;
+
+/**
+ * The file of the desktop session `d` opens in (session-apps.ts), started
+ * first when it does not run; undefined: the page's own windows, also when
+ * the session cannot run here or did not come up (a toast says so).
+ */
+async function openSession(vm: KernelHandle, d: TerminalApp): Promise<string | undefined> {
+	const s = sessionFor(d, (await import("./apps/index.ts")).APPS);
+	if (!s) return undefined;
+	const why = unavailable(s);
+	if (why) { KW.ui!.toast(`${s.title}: ${why}; ${d.title} opens on the page`); return undefined; }
+	const up = async (seconds: number) => (await vm.exec("/bin/sh", ["-c", waitSessionSh(s.id), "sh", String(seconds)])).exitCode === 0;
+	if (!(await up(0))) {
+		KW.ui!.toast(`${d.title} opens once ${s.title} is up`);
+		await launch(s);
+		if (!appTerminal(s) || !(await up(SESSION_WAIT_S))) { KW.ui!.toast(`${s.title} did not start; ${d.title} opens on the page`); return undefined; }
+	}
+	const uid = (await vm.exec("/bin/sh", ["-c", `echo "${sessionEnv(s.id)}"`])).stdout.trim();
+	return uid || undefined;
+}
+
 /** Step 3 and 4 at the top of this file: the app's terminal, then its ports. */
 async function start(vm: KernelHandle, d: TerminalApp, dir: string): Promise<void> {
 	const ui = KW.ui!;
 	starting.add(d.id);
 	const wayland = !!d.needs?.wayland;
 	try {
+		const session = await openSession(vm, d);
 		// sh -l, so run.sh gets the login environment (PATH, the apk hooks).
 		// An app whose terminal is the app itself (terminal: "window") gets a Terminal window of its own.
 		// A Wayland app's terminal is only its log: it closes with the app when run.sh ends well (WRAP_SH's "close"), and stays after a failure.
 		// A Wayland app's window is the app, but it can take a while to appear: its terminal (the log) shows until then, and the window takes the focus when it maps.
 		const opened = KW.windows!.open({
-			name: d.id, file: "/bin/sh", args: ["-lc", WRAP_SH, "sh", dir.replace(/^~\//, ""), dir, ...(wayland ? ["close"] : [])],
+			name: d.id, file: "/bin/sh", args: ["-lc", WRAP_SH, "sh", dir.replace(/^~\//, ""), dir, wayland ? "close" : "", session ?? ""],
 			window: d.terminal === "window" ? "new" : undefined,
 		});
 		starting.delete(d.id); // the terminal is listed from here on

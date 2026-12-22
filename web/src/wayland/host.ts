@@ -82,7 +82,7 @@
 //   app decides (it may ask first), and the window goes when it unmaps.
 // - The store's Wayland windows (store.ts wayland): wland's list.
 import { appMeta, WAYLAND, waylandApp } from "../appwindows.ts";
-import type { AppMeta } from "../apps/types.ts";
+import { isPageApp, type AppMeta } from "../apps/types.ts";
 import { DesktopIcon } from "../components/icons.tsx";
 import { ui$, type WaylandWindow } from "../store.ts";
 import { DEFAULT_H, DEFAULT_W, snapGeom, wm, wm$, type Edge, type WmState, type WmWindow } from "../wm.ts";
@@ -220,7 +220,8 @@ export function createHost(popupRole: number): Host {
 	function describe(w: ViewWindow): { title: string; meta: AppMeta; sig: string } {
 		const appId = w.appId, app = appId ? waylandApp(appId) : undefined;
 		// wland names an untitled window by its key.
-		const title = (w.title && w.title !== w.key ? w.title : "") || app?.title || appId || "Wayland window";
+		const own = app && !isPageApp(app) && app.session ? "" : w.title; // a session's: "Xwayland on :2"
+		const title = (own && own !== w.key ? own : "") || app?.title || appId || "Wayland window";
 		if (app) return { title, meta: appMeta(app), sig: `${title}\n${app.id}` };
 		if (!appId) return { title, meta: { id: WAYLAND, title, glyph: DesktopIcon }, sig: title };
 		const icon = guestIcon(appId);

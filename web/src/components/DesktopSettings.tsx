@@ -20,10 +20,12 @@ import {
 	DIM_MAX, PHOTOS, PRESETS, keepRandom, morePhotos, nextRandom, photoLink, setBlur, setDim, setWallpaper, thumbUrl, useDesktop, wallpaperKey,
 	type Photo, type Wallpaper,
 } from "../desktop.ts";
+import { APPS } from "../apps/index.ts";
 import { useAppVisible } from "../sysapps.ts";
+import { sessionApps, setSession, useSession } from "../session-apps.ts";
 import { H3, useSection } from "./AppShell.tsx";
 import { PinIcon, ShuffleIcon } from "./icons.tsx";
-import { DesktopTheme, Theme } from "./Options.tsx";
+import { DesktopTheme, Radio, Theme } from "./Options.tsx";
 
 /** The default wallpaper in a thumbnail: style.css's #app gradient and #desktop mark. */
 const DEFAULT_THUMB = {
@@ -36,12 +38,31 @@ export function DesktopSettings() {
 		<>
 			<DesktopTheme />
 			<Theme />
+			<OpenAppsIn />
 			<H3>Wallpaper</H3>
 			<Builtins />
 			<H3>Photos</H3>
 			<Photos />
 			<PhotoOptions />
 		</>
+	);
+}
+
+/** Where apps that can open in a desktop session do (session-apps.ts). */
+function OpenAppsIn() {
+	const id = useSession();
+	const inside = APPS.filter((a) => "inSession" in a && a.inSession).map((a) => a.title);
+	return (
+		<fieldset className="mt-5 flex max-w-sm flex-col gap-1.5" aria-describedby="opt-session-note">
+			<legend className="mb-1.5 text-[11.5px] text-faint">Open apps in</legend>
+			<div className="flex flex-wrap gap-x-5 gap-y-1" role="radiogroup" id="opt-session">
+				<Radio id="opt-session-page" value="" current={id} label="This page" onPick={() => setSession("")} />
+				{sessionApps(APPS).map((a) => <Radio key={a.id} id={`opt-session-${a.id}`} value={a.id} current={id} label={a.title} onPick={() => setSession(a.id)} />)}
+			</div>
+			<small id="opt-session-note" className="text-[11.5px] text-faint">
+				The desktop starts (and installs) with the first app. For {inside.join(", ")}; the others need the page's GPU and stay on the page.
+			</small>
+		</fieldset>
 	);
 }
 

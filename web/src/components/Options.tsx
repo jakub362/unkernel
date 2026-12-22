@@ -29,8 +29,7 @@
 // values nextSettings() reads.
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from "react";
 import { AUTO_SUSPEND_CHOICES, autoSuspendLabel } from "../autosuspend.ts";
-import { DATA_SIZE_DEFAULT, DATA_SIZE_UNCAPPED, DEFAULT_CMDLINE, dataSizeCap, DEFAULT_DISTRO, DISTROS_OFFERED, GL_DISTROS, VK_DISTROS, ZRAM_AUTO_MAX_MIB, swapDefault, swapFileMiB } from "../config.ts";
-import { capitalize } from "../format.ts";
+import { DATA_SIZE_DEFAULT, DATA_SIZE_UNCAPPED, DEFAULT_CMDLINE, dataSizeCap, DEFAULT_DISTRO, DISTROS_OFFERED, distroFamily, distroTitle, GL_DISTROS, VK_DISTROS, ZRAM_AUTO_MAX_MIB, swapDefault, swapFileMiB } from "../config.ts";
 import { KW } from "../kw.ts";
 import { useStore, type Options as Opts } from "../store.ts";
 import { autoFont } from "../ui.ts";
@@ -101,7 +100,7 @@ export function Check({ id, name, on, off, value, label, note, forced, blocked }
 }
 
 /** (•) one of several; `detail` in a quieter tone after the label; `onPick` for a radio without a name (no option). */
-function Radio({ id, name, value, current, label, detail, onPick }: { id: string; name?: FieldName; value: string; current: string; label: string; detail?: string; onPick?: () => void }) {
+export function Radio({ id, name, value, current, label, detail, onPick }: { id: string; name?: FieldName; value: string; current: string; label: string; detail?: string; onPick?: () => void }) {
 	const checked = value === current;
 	return (
 		<label className="flex cursor-pointer items-center gap-1.5 text-muted select-none hover:text-fg">
@@ -271,7 +270,7 @@ export function DistroOptions() {
 	const o = useStore((s) => s.options);
 	// Distro: the images (debian first) and none, the base shell.
 	const mib1 = (n: number) => `${(n / 1048576).toFixed(n < 10485760 ? 1 : 0)} MiB`;
-	const distros = [...DISTROS_OFFERED.map((d) => ({ value: d.name, label: capitalize(d.name), title: `${d.url}, ${mib1(d.size)}, streamed` })),
+	const distros = [...DISTROS_OFFERED.map((d) => ({ value: d.name, label: distroTitle(d.name), title: `${d.url}, ${mib1(d.size)}, streamed` })),
 		{ value: "none", label: "None (base shell)", title: "no distro image: the base initramfs's busybox shell" }];
 	const distroNote = cfg.distroWhy ? `${cfg.distroWhy}.`
 		: `A read-only image under the root overlay; its changes are kept per distro on the data disk. Default ${DEFAULT_DISTRO}.`;
@@ -443,11 +442,11 @@ export function DisplayOptions() {
 	const cfg = KW.config;
 	const o = useStore((s) => s.options);
 	// Guest GL: Debian only, and only where the page has the renderer and WebGL2.
-	const glOff = cfg.glBlocked ?? (GL_DISTROS.includes(o.distro) ? null : `${GL_DISTROS.join(", ")} only (its Mesa has the virgl driver)`);
+	const glOff = cfg.glBlocked ?? (GL_DISTROS.includes(distroFamily(o.distro)) ? null : `${GL_DISTROS.join(", ")} only (its Mesa has the virgl driver)`);
 	const glNote = glOff ? `Off: ${glOff}` : cfg.glWhy ? `This boot runs without it: ${cfg.glWhy}`
 		: "guest Mesa on this browser's WebGL2 (virgl), through /dev/dri (virtio-gpu); loaded on first use";
 	// Guest Vulkan: Debian only, and only where the page has the translator and WebGPU.
-	const vkOff = cfg.vkBlocked ?? (VK_DISTROS.includes(o.distro) ? null : `${VK_DISTROS.join(", ")} only`);
+	const vkOff = cfg.vkBlocked ?? (VK_DISTROS.includes(distroFamily(o.distro)) ? null : `${VK_DISTROS.join(", ")} only`);
 	const vkNote = vkOff ? `Off: ${vkOff}` : cfg.vkWhy ? `This boot runs without it: ${cfg.vkWhy}`
 		: "Vulkan 1.0 in the guest on this browser's WebGPU (kwvk); loaded on first use";
 	return (

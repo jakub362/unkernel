@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 jakub362 <jakub362@users.noreply.github.com>
+
+// unkernel: the image's user has no password (sudo asks for none either),
+// so Discover, System Settings and the like must not ask for one.
+polkit.addRule(function (action, subject) {
+	if (subject.isInGroup("sudo")) return polkit.Result.YES;
+});

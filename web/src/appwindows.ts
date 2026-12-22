@@ -64,6 +64,11 @@ const BY_WL_ID = new Map(APPS.flatMap((a) => (isPageApp(a) ? [] : [a.id, ...(a.w
  */
 export function waylandApp(appId: string): App | undefined {
 	const id = appId.toLowerCase(), parts = id.split(".");
+	// A desktop session's window is Xwayland's: the session that runs.
+	if (id === "org.freedesktop.xwayland") {
+		const session = termTabs$.get().terms.map((t) => BY_ID.get(t.name ?? "")).find((a) => a && !isPageApp(a) && a.session);
+		if (session) return session;
+	}
 	return BY_WL_ID.get(id) ?? (parts.length > 2 ? BY_WL_ID.get(parts[parts.length - 1]!) : undefined);
 }
 

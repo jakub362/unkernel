@@ -164,6 +164,15 @@ export interface TerminalApp extends AppBase {
 	 * such a window stands for this app (appwindows.ts waylandApp()).
 	 */
 	waylandIds?: string[];
+	/** It is a desktop session other apps can open in (session.ts): its commands run SESSION_SH with its id. */
+	session?: boolean;
+	/**
+	 * It can open in a desktop session chosen in Settings (Desktop, Open
+	 * apps in) instead of on the page: a toolkit app with an X11 and a
+	 * Wayland backend that does well without the page's GPU, which X
+	 * sessions do not have.
+	 */
+	inSession?: boolean;
 }
 
 /**

@@ -241,6 +241,13 @@ export interface DistroEntry {
 	imageId?: string;
 }
 
+/** Images made from another distro, which they stay for apps (package names, what the page offers on it): name to distro. */
+const DISTRO_FAMILY: Readonly<Record<string, string>> = { kde: "debian" };
+/** The distro an image is one of: its own name, or for the KDE image (guest/distro/kde) debian. */
+export const distroFamily = (name: string) => DISTRO_FAMILY[name] ?? name;
+/** An image's name as text shows it. */
+export const distroTitle = (name: string) => name === "kde" ? "KDE" : name.charAt(0).toUpperCase() + name.slice(1);
+
 /** The images offered, debian first. */
 export const DISTROS_OFFERED: readonly DistroEntry[] = DISTROS;
 /** The ?distro= default. */
@@ -340,7 +347,7 @@ export interface Config {
 	distroParam: string;
 	/** Why this load does not boot what ?distro= asked for, or null. */
 	distroWhy: string | null;
-	/** The user space this load runs: the image's name ("alpine", "debian", ...), or "none" (the base shell). */
+	/** The distro this load runs ("alpine", "debian": distroFamily() of the image's name), or "none" (the base shell). */
 	guest: string;
 	/** ?append= as given, or null (the kernel bundle's own command line then, boot.ts). */
 	append: string | null;
@@ -755,12 +762,12 @@ export function readConfig(search: string = location.search, saved: Record<strin
 	const glAsked = params.has("gl");
 	const glParam = glAsked ? params.get("gl") === "1" : glDefault(params.get("display") !== "0");
 	const glBlocked = glBlocker();
-	const glWhy = !glParam ? null : glBlocked ?? (GL_DISTROS.includes(distro?.name ?? "none") ? null : `guest GL needs ${GL_DISTROS.join(" or ")} (its Mesa has the virgl driver), not ${distro?.name ?? "the base shell"}`);
+	const glWhy = !glParam ? null : glBlocked ?? (GL_DISTROS.includes(distroFamily(distro?.name ?? "none")) ? null : `guest GL needs ${GL_DISTROS.join(" or ")} (its Mesa has the virgl driver), not ${distro?.name ?? "the base shell"}`);
 	// Guest Vulkan: on by default where WebGPU is (the renderer loads on the guest's first Vulkan instance).
 	const vkAsked = params.has("vk");
 	const vkParam = vkAsked ? params.get("vk") === "1" : true;
 	const vkBlocked = vkBlocker();
-	const vkWhy = !vkParam ? null : vkBlocked ?? (VK_DISTROS.includes(distro?.name ?? "none") ? null : `guest Vulkan needs ${VK_DISTROS.join(" or ")}, not ${distro?.name ?? "the base shell"}`);
+	const vkWhy = !vkParam ? null : vkBlocked ?? (VK_DISTROS.includes(distroFamily(distro?.name ?? "none")) ? null : `guest Vulkan needs ${VK_DISTROS.join(" or ")}, not ${distro?.name ?? "the base shell"}`);
 	// Tailscale: off by default, and only with the network. The URL may turn it off, but turning it
 	// on or changing its login server or key needs the user (tailscaleAsk): such a load starts no node.
 	const tsOn = (p: { get(k: string): string | null }) => p.get("tailscale") === "1";
@@ -787,7 +794,7 @@ export function readConfig(search: string = location.search, saved: Record<strin
 		distro,
 		distroParam,
 		distroWhy,
-		guest: distro?.name ?? "none",
+		guest: distroFamily(distro?.name ?? "none"),
 		append: append || null,
 		memMiB,
 		memWhy: fixed ? `set to ${memParam} MiB` : auto.why,
@@ -860,7 +867,7 @@ export function readConfig(search: string = location.search, saved: Record<strin
 		vkWhy,
 		shm: url.get("shm") !== "0",
 		wlGpu: url.get("wlgpu") !== "0",
-		va: url.get("va") !== "0" && distro?.name === "debian" && typeof (globalThis as { VideoDecoder?: unknown }).VideoDecoder === "function" ? (url.get("va") === "cpu" ? { upload: "cpu" } : true) : false,
+		va: url.get("va") !== "0" && distroFamily(distro?.name ?? "none") === "debian" && typeof (globalThis as { VideoDecoder?: unknown }).VideoDecoder === "function" ? (url.get("va") === "cpu" ? { upload: "cpu" } : true) : false,
 		mobile,
 		coarse,
 		mobileUA,

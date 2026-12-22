@@ -29,11 +29,11 @@ import "@wterm/dom/src/terminal.css";
 import { WTerm } from "@wterm/dom";
 import { prefetchApkIndexes } from "./apk.ts";
 import { AUTO_SUSPEND_HOLD_MS, AutoSuspend, AutoSuspendSkip, LEAVE_OFFER_MS, LEAVE_STAYED_MS, Pause, SuspendSaveError, allowLeave, autoSuspendLabel, pageLeaving, quietStart, resumeAskedFor, resumeChoice, resumedNote, sessionRoom, wantLeavePrompt, type SuspendFacts } from "./autosuspend.ts";
-import { CPUS_ONCE_KEY, GL_DISTROS, INLINE_ONCE_KEY, REPO, UP_ONCE_KEY, dataSizeCap, swapCmdline, vkAdapterBlocker } from "./config.ts";
+import { CPUS_ONCE_KEY, GL_DISTROS, INLINE_ONCE_KEY, REPO, UP_ONCE_KEY, dataSizeCap, distroTitle, swapCmdline, vkAdapterBlocker } from "./config.ts";
 import { OTHER_TAB, attachDataDisk, dataStores, detachDataDisk, diskLockFreed, downloadKwsparse, exportDataDisk, importDataDisk, resetDataDisk, resetOpfsDataDisk, runDataJob, storageState, acquireDiskLock, type DataAttach, type DiskLock } from "./data.ts";
 import { createDisplayUi } from "./display.ts";
 import { isPageChrome, ownsKeys } from "./focus.ts";
-import { agoSince, capitalize, fmtMiB, fmtS, fmtSize, plural } from "./format.ts";
+import { agoSince, fmtMiB, fmtS, fmtSize, plural } from "./format.ts";
 import { KW } from "./kw.ts";
 import { showcaseFromUrl, waitPort } from "./launcher.ts";
 import { browserNet, browserNetSpec } from "./net.ts";
@@ -811,7 +811,7 @@ export function start(): void {
 				unquiet(); // not the resume asked for (a fresh boot): its lines after all
 				// Two steps: the kernel until it runs /init, then the base mounting the
 				// distro image (its first blocks come over HTTP) and the distro's init.
-				const user = cfg.distro ? capitalize(cfg.guest) : "the base shell";
+				const user = cfg.distro ? distroTitle(cfg.distro.name) : "the base shell";
 				write(okLine(`Started Linux${cmdlineNote()}`, ui.stageTime("boot")) + "\r\n" +
 					okLine(`Started ${user}`, ui.stageTime("userspace")) + "\r\n\r\n" + intro() + "\r\n" + replay);
 			}
@@ -1502,7 +1502,7 @@ export function start(): void {
 	/** The image as the host read it (its superblock), as a boot line and the Distro row. */
 	function showDistro(info: { fs: string; size: number; label: string; uuid: string }, ms: number | null) {
 		if (!distro) return;
-		ok(`Attached the ${capitalize(distro.name)} image (${fmtMiB(info.size)}, streamed)`, ms);
+		ok(`Attached the ${distroTitle(distro.name)} image (${fmtMiB(info.size)}, streamed)`, ms);
 		ui.check("distro", "Distro", cfg.distroWhy ? "warn" : "pass", distro.name, `${cfg.distroWhy ? `${cfg.distroWhy}; ` : ""}${distro.url}: ${info.fs}, ${fmtMiB(info.size)}, label ${info.label}, uuid ${info.uuid}; read-only /dev/wda, read with Range requests as the guest needs it`);
 		ui.hostLog(`[host] distro: ${distro.url} (${info.fs}, ${info.size} bytes, uuid ${info.uuid})${ms != null ? ` opened in ${fmtS(ms)}` : ""}`);
 	}
@@ -2226,7 +2226,7 @@ export function start(): void {
 		console.error(e);
 		stopTerminals("the boot failed");
 		unquiet();
-		failed(e.kind === "distro" ? `Open the ${cfg.guest} image` : STEP[e.stageId ?? ""] ?? "Boot");
+		failed(e.kind === "distro" ? `Open the ${cfg.distro?.name ?? cfg.guest} image` : STEP[e.stageId ?? ""] ?? "Boot");
 		if (e.stageId) ui.stage(e.stageId, "fail", e.message);
 		const titles: Record<string, string> = { fetch: "Download failed", compile: "Kernel failed to compile", memory: "Not enough memory", boot: "Boot failed", terminal: "The terminal failed to start",
 			worker: "Worker mode cannot run in this browser", distro: "The distro image could not be opened" };

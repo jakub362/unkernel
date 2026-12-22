@@ -10,6 +10,7 @@
 // dialog), xfwm4's compositor off (it would draw in software here: X has no
 // GPU GL), Adwaita dark like the page. Log Out ends the session and X. Its
 // window is Xwayland's, which stands for the X11 app (x11.ts) on the Dock.
+import { SESSION_SH } from "../session.ts";
 import type { TerminalApp } from "../types.ts";
 import { XWL_PREP, XWL_ROOTFUL_PACKAGES, XWL_SH } from "../xwl.ts";
 
@@ -23,12 +24,14 @@ export default {
 	icon: { svg: '<path fill-rule="evenodd" d="M3 3h18a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 2v9h16V5Z"/><path d="M9 19.5h6V21H9Z"/>' },
 	colors: ["#3b82f6", "#1e3a8a"],
 	needs: { net: true, wayland: true },
+	session: true,
 	packages: {
 		debian: [...XWL_ROOTFUL_PACKAGES, "xfce4-session", "xfwm4", "xfce4-panel", "xfdesktop4", "xfce4-settings",
 			"xfce4-terminal", "thunar", "dbus-x11", "librsvg2-common", "fonts-dejavu-core"],
 	},
 	files: {
 		"xwl.sh": { content: XWL_SH, mode: 0o755 },
+		"session.sh": { content: SESSION_SH, mode: 0o755 },
 		"setup.sh": {
 			mode: 0o755,
 			content: "#!/bin/sh\n" +
@@ -54,5 +57,5 @@ export default {
 			'  </property>\n' +
 			"</channel>\n",
 	},
-	commands: [XWL_PREP, "./setup.sh", "XWL_ROOTFUL=1 XDG_CURRENT_DESKTOP=XFCE ./xwl.sh -g 1280x800 dbus-run-session -- xfce4-session"],
+	commands: [XWL_PREP, "./setup.sh", "XWL_ROOTFUL=1 XDG_CURRENT_DESKTOP=XFCE ./xwl.sh -g 1280x800 dbus-run-session -- ./session.sh xfce xfce4-session"],
 } satisfies TerminalApp;

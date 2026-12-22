@@ -15,6 +15,7 @@ export default {
 	icon: { svg: '<path fill-rule="evenodd" d="M6 2h7v6h6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm1 9.5h10v1.6H7Zm0 3.4h10v1.6H7Zm0 3.4h6v1.6H7Z"/><path opacity=".6" d="M14.5 2 19 6.5h-4.5Z"/>' },
 	colors: ["#84cc16", "#365314"],
 	needs: { net: true, wayland: true },
+	inSession: true,
 	packages: { debian: ["l3afpad"] },
 	commands: ["l3afpad"],
 } satisfies TerminalApp;

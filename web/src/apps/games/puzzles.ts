@@ -15,6 +15,7 @@ export default {
 	icon: { svg: '<path fill-rule="evenodd" d="M3 3h18v18H3Zm2 2v4h4V5Zm5 0v4h4V5Zm5 0v4h4V5ZM5 10v4h4v-4Zm5 0v4h4v-4Zm5 0v4h4v-4ZM5 15v4h4v-4Zm5 0v4h4v-4Zm5 0v4h4v-4Z"/><path opacity=".7" d="M5 5h4v4H5Zm10 5h4v4h-4Zm-5 5h4v4h-4Z"/>' },
 	colors: ["#06b6d4", "#164e63"],
 	needs: { net: true, wayland: true },
+	inSession: true,
 	packages: { debian: ["sgt-puzzles"] },
 	files: {
 		README: "40 puzzles, one command each (ls /usr/games/sgt-*). Try:\n" +

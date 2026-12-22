@@ -66,6 +66,7 @@ export default {
 	icon: { svg: '<path fill-rule="evenodd" d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2.3 4.3a1 1 0 0 0 0 1.4L7.6 10l-1.3 1.3a1 1 0 1 0 1.4 1.4l2-2a1 1 0 0 0 0-1.4l-2-2a1 1 0 0 0-1.4 0ZM12 12a1 1 0 1 0 0 2h4a1 1 0 1 0 0-2h-4Z"/><path d="M8 18.5h2V22H8zM14 18.5h2V22h-2z"/>' },
 	colors: ["#10b981", "#064e3b"],
 	needs: { net: true, wayland: true, serial: true },
+	inSession: true,
 	packages: { debian: ["gtkterm"] },
 	files: {
 		README,

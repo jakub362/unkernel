@@ -12,10 +12,11 @@
 // panel.sh then changes the default panel once: it does not float (that
 // leaves a black strip without a compositor) and starts only what is
 // installed. There is no systemd, so plasma_session starts the parts itself.
+import { SESSION_SH } from "../session.ts";
 import type { TerminalApp } from "../types.ts";
 import { XWL_PREP, XWL_ROOTFUL_PACKAGES, XWL_SH } from "../xwl.ts";
 
-const SETUP_SH = `#!/bin/sh
+export const SETUP_SH = `#!/bin/sh
 # Presets for Plasma's first start, each only where there is no such
 # setting yet (Plasma keeps what you change there).
 d=$HOME/.config
@@ -25,6 +26,9 @@ preset startkderc '[General]\\nsystemdBoot=false\\n'
 preset ksplashrc '[KSplash]\\nEngine=none\\nTheme=None\\n'
 preset kwinrc '[Compositing]\\nEnabled=false\\n'
 preset baloofilerc '[Basic Settings]\\nIndexing-Enabled=false\\n'
+mkdir -p "$d/autostart"
+# Discover's update check at every start (PackageKit reads all package lists).
+preset autostart/org.kde.discover.notifier.desktop '[Desktop Entry]\\nType=Application\\nName=Discover\\nHidden=true\\n'
 preset kscreenlockerrc '[Daemon]\\nAutolock=false\\nLockOnResume=false\\n'
 `;
 
@@ -33,16 +37,20 @@ const PANEL_SH = `#!/bin/sh
 # manager starts with System Settings, Dolphin and Konsole.
 done=$HOME/.config/kw-plasma-panel
 [ -e "$done" ] && exit
+launchers=
+for a in systemsettings org.kde.discover org.kde.dolphin org.kde.konsole firefox-esr; do
+	[ ! -e /usr/share/applications/$a.desktop ] || launchers="$launchers\${launchers:+, }\\"applications:$a.desktop\\""
+done
 js='panels().forEach(function (p) {
 	p.floating = false;
 	p.widgets("org.kde.plasma.icontasks").forEach(function (w) {
 		w.currentConfigGroup = ["General"];
-		w.writeConfig("launchers", ["applications:systemsettings.desktop",
-			"applications:org.kde.dolphin.desktop", "applications:org.kde.konsole.desktop"]);
+		w.writeConfig("launchers", [LAUNCHERS]);
 		w.reloadConfig();
 	});
 });
 if (!panels().length) throw "no panel yet";'
+js=$(printf '%s' "$js" | sed "s|LAUNCHERS|$launchers|")
 for i in $(seq 60); do
 	sleep 5
 	dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell \\
@@ -68,15 +76,17 @@ export default {
 	icon: { svg: '<path fill-rule="evenodd" d="M3 3h18a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 2v11h16V5Z"/><rect x="6" y="12.5" width="12" height="2" rx="1"/><circle cx="12" cy="8.5" r="2"/><path d="M9 19.5h6V21H9Z"/>' },
 	colors: ["#38bdf8", "#4c1d95"],
 	needs: { net: true, wayland: true },
+	session: true,
 	packages: {
 		debian: [...XWL_ROOTFUL_PACKAGES, "plasma-desktop", "plasma-workspace", "kwin-x11", "systemsettings", "konsole", "dolphin",
 			"breeze", "breeze-icon-theme", "dbus-x11", "fonts-dejavu-core"],
 	},
 	files: {
 		"xwl.sh": { content: XWL_SH, mode: 0o755 },
+		"session.sh": { content: SESSION_SH, mode: 0o755 },
 		"setup.sh": { content: SETUP_SH, mode: 0o755 },
 		"panel.sh": { content: PANEL_SH, mode: 0o755 },
 		"kde.sh": { content: KDE_SH, mode: 0o755 },
 	},
-	commands: [XWL_PREP, "./setup.sh", "XWL_ROOTFUL=1 ./xwl.sh -g 1280x800 dbus-run-session -- ./kde.sh"],
+	commands: [XWL_PREP, "./setup.sh", "XWL_ROOTFUL=1 XDG_CURRENT_DESKTOP=KDE ./xwl.sh -g 1280x800 dbus-run-session -- ./session.sh kde ./kde.sh"],
 } satisfies TerminalApp;

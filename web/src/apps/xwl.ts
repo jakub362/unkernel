@@ -61,9 +61,14 @@ export const XWL_SH = `#!/bin/sh
 # taken out of Fedora's RPM the first time): each X window a window on the page; -g is ignored. With
 # XWL_ROOTFUL=1 it is Xwayland rootful instead: one window on the page (WxH:
 # -g, default 1024x700), whose window manager CLIENT brings (a desktop).
+# In a desktop session (session.ts) that has X, CLIENT just runs there.
 set -e
 size=1024x700
 [ "\${1-}" = -g ] && { size=$2; shift 2; }
+if [ -n "\${KW_SESSION:-}" ] && [ -n "\${DISPLAY:-}" ] && [ -z "\${XWL_ROOTFUL:-}" ]; then
+	export XWL_SCALE=1
+	exec "$@"
+fi
 [ -n "\${WAYLAND_DISPLAY:-}" ] || { echo "no Wayland session: X shows as windows in the unkernel page (wland)"; exit 1; }
 sat=$HOME/${SAT_DIR}
 [ ! -x ${SAT_IMAGE} ] || sat=${SAT_IMAGE.slice(0, SAT_IMAGE.lastIndexOf("/"))}
@@ -84,7 +89,8 @@ n=1
 while [ -e /tmp/.X11-unix/X$n ] || [ -e /tmp/.X$n-lock ]; do n=$((n + 1)); done
 if [ -n "\${XWL_ROOTFUL:-}" ]; then
 	log=\${XDG_RUNTIME_DIR:-/tmp}/xwayland.$n.log
-	Xwayland :$n -geometry "$size" -decorate -shm -noreset -nolisten tcp >"$log" 2>&1 &
+	# No bus for libdecor, which would start one and a settings portal just to ask for the colour scheme.
+	DBUS_SESSION_BUS_ADDRESS=disabled: Xwayland :$n -geometry "$size" -decorate -shm -noreset -nolisten tcp >"$log" 2>&1 &
 	where="in a window on the page"
 else
 	log=\${XDG_RUNTIME_DIR:-/tmp}/xwayland-satellite.$n.log
