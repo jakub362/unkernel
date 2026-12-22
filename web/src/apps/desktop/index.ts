@@ -6,6 +6,7 @@
 // browsers have a folder of their own (../browsers).
 // One file per app in this folder, listed below in the order it shows them.
 import { defineGroup } from "../types.ts";
+import kde from "./kde.ts";
 import thunar from "./thunar.ts";
 import l3afpad from "./l3afpad.ts";
 import galculator from "./galculator.ts";
@@ -18,4 +19,4 @@ export default defineGroup({
 	// Two windows, one over the other.
 	icon: { svg: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/><rect x="3" y="9" width="14" height="12" rx="2"/><path d="M3 13h14"/></g>' },
 	colors: ["#14b8a6", "#134e4a"],
-}, [thunar, l3afpad, galculator, x11, xfce, xpaint]);
+}, [thunar, l3afpad, galculator, x11, xfce, kde, xpaint]);
