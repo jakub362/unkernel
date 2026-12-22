@@ -37,6 +37,15 @@ const MC_SH = `#!/bin/sh
 # Start Minecraft with portablemc: aarch64 LWJGL natives (--lwjgl), the
 # system's Java, X's screen size (KW_X_SIZE, from x.sh).
 set -e
+# The Java heap alone is 1 GiB: with less memory than that (phones get 512 MiB
+# by default) the guest runs out of it while the game loads.
+mem=$(awk '/^MemTotal/ { print int($2 / 1024) }' /proc/meminfo)
+if [ -z "\${MC_MEM:-}" ] && [ "$mem" -lt 1400 ]; then
+	echo "Minecraft needs about 1.5 GiB of memory, this machine has $mem MiB."
+	echo "Set the memory to 2048 MiB in Settings (or open the page with ?mem=2048),"
+	echo "or try anyway with a smaller Java heap: MC_MEM=512M ./x.sh ./mc.sh"
+	exit 1
+fi
 # The venv's own entry point, not pipx's link in ~/.local/bin: an install cut
 # short leaves the venv without either, which a plain pipx install then
 # refuses to touch ("already seems to be installed"), hence --force.
