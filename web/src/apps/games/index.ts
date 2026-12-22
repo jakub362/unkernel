@@ -5,6 +5,7 @@
 // the page (SDL with OpenGL, GTK).
 // One file per app in this folder, listed below in the order it shows them.
 import { defineGroup } from "../types.ts";
+import more from "./more.ts";
 import doom from "./doom.ts";
 import glimmer from "./glimmer.ts";
 import puzzles from "./puzzles.ts";
@@ -46,4 +47,5 @@ export default defineGroup({
 	doom, minecraft, luanti, supertux, openttd, hedgewars, steam, openarena, bzflag, teeworlds, chromiumBsu, glimmer, neverball, armagetronad, lugaru,
 	supertuxkart, extremetuxracer, xmoto, triggerRally, pinball, foobillardplus, blobby, puzzles, fourInARow, tali,
 	kpat, kmines, kblocks, kapman, kbounce, ksudoku,
+	...more,
 ]);

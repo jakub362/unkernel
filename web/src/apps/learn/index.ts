@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 jakub362
+// The launcher's Learn folder: programs for children and for school.
+import { gtk, qt, sdl } from "../quick.ts";
+import { defineGroup } from "../types.ts";
+
+export default defineGroup({
+	id: "learn", title: "Learn", desc: "Drawing, typing, maths, maps and programming, for children too",
+	icon: "🎓", colors: ["#facc15", "#854d0e"],
+}, [
+	qt("gcompris", "GCompris", "Over a hundred activities for children from 2 to 10", "🐿️", "gcompris-qt --software-renderer", "gcompris-qt"),
+	sdl("tuxpaint", "Tux Paint", "Drawing for children, with stamps and sounds", "🎨", "tuxpaint --800x600"),
+	sdl("tuxmath", "Tux Math", "Do sums to save the cities", "➕", "/usr/games/tuxmath --windowed"),
+	sdl("tuxtype", "Tux Typing", "Learn to type with a penguin", "⌨️", "/usr/games/tuxtype --windowed"),
+	qt("ktouch", "KTouch", "A touch typing course", "🔤", "ktouch"),
+	qt("kturtle", "KTurtle", "Program a turtle that draws", "🐢", "kturtle"),
+	qt("kgeography", "KGeography", "Learn countries, capitals and flags", "🗺️", "kgeography"),
+	qt("marble", "Marble", "A globe and atlas", "🌍", "marble-qt", "marble-qt"),
+	qt("kalzium", "Kalzium", "The periodic table", "🧪", "kalzium"),
+	qt("kig", "Kig", "Geometry with ruler and compass", "📐", "kig"),
+	qt("khangman", "KHangMan", "Hangman", "🪢", "khangman"),
+	qt("kanagram", "Kanagram", "Unscramble the word", "🔀", "kanagram"),
+	qt("blinken", "Blinken", "Repeat the colours", "🚨", "blinken"),
+	qt("klettres", "KLettres", "Learn the alphabet in many languages", "🔡", "klettres"),
+	gtk("idle", "Python IDLE", "Write and run Python", "🐍", "idle", "idle"),
+]);

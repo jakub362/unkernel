@@ -69,6 +69,8 @@ if [ ! -e "$stage.packages" ]; then
 		"$mirror" "$mirror" "$security" > "$stage/etc/apt/sources.list"
 	in_root apt-get -o Acquire::Check-Valid-Until=false update -q
 	in_root apt-get install -y -q $(grep -v '^#' "$here/packages.txt")
+	# Nothing older than what the security suite has.
+	in_root apt-get full-upgrade -y -q
 	touch "$stage.packages"
 fi
 unmount
@@ -148,9 +150,9 @@ exclude=(
 	'^var/cache/debconf/.*-old$' '^var/lib/dpkg/.*-old$'
 	'^var/log/.+' '^(tmp|run|root|var/tmp)/.+' '^(dev|proc|sys)/.+'
 	'^var/lib/dbus/machine-id$' '^usr/sbin/policy-rc\.d$'
-	# sudo's only clears /run/sudo, which is new at every boot; the page's
-	# network is the kw layer's (DHCP), not NetworkManager's.
-	'^etc/rc2\.d/S[0-9]*(sudo|network-manager)$'
+	# Services: the system bus and elogind only. The page's network is the kw
+	# layer's (DHCP), not NetworkManager's, and nothing listens for others.
+	'^etc/rc2\.d/S[0-9]+([^de0-9][^/]*|d[^b][^/]*|e[^l][^/]*)$'
 )
 id=kde-$(date -u +%Y%m%d)-$(cd "$stage" && {
 	find . -xdev ! -path ./usr/lib/kw-image -printf '%p %y %m %U:%G %s %l\n' | sort

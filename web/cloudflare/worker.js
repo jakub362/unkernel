@@ -160,8 +160,8 @@ export class Wisp extends DurableObject {
 						for (let i = 0; i < part.length; i += 65536) send(DATA, id, part.subarray(i, i + 65536));
 					}
 					end(id, 0x02);
-				} catch (e) {
-					console.log(`${host}:${port}: ${e?.message ?? e}`);
+				} catch {
+					// Not logged: the logs would list the sites somebody visits.
 					end(id, 0x44);
 				}
 			})();

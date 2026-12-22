@@ -22,5 +22,32 @@ plasma-mobile kwin-wayland
 # Games.
 kmines kpat ksudoku kblocks kbounce kapman kbreakout granatier bovo katomic klines kreversi ksnakeduel kolf supertux
 openttd openttd-opengfx openttd-opensfx openttd-openmsx luanti luanti-game-minetest hedgewars qtwayland5 dosbox extremetuxracer neverball frozen-bubble dsda-doom freedoom tali four-in-a-row sgt-puzzles
+# More desktops, applications, emulators, games and learning programs
+# (web/src/apps: desktop/sessions.ts, retro, learn, terminal, */more.ts).
+abe abiword airstrike aisleriot amoebax angrydd arduino armagetronad atomix audacious ballerburg barrage
+bastet beneath-a-steel-sky berusky biniax2 blinken blobby bomber briquolo bsdgames btop budgie-core bumprace
+burgerspace cheese chromium chromium-bsu cinnamon-core cmatrix cowsay cuyo default-jre desmume dosbox-x dragonplayer
+drascula enigma eom falkon fastfetch featherpad ffmpeg figlet filezilla flight-of-the-amazon-queen foobillardplus foot
+fortune-mod freeciv-client-gtk3 freedm fs-uae funnyboat fvwm3 gcc gcompris-qt geany gnome-2048 gnome-calculator gnome-chess
+gnome-clocks gnome-mines gnome-session gnome-shell gnome-sudoku gnome-terminal gnome-text-editor gnome-weather gnumeric godot3 gparted gplanarity
+greed gweled haruna hatari hex-a-hop hexchat i3 iagno icewm idle jigzo juk
+jumpnbump k3b kalzium kamera kamoso kanagram kdenlive kdiff3 kfind kgeography khangman khelpcenter
+kig klettres kmag kmousetool kobodeluxe kompare krename krita kronometer kteatime ktimer ktouch
+kturtle kwordquiz labwc lbreakout2 lbreakouthd lolcat ltris lugaru lure-of-the-temptress lximage-qt lxqt-config lxqt-core
+lxqt-themes make marble-qt mate-calc mate-desktop-environment-core mate-terminal mate-themes mc mednafen mgba-qt micro mokomaze
+monsterz moon-buggy nano nautilus neovim nestopia netsurf-gtk ninvaders njam nodejs npm nudoku
+numptyphysics open-invaders openarena openbox openjdk-21-jre osmose-emulator pacman4console parley pathological pcmanfm-qt penguin-command performous
+pinball pingus pipx plasma-widgets-addons pluma powermanga python3-pip python3-tk qemu-system-x86 qterminal quadrapassel ranger
+retroarch rxvt-unicode scummvm simple-scan singularity sl slimevolley solarwolf sox stella strawberry supertransball2
+sway swell-foop tecnoballz teeworlds tennix thunderbird thunderbird-l10n-pl toppler torus-trooper transmission-gtk triplane tuxmath
+tuxpaint tuxtype viruskiller vor wesnoth wmaker xbill xblast-tnt xdemineur xgalaga xmabacus xmahjongg
+xournalpp xpuzzles xsnow xsoldier xterm xye zatacka zaz
+# Minecraft's X, Steam's libraries and the rest.
+libarchive-tools gnuchess fortunes-min suckless-tools bzflag-client trigger-rally libgles2 xserver-xorg-core xserver-xorg-input-evdev libglx-mesa0
+lsof xdg-user-dirs fonts-dejavu libgtk2.0-0t64 libgdk-pixbuf-2.0-0 libglib2.0-0t64 libpango-1.0-0 libcairo2 libfreetype6 libatk1.0-0t64
+libatk-bridge2.0-0t64 libatspi2.0-0t64 libibus-1.0-5 libcups2t64 libnm0 libnss3 libnspr4 libx11-6 libx11-xcb1 libxcb1
+libxext6 libxi6 libxtst6 libxfixes3 libxrandr2 libxrender1 libxinerama1 libxcomposite1 libxdamage1 libxkbcommon0
+libice6 libsm6 libgl1 libgbm1 libdrm2 libvulkan1 mesa-vulkan-drivers libva2 libvdpau1 libpipewire-0.3-0t64
+libpulse0 libasound2t64 libopenal1 libsdl2-2.0-0 libsndfile1 libasyncns0
 # Fonts, languages, GL.
 fonts-dejavu-core fonts-noto-color-emoji locales mesa-utils libgl1-mesa-dri
