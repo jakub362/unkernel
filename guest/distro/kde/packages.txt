@@ -13,9 +13,14 @@ breeze breeze-icon-theme breeze-cursor-theme breeze-gtk-theme kde-config-gtk-sty
 konsole dolphin kate gwenview okular ark kde-spectacle kcalc kcharselect kolourpaint elisa
 firefox-esr firefox-esr-l10n-pl
 libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-qt6 libreoffice-l10n-pl
+gimp inkscape vlc mpv audacity git python3 filelight kruler kcolorchooser
+# Xfce, and the page's small GTK apps.
+xfce4-session xfwm4 xfce4-panel xfdesktop4 xfce4-settings xfce4-terminal thunar librsvg2-common galculator l3afpad xpaint adwaita-icon-theme
+x11-xserver-utils libdecor-0-plugin-1-cairo qt6-wayland qt6-svg-plugins libegl1 libegl-mesa0
 # Plasma Mobile.
 plasma-mobile kwin-wayland
 # Games.
 kmines kpat ksudoku kblocks kbounce kapman kbreakout granatier bovo katomic klines kreversi ksnakeduel kolf supertux
+openttd openttd-opengfx openttd-opensfx openttd-openmsx luanti luanti-game-minetest hedgewars qtwayland5 dosbox extremetuxracer neverball frozen-bubble dsda-doom freedoom tali four-in-a-row sgt-puzzles
 # Fonts, languages, GL.
 fonts-dejavu-core fonts-noto-color-emoji locales mesa-utils libgl1-mesa-dri

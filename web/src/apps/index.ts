@@ -16,6 +16,7 @@ import games from "./games/index.ts";
 import gl from "./gl/index.ts";
 import linux from "./linux/index.ts";
 import media from "./media/index.ts";
+import office from "./office/index.ts";
 import runtimes from "./runtimes/index.ts";
 import servers from "./servers/index.ts";
 import system from "./system/index.ts";
@@ -23,7 +24,7 @@ import tools from "./tools/index.ts";
 import type { App, Group } from "./types.ts";
 import { desktop as pageDesktop } from "../wm.ts";
 
-export const GROUPS: Group[] = [system, agents, tools, runtimes, servers, linux, browsers, desktop, games, media, gl];
+export const GROUPS: Group[] = [system, agents, tools, runtimes, servers, linux, browsers, desktop, office, games, media, gl];
 /** Every app, hidden ones too, in the groups' order. */
 export const APPS: App[] = GROUPS.flatMap((g) => g.apps);
 
