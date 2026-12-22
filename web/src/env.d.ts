@@ -15,8 +15,8 @@ declare const __KW_BUILD__: {
 
 /** KW_WISP at build time, split at commas: the page's default Wisp servers (net.ts); empty for the project's own. */
 declare const __KW_WISP__: readonly string[];
-/** KW_DEB at build time: the path of deb.debian.org's files on the page's origin; empty for the project's mirror. */
-declare const __KW_DEB__: string;
+/** KW_MIRROR at build time: the path of the page's own mirror (cloudflare/worker.js) on its origin; empty for the project's. */
+declare const __KW_MIRROR__: string;
 
 /**
  * The page's kernel and distro images (vite.config.ts, web/scripts/kernel.ts

@@ -51,6 +51,18 @@ fi
 # refuses to touch ("already seems to be installed"), hence --force.
 PMC="\${PIPX_HOME:-$HOME/.local/share/pipx}/venvs/portablemc/bin/portablemc"
 [ -x "$PMC" ] || pipx install --force "portablemc<5"   # 4.x: the CLI this script speaks
+# LWJGL first over plain http, which the page may answer from its own mirror
+# (config.ts DEFAULT_ROUTES): portablemc then has it. Else portablemc fetches
+# it from Maven Central itself.
+for m in lwjgl lwjgl-jemalloc lwjgl-openal lwjgl-opengl lwjgl-glfw lwjgl-stb lwjgl-tinyfd; do
+	for s in "" -natives-linux-arm64; do
+		f=org/lwjgl/$m/3.3.1/$m-3.3.1$s.jar
+		[ -s "$HOME/.minecraft/libraries/$f" ] && continue
+		mkdir -p "$HOME/.minecraft/libraries/\${f%/*}"
+		curl -fsS -m 60 -o "$HOME/.minecraft/part.jar" "http://repo1.maven.org/maven2/$f" 2>/dev/null &&
+			mv "$HOME/.minecraft/part.jar" "$HOME/.minecraft/libraries/$f" || break 2
+	done
+done
 JAVA=$(readlink -f "$(command -v java)")
 set -- --jvm "$JAVA" --jvm-args="-Xmx\${MC_MEM:-1G} -Xms512M" --lwjgl 3.3.1 \\
 	\${KW_X_SIZE:+--resolution "$KW_X_SIZE"} "$@"
@@ -66,7 +78,7 @@ export default {
 	icon: { svg: '<path d="M12 2 21 7l-9 5-9-5Z"/><path opacity=".75" d="M3 7l9 5v10l-9-5Z"/><path opacity=".5" d="M21 7v10l-9 5V12Z"/>' },
 	colors: ["#65a30d", "#422006"],
 	needs: { display: true, net: true },
-	packages: { debian: ["openjdk-21-jre", "pipx", ...X_KMS_PACKAGES] },
+	packages: { debian: ["openjdk-21-jre", "pipx", "curl", ...X_KMS_PACKAGES] },
 	files: {
 		README,
 		"x.sh": { content: X_KMS_SH, mode: 0o755 },

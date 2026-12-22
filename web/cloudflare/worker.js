@@ -19,7 +19,8 @@
 //      stojacymi za Cloudflare, wiec czesc stron sie nie otworzy.
 //      WISP=off w zmiennych Workera wylacza te czesc.
 //   4. /mirror/deb/: PACZKI. Przekazuje pliki z deb.debian.org, zeby apt i
-//      Discover szly zwyklym pobieraniem, a nie przez punkt 3.
+//      Discover szly zwyklym pobieraniem, a nie przez punkt 3. /mirror/maven/
+//      robi to samo z LWJGL, bez ktorego nie ruszy Minecraft.
 //
 // Limity darmowego planu: 100 000 uruchomien Workera dziennie (punkty 2-4).
 import { DurableObject } from "cloudflare:workers";
@@ -82,13 +83,14 @@ async function image(request, env, url) {
 	return new Response(body, { status: 206, headers: { ...headers, "content-range": `bytes ${from}-${to}/${size}`, "content-length": String(to - from + 1) } });
 }
 
-/** deb.debian.org's files, for apt. */
+/** deb.debian.org's files, for apt, and LWJGL's from Maven Central, for Minecraft. */
 async function mirror(request, url) {
-	const p = /^\/mirror\/deb(\/debian(?:-security)?\/[A-Za-z0-9._~+:%\/-]*)$/.exec(url.pathname)?.[1];
+	const [, deb, maven] = /^\/mirror\/(?:deb(\/debian(?:-security)?\/[A-Za-z0-9._~+:%\/-]*)|maven(\/maven2\/org\/lwjgl\/[A-Za-z0-9._\/-]*))$/.exec(url.pathname) ?? [];
+	const p = deb ?? maven;
 	if (!p || (request.method !== "GET" && request.method !== "HEAD")) return text(404, "not mirrored\n");
 	const h = new Headers();
 	for (const k of ["range", "if-modified-since", "if-none-match", "if-range"]) if (request.headers.has(k)) h.set(k, request.headers.get(k));
-	const res = await fetch(`https://deb.debian.org${p}`, { method: request.method, headers: h, cf: p.includes("/pool/") ? { cacheEverything: true, cacheTtl: 604800 } : undefined });
+	const res = await fetch(`https://${deb ? "deb.debian.org" : "repo1.maven.org"}${p}`, { method: request.method, headers: h, cf: maven || p.includes("/pool/") ? { cacheEverything: true, cacheTtl: 604800 } : undefined });
 	const out = new Response(res.body, res);
 	for (const [k, v] of Object.entries(ISOLATED)) out.headers.set(k, v);
 	return out;

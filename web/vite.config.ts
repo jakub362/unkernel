@@ -17,7 +17,8 @@
 // VERCEL is set, unless KW_LOCAL=1; KW_LOCAL=0 never); else the newest
 // GitHub release (KW_KERNEL_RELEASE=<tag>: that one), whose files the page
 // loads from the release mirror (KW_MIRROR); GITHUB_TOKEN for the API.
-// KW_DEB=<path>: where the page fetches deb.debian.org's files (__KW_DEB__,
+// KW_MIRROR=<path>: where the page fetches deb.debian.org's files and LWJGL's
+// from Maven Central (<path>/deb, <path>/maven: web/cloudflare/worker.js; __KW_MIRROR__,
 // src/config.ts DEFAULT_ROUTES), on its own origin; default the project's mirror.
 // KW_WISP=<url>[,<url>...]: the page's default Wisp servers (__KW_WISP__,
 // src/net.ts) instead of the project's, which refuses other origins; a
@@ -192,7 +193,7 @@ export default defineConfig({
 			name: "unkernel:build-info",
 			async config(_, { command }) {
 				const wisp = (process.env.KW_WISP ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-				return { define: { __KW_BUILD__: JSON.stringify(await buildInfo(command === "serve")), __KW_WISP__: JSON.stringify(wisp), __KW_DEB__: JSON.stringify(process.env.KW_DEB ?? "") } };
+				return { define: { __KW_BUILD__: JSON.stringify(await buildInfo(command === "serve")), __KW_WISP__: JSON.stringify(wisp), __KW_MIRROR__: JSON.stringify(process.env.KW_MIRROR ?? "") } };
 			},
 		},
 		// src/sdk.ts's kernelUrl and kernelSmpUrl, glUrl and vkShaderUrl, and

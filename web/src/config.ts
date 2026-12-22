@@ -253,13 +253,18 @@ export const DISTROS_OFFERED: readonly DistroEntry[] = DISTROS;
 /** The ?distro= default. */
 export const DEFAULT_DISTRO = DISTROS_OFFERED.find((d) => d.name === "debian")?.name ?? DISTROS_OFFERED[0]?.name ?? "none";
 
+/** The page's own mirror (KW_MIRROR), or "": the project's. */
+const OWN_MIRROR = typeof __KW_MIRROR__ === "string" && __KW_MIRROR__ ? new URL(__KW_MIRROR__, location.origin).href : "";
+
 /**
  * Plain-HTTP hosts the guest's network answers with fetch() (net.ts), each
  * from a CORS-enabled mirror with the same paths under the base: Debian's
  * apt sources. ?routes=0 turns them off.
  */
 export const DEFAULT_ROUTES: Readonly<Record<string, string>> = Object.freeze({
-	"deb.debian.org": typeof __KW_DEB__ === "string" && __KW_DEB__ ? new URL(__KW_DEB__, location.origin).href : "https://mirror.unkernel.dev/deb",
+	"deb.debian.org": OWN_MIRROR ? `${OWN_MIRROR}/deb` : "https://mirror.unkernel.dev/deb",
+	// LWJGL for Minecraft (apps/games/minecraft.ts): Maven Central is behind Cloudflare, which a Wisp server on a Worker cannot reach.
+	...(OWN_MIRROR ? { "repo1.maven.org": `${OWN_MIRROR}/maven` } : {}),
 	// The mirror's other paths, under its own name: /github/OWNER/REPO/releases/download/TAG/ASSET
 	// (llama.cpp's and Ollama's) and /ollama/v2/library/NAME/{manifests/TAG,blobs/sha256:HEX}
 	// (Ollama's registry), which the llama.cpp and Ollama apps' scripts ask first (apps/agents), and
