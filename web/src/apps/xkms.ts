@@ -29,7 +29,9 @@ stop() { [ -z "$follow" ] || kill "$follow" 2>/dev/null || true; sudo pkill -x X
 trap stop EXIT
 trap 'exit 130' INT TERM
 if [ ! -S /tmp/.X11-unix/X0 ]; then
-	sudo sh -c 'Xorg :0 -config kw-kms.conf -nolisten tcp >/tmp/Xorg.kms.out 2>&1 &'
+	# No blanking (-s 0, -dpms): after 10 minutes without input, which a game's first load takes on a slow
+	# machine, X would turn the screen off and the Display window would close.
+	sudo sh -c 'Xorg :0 -config kw-kms.conf -nolisten tcp -s 0 -dpms >/tmp/Xorg.kms.out 2>&1 &'
 	i=0
 	while [ ! -S /tmp/.X11-unix/X0 ]; do
 		i=$((i + 1))
