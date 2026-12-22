@@ -17,8 +17,8 @@
 // VERCEL is set, unless KW_LOCAL=1; KW_LOCAL=0 never); else the newest
 // GitHub release (KW_KERNEL_RELEASE=<tag>: that one), whose files the page
 // loads from the release mirror (KW_MIRROR); GITHUB_TOKEN for the API.
-// KW_MIRROR=<path>: where the page fetches deb.debian.org's files and LWJGL's
-// from Maven Central (<path>/deb, <path>/maven: web/cloudflare/worker.js; __KW_MIRROR__,
+// KW_MIRROR=<path>: where the page fetches deb.debian.org's files
+// (<path>/deb: web/cloudflare/worker.js; __KW_MIRROR__,
 // src/config.ts DEFAULT_ROUTES), on its own origin; default the project's mirror.
 // KW_WISP=<url>[,<url>...]: the page's default Wisp servers (__KW_WISP__,
 // src/net.ts) instead of the project's, which refuses other origins; a

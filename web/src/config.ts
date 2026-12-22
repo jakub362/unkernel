@@ -263,8 +263,6 @@ const OWN_MIRROR = typeof __KW_MIRROR__ === "string" && __KW_MIRROR__ ? new URL(
  */
 export const DEFAULT_ROUTES: Readonly<Record<string, string>> = Object.freeze({
 	"deb.debian.org": OWN_MIRROR ? `${OWN_MIRROR}/deb` : "https://mirror.unkernel.dev/deb",
-	// LWJGL for Minecraft (apps/games/minecraft.ts): Maven Central is behind Cloudflare, which a Wisp server on a Worker cannot reach.
-	...(OWN_MIRROR ? { "repo1.maven.org": `${OWN_MIRROR}/maven` } : {}),
 	// The mirror's other paths, under its own name: /github/OWNER/REPO/releases/download/TAG/ASSET
 	// (llama.cpp's and Ollama's) and /ollama/v2/library/NAME/{manifests/TAG,blobs/sha256:HEX}
 	// (Ollama's registry), which the llama.cpp and Ollama apps' scripts ask first (apps/agents), and

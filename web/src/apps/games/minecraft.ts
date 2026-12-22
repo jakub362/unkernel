@@ -51,16 +51,15 @@ fi
 # refuses to touch ("already seems to be installed"), hence --force.
 PMC="\${PIPX_HOME:-$HOME/.local/share/pipx}/venvs/portablemc/bin/portablemc"
 [ -x "$PMC" ] || pipx install --force "portablemc<5"   # 4.x: the CLI this script speaks
-# LWJGL first over plain http, which the page may answer from its own mirror
-# (config.ts DEFAULT_ROUTES): portablemc then has it. Else portablemc fetches
-# it from Maven Central itself.
+# LWJGL first, from its own server: portablemc then has it. It would fetch it
+# from Maven Central, which is behind Cloudflare: a Wisp server on a Worker
+# (web/cloudflare) cannot connect there. What fails here is left to portablemc.
 for m in lwjgl lwjgl-jemalloc lwjgl-openal lwjgl-opengl lwjgl-glfw lwjgl-stb lwjgl-tinyfd; do
 	for s in "" -natives-linux-arm64; do
-		f=org/lwjgl/$m/3.3.1/$m-3.3.1$s.jar
-		[ -s "$HOME/.minecraft/libraries/$f" ] && continue
-		mkdir -p "$HOME/.minecraft/libraries/\${f%/*}"
-		curl -fsS -m 60 -o "$HOME/.minecraft/part.jar" "http://repo1.maven.org/maven2/$f" 2>/dev/null &&
-			mv "$HOME/.minecraft/part.jar" "$HOME/.minecraft/libraries/$f" || break 2
+		f=$HOME/.minecraft/libraries/org/lwjgl/$m/3.3.1/$m-3.3.1$s.jar
+		[ -s "$f" ] && continue
+		mkdir -p "\${f%/*}"
+		curl -fsS -m 120 -o "$f.part" "https://build.lwjgl.org/release/3.3.1/bin/$m/$m$s.jar" && mv "$f.part" "$f" || break 2
 	done
 done
 JAVA=$(readlink -f "$(command -v java)")
