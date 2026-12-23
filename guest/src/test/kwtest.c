@@ -1573,7 +1573,10 @@ static void fp_checks(char *self)
 	CHECK(fpcr_rb == fpcr_want && fpsr_rb == 0x0800009f, "fp: FPCR reads back %#lx (want %#lx), FPSR %#lx (want 0x800009f)",
 	      fpcr_rb, fpcr_want, fpsr_rb);
 
-	/* fork copies FPCR and FPSR; exec starts with both 0. */
+	/*
+	 * fork copies FPCR and FPSR; exec starts with FPCR 0 and FPSR's five
+	 * exception flags set, or 0 with kw.fpsr=0 (start_thread()).
+	 */
 	int st_fork = -1, st_exec = -1;
 	unsigned long dirty_cr = FPCR_RMODE(3) | FPCR_DN, dirty_sr = FPSR_IXC | FPSR_UFC;
 	pid_t pid;
@@ -1597,7 +1600,7 @@ static void fp_checks(char *self)
 	if (pid > 0)
 		waitpid(pid, &st_exec, 0);
 	CHECK(WIFEXITED(st_fork) && !WEXITSTATUS(st_fork) && WIFEXITED(st_exec) && !WEXITSTATUS(st_exec),
-	      "fp: fork keeps FPCR and FPSR (%s), exec clears them (%s)",
+	      "fp: fork keeps FPCR and FPSR (%s), exec resets them (%s)",
 	      WIFEXITED(st_fork) && !WEXITSTATUS(st_fork) ? "ok" : "BAD",
 	      WIFEXITED(st_exec) && !WEXITSTATUS(st_exec) ? "ok" :
 	      WIFEXITED(st_exec) && WEXITSTATUS(st_exec) == 99 ? "exec failed" : "BAD");
@@ -5836,9 +5839,9 @@ int main(int argc, char **argv)
 		return 0;
 	}
 #ifdef __aarch64__
-	/* exec'd by fp_checks() with FPCR and FPSR set: exec must clear both. */
+	/* exec'd by fp_checks() with FPCR and FPSR set: exec must reset both (see there). */
 	if (argc > 1 && !strcmp(argv[1], "fpstate"))
-		return (MRS(fpcr) != 0) | (MRS(fpsr) != 0) << 1;
+		return (MRS(fpcr) != 0) | (MRS(fpsr) != 0x1f && MRS(fpsr) != 0) << 1;
 	/* Only the ISA result checks (also under qemu-aarch64). */
 	if (argc > 1 && !strcmp(argv[1], "isa")) {
 		isa_result_checks(argv[0]);
