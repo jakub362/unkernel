@@ -20,7 +20,10 @@
 // world needs it, not at every start). The page fetches them, unmodified,
 // from Fabric's and Modrinth's servers, which allow it (CORS). fast.py writes
 // the version (kw-fast, which inherits from 1.16.5) and, once, video settings
-// for a slow CPU into options.txt. MC_FAST=0 starts the plain game.
+// for a slow CPU into options.txt and Sodium's options. A sixth mod is this
+// page's own, kwfast (minecraft-mod/): at a low frame rate the game spends
+// most of a frame on catching up with its clock. MC_FAST=0 starts the plain game.
+import kwfast from "./minecraft-kwfast.ts";
 import type { FileSpec } from "../../download.ts";
 import type { TerminalApp } from "../types.ts";
 import { X_KMS_PACKAGES, X_KMS_SH } from "../xkms.ts";
@@ -63,13 +66,15 @@ a signed-in account:
   MC_USER=Steve ./x.sh ./mc.sh       another name
   ./x.sh ./mc.sh -l you@example.com  sign in with your Microsoft account
   MC_VERSION=1.14.4 ./x.sh ./mc.sh   another version (1.13 to 1.16.5)
+  ./fps.sh                           (in another tab) the frame rate, and what is slow
   MC_FAST=0 ./x.sh ./mc.sh           without the mods that make it faster
   MC_C2=1 ./x.sh ./mc.sh             with Java's slow, optimizing compiler (long sessions)
   MC_MEM=1536M ./x.sh ./mc.sh        the Java heap (default 1G; the page has 2 GiB)
 
 The CPU is emulated, so the game is slow. What helps: 4 or more CPUs (Options), a
 Superflat world, Peaceful, a small render distance. Version 1.16.5 comes with
-Fabric, Sodium, Lithium, Phosphor, FerriteCore and LazyDFU for that; your own
+Fabric, Sodium, Lithium, Phosphor, FerriteCore, LazyDFU and this page's own kwfast
+for that; your own
 Fabric mods for 1.16.5 go into ~/.minecraft/kw-mods.
 
 Arguments to mc.sh go to "portablemc start". F11 toggles full screen, Esc is
@@ -118,7 +123,8 @@ JAVA=$(readlink -f "$(command -v java)")
 # With the mods, unless another version, or the plain game, was asked for.
 game=\${MC_VERSION:-1.16.5} opts=
 if [ "$game" = 1.16.5 ] && [ "\${MC_FAST:-1}" != 0 ]; then
-	./fast.py && game=kw-fast opts="-Dfabric.addMods=$HOME/.minecraft/kw-mods" || echo "Starting without the faster renderer"
+	rm -f "$HOME/.minecraft/kwfast.log"
+	./fast.py && game=kw-fast opts="-Dfabric.addMods=$HOME/.minecraft/kw-mods -Dkwfast.log=$HOME/.minecraft/kwfast.log" || echo "Starting without the faster renderer"
 fi
 # Fewer threads of the JVM's own compete with the game: a simple collector
 # (G1's concurrent threads and barriers cost more here), no bytecode
@@ -129,8 +135,7 @@ fi
 jit=-XX:TieredStopAtLevel=1
 [ "\${MC_C2:-0}" = 0 ] || jit=
 gc=-XX:+UseSerialGC
-[ "$(nproc)" -lt 4 ] || gc=-XX:+UseParallelGC
-set -- --jvm "$JAVA" --jvm-args="-Xmx\${MC_MEM:-1G} -Xms512M $gc $jit -XX:-UsePerfData -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote $opts \${MC_JVM:-}" --lwjgl 3.3.1 \\
+set -- --jvm "$JAVA" --jvm-args="-Xmx\${MC_MEM:-1G} -Xms512M -Xmn384M $gc $jit -XX:-UsePerfData -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote $opts \${MC_JVM:-}" --lwjgl 3.3.1 \\
 	\${KW_X_SIZE:+--resolution "$KW_X_SIZE"} "$@"
 case " $* " in *" -l "*|*" --login "*) ;; *) set -- "$@" -u "\${MC_USER:-Player}" ;; esac
 # Everything it still needs first (--dry), again when a download failed: what is there is kept.
@@ -140,7 +145,26 @@ for i in 1 2 3 4 5 6; do
 	echo "Some downloads failed: trying those again ($i of 5)"
 	sleep 2
 done
-exec "$PMC" start "$@" "$game"
+# The game asks X something in each frame and waits: X first, whatever else
+# runs. The world's own thread (the server in the game), its helpers and the
+# compiler after the thread that draws.
+sudo -n renice -n -15 -p $(pidof Xorg) >/dev/null 2>&1 || true
+( while sleep 5; do
+	for t in /proc/$(pidof -s java)/task/*; do
+		case $(cat "$t/comm" 2>/dev/null) in "Server thread"|Worker-Main*|"Chunk Render"*|C[12]*|"Sound engine") renice -n 5 -p "\${t##*/}" >/dev/null 2>&1 ;; esac
+	done
+done ) &
+nicer=$!
+trap 'kill $nicer 2>/dev/null' EXIT
+"$PMC" start "$@" "$game"
+`;
+
+const FPS_SH = `#!/bin/sh
+# What the running game does: its frame rate of the last minutes, and who uses the CPU.
+echo "CPUs: $(nproc), memory: $(awk '/^MemTotal/ { print int($2 / 1024) }' /proc/meminfo) MiB"
+DISPLAY=:0 glxinfo -B 2>/dev/null | grep "OpenGL renderer"
+tail -n 12 "$HOME/.minecraft/kwfast.log" 2>/dev/null || echo "no frame rates yet"
+top -H -b -n 2 -d 5 -p "$(pidof -s java),$(pidof -s Xorg)" | awk '/^top/ { n++ } n == 2' | sed -n '/PID/,$p' | head -n 12
 `;
 
 const ASSETS_PY = `#!/usr/bin/python3
@@ -161,7 +185,7 @@ for o in get(get(v["url"])["assetIndex"]["url"])["objects"].values():
 
 const FAST_PY = `#!/usr/bin/python3
 # fast.py: the version kw-fast (1.16.5 with Fabric), its libraries and mods from fast/, and video settings for a slow CPU.
-import json, os, shutil, sys
+import base64, json, os, shutil, sys
 top = os.path.expanduser("~/.minecraft")
 libs = ${JSON.stringify(FAST_LIBS)}
 def path(name):
@@ -182,6 +206,8 @@ try:
         raise KeyError("a mod")
     for f in mods:
         put(files[f], f"{top}/kw-mods/{f}")
+    with open(f"{top}/kw-mods/kwfast.jar", "wb") as f:
+        f.write(base64.b64decode(open("kwfast.b64").read()))
 except (KeyError, OSError) as e:
     sys.exit(f"The faster renderer is not here: {e}")
 os.makedirs(f"{top}/versions/kw-fast", exist_ok=True)
@@ -205,6 +231,12 @@ if not os.path.exists(mark):
     have.update(want)
     open(f"{top}/options.txt", "w").write("".join(f"{k}:{v}\\n" for k, v in have.items()))
     open(mark, "w").close()
+mark = f"{top}/kw-video-2"
+if not os.path.exists(mark):
+    os.makedirs(f"{top}/config", exist_ok=True)
+    json.dump({"quality": {"cloud_quality": "FAST", "weather_quality": "FAST", "enable_vignette": False, "enable_clouds": False, "smooth_lighting": "OFF"}},
+              open(f"{top}/config/sodium-options.json", "w"))
+    open(mark, "w").close()
 `;
 
 export default {
@@ -220,6 +252,8 @@ export default {
 	bundle: { path: FAST_DIR, files: async () => FAST, unless: `test -e ${FAST_DIR}/lazydfu-0.1.2.jar -a -e ${FAST_DIR}/${FAST_LIBS.at(-1)!.split(":")[1]}-0.16.14.jar` },
 	files: {
 		README,
+		"kwfast.b64": kwfast,
+		"fps.sh": { content: FPS_SH, mode: 0o755 },
 		"fast.py": { content: FAST_PY, mode: 0o755 },
 		"x.sh": { content: X_KMS_SH, mode: 0o755 },
 		"assets.py": { content: ASSETS_PY, mode: 0o755 },

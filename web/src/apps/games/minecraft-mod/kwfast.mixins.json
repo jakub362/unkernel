@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "kwfast.mixin",
+	"compatibilityLevel": "JAVA_8",
+	"client": ["ClientMixin", "ClientWorldMixin", "GlxMixin", "RenderSystemMixin", "ChunksMixin", "TexturesMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

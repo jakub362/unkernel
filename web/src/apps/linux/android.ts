@@ -27,9 +27,13 @@ helps: 4 CPUs or more, 3 GiB of memory (Settings, or ?cpus=4&mem=3072).
 Drop an .apk, .xapk or .apks file on the page (beside Android's window) and it is
 installed by itself. A split app's separate .apk parts need android-install.
 
-Only 64-bit ARM apps run. There is no Google Play. The page's graphics card draws,
-with OpenGL ES 3.0. Ctrl-C stops it.
+Only 64-bit ARM apps run. Google Play is not there; Aurora Store, which has its
+apps, is installed at the first start (swipe up on the home screen). The page's
+graphics card draws, with OpenGL ES 3.0. Ctrl-C stops it.
 `;
+
+/** Aurora Store 4.8.4, as F-Droid serves it. */
+const AURORA = { url: "https://f-droid.org/repo/com.aurora.store_76.apk", sha256: "fd9c75d90d0f4a7c132b9b4a5a2cf1992a45e03b8d8ff988b7dcfbc0db2c4d11" };
 
 const START_SH = `#!/bin/bash
 # The page's Wayland socket and a size for the screen, then Android, as root.
@@ -42,6 +46,13 @@ echo "Starting Android: a few minutes, longer the first time"
 ( until sudo ./android-exec "getprop sys.boot_completed" 2>/dev/null | grep -q 1; do sleep 5; done
   sudo ./android-exec "setprop waydroid.active_apps Waydroid; settings put global package_verifier_enable 0; wm dismiss-keyguard; settings put system screen_off_timeout 2147483647; svc power stayon true" >/dev/null 2>&1
   echo "Android is ready. Drop an .apk, .xapk or .apks on the page to install it"
+  # Once: Aurora Store, a free client of Google Play's catalogue, from F-Droid.
+  if [ ! -e .aurora ]; then
+	echo "Installing Aurora Store (apps from Google Play, no account needed)"
+	curl -fsSL --retry 3 -o aurora.apk "\${AURORA_URL:-${AURORA.url}}" && echo "${AURORA.sha256}  aurora.apk" | sha256sum -c --quiet &&
+		sudo ./android-install aurora.apk && sudo ./android-exec "appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow" && touch .aurora || echo "Aurora Store could not be installed; the next start tries again"
+	rm -f aurora.apk
+  fi
   # Files dropped on the page land in ~/Downloads: install each once, when its size has settled.
   shopt -s nullglob nocaseglob
   declare -A size
@@ -69,7 +80,7 @@ export default {
 	colors: ["#4ade80", "#14532d"],
 	slow: 6,
 	needs: { wayland: true, net: true, cpus: 2 },
-	packages: { debian: ["nftables", "iproute2", "procps", "python3-minimal"] },
+	packages: { debian: ["curl", "nftables", "iproute2", "procps", "python3-minimal"] },
 	files: {
 		README,
 		"start.sh": { content: START_SH, mode: 0o755 },
