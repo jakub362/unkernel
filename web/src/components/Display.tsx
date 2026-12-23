@@ -200,7 +200,12 @@ function Picture({ opts, aw, ah, rot, live, width, height, mouse, tablet, touchM
 		const paint = () => {
 			raf = 0;
 			const vm = opts.vm();
-			if (!vm) return;
+			// A resumed session has its display open before the page has the
+			// kernel's handle: try again, or the picture stays black.
+			if (!vm) {
+				raf = requestAnimationFrame(paint);
+				return;
+			}
 			// A GL client on virtio-gpu's scanout (gl and gpu): its latest frame
 			// comes from the renderer on this thread, drawn without a readback;
 			// null when no 3D resource is on the scanout.
@@ -209,8 +214,7 @@ function Picture({ opts, aw, ah, rot, live, width, height, mouse, tablet, touchM
 				if (gl) glForce = false;
 			} else if (vm instanceof KernelInstance) {
 				if (vm.kernel.result) return;
-				if (!vm.frame(image.data)) return;
-				ctx.putImageData(image, 0, 0);
+				if (vm.frame(image.data)) ctx.putImageData(image, 0, 0);
 			} else if (vm.frameSeq !== shown) {
 				// Worker mode: paint a frame once (frame() also asks for the next).
 				const f = vm.frame(image.data);
