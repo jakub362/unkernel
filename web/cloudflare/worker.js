@@ -20,6 +20,9 @@
 //      WISP=off w zmiennych Workera wylacza te czesc.
 //   4. /mirror/deb/: PACZKI. Przekazuje pliki z deb.debian.org, zeby apt i
 //      Discover szly zwyklym pobieraniem, a nie przez punkt 3.
+//      /mirror/steam/ tak samo przekazuje pliki klienta Steam prosto z serwera
+//      Valve (nic nie jest tu przechowywane): przegladarka nie moze pobrac ich
+//      sama, a Linux w emulatorze robi to wielokrotnie wolniej.
 //
 // Limity darmowego planu: 100 000 uruchomien Workera dziennie (punkty 2-4).
 import { DurableObject } from "cloudflare:workers";
@@ -82,8 +85,19 @@ async function image(request, env, url) {
 	return new Response(body, { status: 206, headers: { ...headers, "content-range": `bytes ${from}-${to}/${size}`, "content-length": String(to - from + 1) } });
 }
 
+/** Valve's manifest of the Steam client and the packages it names, as they come. */
+async function steam(request, url) {
+	const p = /^\/mirror\/steam\/(steam_client_linuxarm64|[a-z0-9_]+\.zip\.(?:[0-9a-f]{40}|vz\.[0-9a-f]{40}_\d+))$/.exec(url.pathname)?.[1];
+	if (!p || request.method !== "GET") return text(404, "not mirrored\n");
+	const res = await fetch(`https://client-update.steamstatic.com/${p}`);
+	const out = new Response(res.body, res);
+	for (const [k, v] of Object.entries(ISOLATED)) out.headers.set(k, v);
+	return out;
+}
+
 /** deb.debian.org's files, for apt. */
 async function mirror(request, url) {
+	if (url.pathname.startsWith("/mirror/steam/")) return steam(request, url);
 	const p = /^\/mirror\/deb(\/debian(?:-security)?\/[A-Za-z0-9._~+:%\/-]*)$/.exec(url.pathname)?.[1];
 	if (!p || (request.method !== "GET" && request.method !== "HEAD")) return text(404, "not mirrored\n");
 	const h = new Headers();

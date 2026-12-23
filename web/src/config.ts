@@ -254,7 +254,7 @@ export const DISTROS_OFFERED: readonly DistroEntry[] = DISTROS;
 export const DEFAULT_DISTRO = DISTROS_OFFERED.find((d) => d.name === "debian")?.name ?? DISTROS_OFFERED[0]?.name ?? "none";
 
 /** The page's own mirror (KW_MIRROR), or "": the project's. */
-const OWN_MIRROR = typeof __KW_MIRROR__ === "string" && __KW_MIRROR__ ? new URL(__KW_MIRROR__, location.origin).href : "";
+export const OWN_MIRROR = typeof __KW_MIRROR__ === "string" && __KW_MIRROR__ ? new URL(__KW_MIRROR__, location.origin).href : "";
 
 /**
  * Plain-HTTP hosts the guest's network answers with fetch() (net.ts), each

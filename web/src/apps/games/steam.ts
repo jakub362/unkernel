@@ -17,18 +17,39 @@
 // box64 (FEX_SHIM, below), and adds a compatibility tool that does the same
 // (BOX64_TOOL).
 import type { TerminalApp } from "../types.ts";
+import { OWN_MIRROR } from "../../config.ts";
 import { XWL_DOWNLOAD, XWL_PACKAGES, XWL_PREP, XWL_SH } from "../xwl.ts";
+
+/** Where the client keeps its packages, and what is there once it has updated itself. */
+const PKG = "/home/user/.local/share/Steam/package";
+
+/**
+ * The client's packages, as Valve's manifest names them now: the page fetches
+ * them through its own mirror (web/cloudflare/worker.js, which passes Valve's
+ * files on) and puts them where the client looks before it downloads, since
+ * a download in the guest is decrypted by an emulated CPU. Without a mirror,
+ * or when this fails, the client downloads them itself.
+ */
+async function steamPackages() {
+	const base = `${OWN_MIRROR}/steam`;
+	const res = await fetch(`${base}/steam_client_linuxarm64`, { cache: "no-store" });
+	if (!res.ok) throw new Error(`Steam's manifest: HTTP ${res.status}`);
+	const text = await res.text();
+	return [...text.matchAll(/"file"\s+"([\w.]+)"\s+"size"\s+"(\d+)"\s+"sha2"\s+"([0-9a-f]{64})"/g)]
+		.map(([, name, size, sha256]) => ({ url: `https://client-update.steamstatic.com/${name}`, mirror: `${base}/${name}`, sha256: sha256!, size: Number(size) }));
+}
 
 const README = `Steam: Valve's native arm64 Linux client, as windows on the page's desktop
 (X through Xwayland and xwayland-satellite).
 Experimental: Valve supports this client on its own hardware only, and its
 games are x86 (below).
 
-The first start downloads the client (110 MB, then about 660 MB that the
-client fetches itself into ~/.local/share/Steam: have 2 GiB free on the disk)
-and unpacks it for a few minutes; then it restarts and shows the sign-in
-window. When that download gives up part way ("Steam needs to be online to
-update"), steam.sh starts the client again, which goes on from there.
+The first start gets the client's packages (about 570 MB) through the page and
+unpacks them into ~/.local/share/Steam (have 3 GiB free on the disk), then the
+sign-in window comes up. Where the page cannot get them, or Valve has a newer
+client than the one unpacked, the client downloads and unpacks itself, which
+takes several times as long; when that gives up part way ("Steam needs to be
+online to update"), steam.sh starts it again, which goes on from there.
 It is slow: the UI is a Chromium on an emulated CPU.
 
   ./xwl.sh ./steam.sh            start it (arguments go to the client)
@@ -58,6 +79,34 @@ set -e
 here=$(pwd)
 R=\${XDG_DATA_HOME:-$HOME/.local/share}/Steam
 CDN=https://client-update.steamstatic.com
+# The page put the client's packages in package/ (steamPackages()): unpack them
+# here. The client would download them again as LZMA (.vz), whose unpacking is
+# most of its first start on an emulated CPU.
+manifest=$(curl -fsSL --max-time 30 "$CDN/steam_client_linuxarm64" || true)
+version=$(printf '%s\\n' "$manifest" | awk -F'"' '$2 == "version" { print $4; exit }')
+if [ ! -e "$R/steamrtarm64/steam" ] && [ -n "$version" ]; then
+	all=1 names=$(printf '%s\\n' "$manifest" | awk -F'"' '$2 == "file" { print $4 }')
+	for f in $names; do [ -f "$R/package/$f" ] || all=; done
+	if [ -n "$all" ]; then
+		echo "Unpacking the client ($(echo $names | wc -w) packages, about 1.2 GB)"
+		start=$(date +%s)
+		(cd "$R" && printf '%s\\n' $names | xargs -P "$(nproc)" -I F bsdtar -xf package/F)
+		chmod -R u+rwX,go+rX "$R"
+		chmod 755 "$R"/steamrtarm64/* 2>/dev/null || true
+		(cd "$R/package" && rm -f $names)
+		echo "$version" >"$R/package/kw-version"
+		echo "Unpacked in $(($(date +%s) - start)) s"
+	fi
+fi
+# What was unpacked above is the client's current version: start it as it is.
+# When Valve has a newer one, the client updates itself, as anywhere.
+if [ -n "$version" ] && [ "$version" = "$(cat "$R/package/kw-version" 2>/dev/null)" ] && [ ! -e "$R/package/steam_client_linuxarm64.installed" ]; then
+	set -- -skipinitialbootstrap -nobootstrapupdate -noverifyfiles "$@"
+	# Nor does it download that same version again while it runs.
+	printf 'BootStrapperInhibitAll=enable\\nBootStrapperForceSelfUpdate=disable\\n' >"$R/steam.cfg"
+elif [ -n "$version" ] && [ -f "$R/package/kw-version" ]; then
+	rm -f "$R/steam.cfg" "$R/package/kw-version"
+fi
 if [ ! -x "$R/steamrtarm64/steam" ]; then
 	# The package's name changes with every client release: take it and its
 	# SHA-256 from the manifest.
@@ -68,8 +117,13 @@ if [ ! -x "$R/steamrtarm64/steam" ]; then
 		p && $2 == "sha2" { print f, $4; exit }')
 	f=\${fh% *} h=\${fh#* }
 	[ -n "$f" ] && [ "$f" != "$h" ] || { echo "the manifest names no bins_linuxarm64_linuxarm64 package"; exit 1; }
-	echo "Downloading $f (about 110 MB)"
-	curl -fL --retry 3 -o "$here/client.zip" "$CDN/$f"
+	if [ -f "$R/package/$f" ]; then
+		# The page fetched it (steamPackages()).
+		ln "$R/package/$f" "$here/client.zip" 2>/dev/null || cp "$R/package/$f" "$here/client.zip"
+	else
+		echo "Downloading $f (about 120 MB)"
+		curl -fL --retry 3 -o "$here/client.zip" "$CDN/$f"
+	fi
 	echo "$h  $here/client.zip" | sha256sum -c -
 	mkdir -p "$R"
 	unzip -o -q "$here/client.zip" steamrtarm64/steam -d "$R"
@@ -195,7 +249,7 @@ export default {
 	// image has; apt installs no recommended packages here, so each is named.
 	packages: {
 		debian: [
-			...XWL_PACKAGES, "curl", "unzip", "lsof", "xdg-user-dirs", "fonts-dejavu",
+			...XWL_PACKAGES, "curl", "unzip", "libarchive-tools", "lsof", "xdg-user-dirs", "fonts-dejavu",
 			"libgtk2.0-0t64", "libgdk-pixbuf-2.0-0", "libglib2.0-0t64", "libpango-1.0-0", "libcairo2", "libfreetype6",
 			"libatk1.0-0t64", "libatk-bridge2.0-0t64", "libatspi2.0-0t64", "libibus-1.0-5", "libcups2t64", "libnm0", "libnss3", "libnspr4",
 			"libx11-6", "libx11-xcb1", "libxcb1", "libxext6", "libxi6", "libxtst6", "libxfixes3", "libxrandr2", "libxrender1", "libxinerama1",
@@ -205,6 +259,7 @@ export default {
 		],
 	},
 	downloads: [XWL_DOWNLOAD],
+	...(OWN_MIRROR ? { bundle: { path: PKG, files: () => steamPackages().catch(() => []), unless: `test -e ${PKG}/steam_client_linuxarm64.installed -o -e ${PKG}/kw-version` } } : {}),
 	files: {
 		README,
 		"xwl.sh": { content: XWL_SH, mode: 0o755 },

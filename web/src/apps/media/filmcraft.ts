@@ -18,7 +18,8 @@
 // --graphics default: FilmCraft falls back to its "software" mode by
 // itself after failed starts, and keeps it (no adapter here). Its window's
 // app id (ai.storyteller.filmcraft) ends in this app's id. The packages
-// are the .deb's dependencies and the Wayland libraries winit loads (#57).
+// are the .deb's dependencies, the Wayland and X libraries winit loads (#57; X
+// in a desktop session) and zenity, which shows its error messages.
 import type { TerminalApp } from "../types.ts";
 
 const VER = "0.20.1";
@@ -74,7 +75,7 @@ export default {
 	icon: { svg: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 10h17v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1Z"/><path d="m3.2 9.6-.5-2.9a1 1 0 0 1 .8-1.2l14.8-2.6a1 1 0 0 1 1.2.8l.5 2.9Z"/><path d="m8 4.8 2.6 3.6M13.4 3.9l2.6 3.6" stroke-linecap="round"/></g>' },
 	colors: ["#f97316", "#431407"],
 	needs: { net: true, wayland: true, vk: true },
-	packages: { debian: ["libvulkan1", "libwayland-client0", "libwayland-cursor0", "libwayland-egl1", "libxkbcommon0", "libasound2t64", "curl", "ca-certificates"] },
+	packages: { debian: ["libvulkan1", "libwayland-client0", "libwayland-cursor0", "libwayland-egl1", "libxkbcommon0", "libxkbcommon-x11-0", "libx11-6", "libx11-xcb1", "libxcursor1", "libxi6", "zenity", "libasound2t64", "curl", "ca-certificates"] },
 	files: { "filmcraft.sh": { content: FILMCRAFT_SH, mode: 0o755 } },
 	downloads: [{ url: MIRROR, cors: true, sha256: SHA256, size: SIZE, path: NAME, unless: `test -x "${APP}/AppRun"` }],
 	commands: ["./filmcraft.sh"],
