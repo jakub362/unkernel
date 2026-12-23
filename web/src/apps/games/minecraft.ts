@@ -64,6 +64,7 @@ a signed-in account:
   ./x.sh ./mc.sh -l you@example.com  sign in with your Microsoft account
   MC_VERSION=1.14.4 ./x.sh ./mc.sh   another version (1.13 to 1.16.5)
   MC_FAST=0 ./x.sh ./mc.sh           without the mods that make it faster
+  MC_C2=1 ./x.sh ./mc.sh             with Java's slow, optimizing compiler (long sessions)
   MC_MEM=1536M ./x.sh ./mc.sh        the Java heap (default 1G; the page has 2 GiB)
 
 The CPU is emulated, so the game is slow. What helps: 4 or more CPUs (Options), a
@@ -120,11 +121,16 @@ if [ "$game" = 1.16.5 ] && [ "\${MC_FAST:-1}" != 0 ]; then
 	./fast.py && game=kw-fast opts="-Dfabric.addMods=$HOME/.minecraft/kw-mods" || echo "Starting without the faster renderer"
 fi
 # Fewer threads of the JVM's own compete with the game: a simple collector
-# (G1's concurrent threads and barriers cost more here), and no bytecode
-# verification of files whose checksums were checked.
+# (G1's concurrent threads and barriers cost more here), no bytecode
+# verification of files whose checksums were checked, and only the quick
+# compiler: C2 took more CPU time than the game itself until a world was
+# loaded, and each method it replaces is compiled once more by kwemu.
+# MC_C2=1 has it back.
+jit=-XX:TieredStopAtLevel=1
+[ "\${MC_C2:-0}" = 0 ] || jit=
 gc=-XX:+UseSerialGC
 [ "$(nproc)" -lt 4 ] || gc=-XX:+UseParallelGC
-set -- --jvm "$JAVA" --jvm-args="-Xmx\${MC_MEM:-1G} -Xms512M $gc -XX:-UsePerfData -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote $opts \${MC_JVM:-}" --lwjgl 3.3.1 \\
+set -- --jvm "$JAVA" --jvm-args="-Xmx\${MC_MEM:-1G} -Xms512M $gc $jit -XX:-UsePerfData -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote $opts \${MC_JVM:-}" --lwjgl 3.3.1 \\
 	\${KW_X_SIZE:+--resolution "$KW_X_SIZE"} "$@"
 case " $* " in *" -l "*|*" --login "*) ;; *) set -- "$@" -u "\${MC_USER:-Player}" ;; esac
 # Everything it still needs first (--dry), again when a download failed: what is there is kept.
