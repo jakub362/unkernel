@@ -13,10 +13,10 @@ none are made at boot.
 diff --git a/arch/wasm/configs/kw_defconfig b/arch/wasm/configs/kw_defconfig
 --- a/arch/wasm/configs/kw_defconfig
 +++ b/arch/wasm/configs/kw_defconfig
-@@ -287,3 +287,7 @@ CONFIG_MAGIC_SYSRQ=y
- # CONFIG_SECTION_MISMATCH_WARN_ONLY is not set
- # CONFIG_RUNTIME_TESTING_MENU is not set
- # CONFIG_DEBUG_MISC is not set
+@@ -291,3 +291,7 @@ CONFIG_MAGIC_SYSRQ=y
+ # 256 KiB pageblocks, not 4 MiB: a CMA area (the reserve of kwemu's caches,
+ # arch/wasm/mm/tlb.c) is whole pageblocks
+ CONFIG_PAGE_BLOCK_MAX_ORDER=6
 +# Android in a container (Waydroid): binder, its devices made in binderfs
 +CONFIG_ANDROID_BINDER_IPC=y
 +CONFIG_ANDROID_BINDERFS=y
