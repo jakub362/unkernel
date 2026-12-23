@@ -1,0 +1,13 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 jakub362 <jakub362@users.noreply.github.com>
+# pivot ROOT CMD...: make ROOT this mount namespace's root, leave the old one, run CMD
+import ctypes, os, sys
+c = ctypes.CDLL(None, use_errno=True)
+def ck(r):
+    if r: raise OSError(ctypes.get_errno(), "pivot")
+os.chdir(sys.argv[1])
+ck(c.syscall(41, b".", b"."))
+ck(c.umount2(b".", 2))
+os.chdir("/")
+os.execve(sys.argv[2], sys.argv[2:], {"PATH": "/system/bin:/vendor/bin"})

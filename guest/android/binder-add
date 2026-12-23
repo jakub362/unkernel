@@ -1,0 +1,6 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 jakub362 <jakub362@users.noreply.github.com>
+import fcntl,os,sys,struct
+f=os.open(sys.argv[1]+"/binder-control",os.O_RDWR)
+fcntl.ioctl(f,0xC0000000|(264<<16)|(ord('b')<<8)|1,bytearray(sys.argv[2].encode().ljust(256,b"\0")+bytes(8)))
