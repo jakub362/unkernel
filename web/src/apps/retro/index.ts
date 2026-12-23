@@ -15,8 +15,6 @@ export default defineGroup({
 	qt("mgba", "mGBA", "Game Boy, Game Boy Color and Advance", "🎮", "mgba-qt", "mgba-qt"),
 	x11("nestopia", "Nestopia", "The NES", "🟥", "/usr/games/nestopia"),
 	sdl("stella", "Stella", "The Atari 2600", "📺", "stella"),
-	sdl("hatari", "Hatari", "The Atari ST, with a free system (EmuTOS)", "🖲️", "hatari"),
-	sdl("desmume", "DeSmuME", "The Nintendo DS", "📱", "/usr/games/desmume-cli"),
 	x11("fs-uae", "FS-UAE", "The Commodore Amiga", "🔴", "fs-uae"),
 	sdl("scummvm", "ScummVM", "Old point-and-click adventures", "🗝️", "/usr/games/scummvm"),
 	sdl("sky", "Beneath a Steel Sky", "The 1994 cyberpunk adventure, free", "🌃", "/usr/games/sky", "beneath-a-steel-sky", "scummvm"),
@@ -38,6 +36,5 @@ export default defineGroup({
 	sdl("airstrike", "Airstrike", "Biplanes for two", "🛫", "/usr/games/airstrike"),
 	sdl("viruskiller", "Virus Killer", "Shoot the viruses in your files", "🦠", "/usr/games/viruskiller -noaudio"),
 	sdl("jumpnbump", "Jump 'n Bump", "Bunnies jump on each other", "🐰", "/usr/games/jumpnbump"),
-	sdl("triplane", "Triplane Classic", "Side-view dogfights", "🪂", "/usr/games/triplane"),
 	sdl("supertransball2", "Super Transball 2", "Carry the ball out with a rocket", "🧲", "/usr/games/supertransball2"),
 ]);

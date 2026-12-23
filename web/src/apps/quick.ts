@@ -64,9 +64,10 @@ export const term = (...q: Quick): TerminalApp => ({
  * A desktop on an X screen in a window (Xwayland rootful, xwl.ts), which
  * other apps can open in (session.ts). `ready`: the process whose start says
  * that it is up; `name`: its XDG_CURRENT_DESKTOP; `setup`: a script run
- * before it (presets, each only where there is no such setting yet).
+ * before it (presets, each only where there is no such setting yet); `size`:
+ * its screen (default 1280x800).
  */
-export function xsession(q: Quick, o: { ready: string; name: string; setup?: string; files?: AppFiles }): TerminalApp {
+export function xsession(q: Quick, o: { ready: string; name: string; setup?: string; files?: AppFiles; size?: string }): TerminalApp {
 	const [id, , , , command] = q;
 	return {
 		...base(q), needs: { net: true, wayland: true }, session: true,
@@ -79,7 +80,7 @@ export function xsession(q: Quick, o: { ready: string; name: string; setup?: str
 		},
 		commands: [
 			XWL_PREP, ...(o.setup ? ["./setup.sh"] : []),
-			`XWL_ROOTFUL=1 XDG_CURRENT_DESKTOP=${o.name} KW_READY=${o.ready} LIBGL_ALWAYS_SOFTWARE=1 ./xwl.sh -g 1280x800 dbus-run-session -- ./session.sh ${id} ${command}`,
+			`XWL_ROOTFUL=1 XDG_CURRENT_DESKTOP=${o.name} KW_READY=${o.ready} LIBGL_ALWAYS_SOFTWARE=1 ./xwl.sh -g ${o.size ?? "1280x800"} dbus-run-session -- ./session.sh ${id} ${command}`,
 		],
 	};
 }

@@ -5,7 +5,7 @@ import { gtk, qt, sdl, x11 } from "../quick.ts";
 
 export default [
 	sdl("wesnoth", "Battle for Wesnoth", "Turn-based fantasy strategy with long campaigns", "⚔️", "/usr/games/wesnoth"),
-	gtk("freeciv", "Freeciv", "Build a civilization, turn by turn", "🏛️", "/usr/games/freeciv-gtk3.22", "freeciv-client-gtk3"),
+	x11("freeciv", "Freeciv", "Build a civilization, turn by turn", "🏛️", "/usr/games/freeciv-gtk3.22", "freeciv-client-gtk3"),
 	qt("kbreakout", "KBreakOut", "Break the bricks with a ball and a bar", "🧱", "/usr/games/kbreakout"),
 	qt("granatier", "Granatier", "Bombs in a maze, for two or more", "💣", "/usr/games/granatier"),
 	qt("kolf", "Kolf", "Minigolf with a course editor", "⛳", "/usr/games/kolf"),

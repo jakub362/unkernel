@@ -11,7 +11,6 @@ export default defineGroup({
 }, [
 	term("ninvaders", "nInvaders", "Space Invaders in text", "👾", "/usr/games/ninvaders"),
 	term("moon-buggy", "Moon Buggy", "Drive over the craters: space jumps", "🌙", "/usr/games/moon-buggy"),
-	term("pacman4console", "Pacman", "Pac-Man in text", "🟡", "/usr/games/pacman4console"),
 	term("bastet", "Bastet", "Falling blocks that hate you", "🟥", "/usr/games/bastet"),
 	term("nudoku", "nudoku", "Sudoku in text", "🔢", "/usr/games/nudoku"),
 	term("greed", "Greed", "Eat the numbers, do not get stuck", "🍕", "/usr/games/greed"),
@@ -20,6 +19,5 @@ export default defineGroup({
 	term("cmatrix", "cmatrix", "The green rain: q ends it", "🟩", "cmatrix -b"),
 	term("sl", "Steam locomotive", "What you get for mistyping ls", "🚂", "/usr/games/sl"),
 	term("fastfetch", "fastfetch", "This machine at a glance", "📇", "fastfetch"),
-	term("btop", "btop", "Processes, memory and network, drawn", "📊", "btop --utf-force"),
 	term("cowsay", "Cow with a fortune", "A cow tells you something", "🐄", "/usr/games/fortune | /usr/games/cowsay", "cowsay", "fortune-mod", "fortunes-min"),
 ]);
