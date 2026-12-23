@@ -4,7 +4,7 @@
 import { gtk, qt } from "../quick.ts";
 
 export default [
-	qt("krita", "Krita", "Paint like an artist, with brushes and layers", "🖌️", "krita --nosplash"),
+	{ ...qt("krita", "Krita", "Paint like an artist, with brushes and layers", "🖌️", "krita --nosplash"), slow: 2 },
 	qt("kdenlive", "Kdenlive", "Cut and mix videos", "🎬", "kdenlive"),
 	gtk("thunderbird", "Thunderbird", "Mail, calendar and contacts", "📧", "thunderbird"),
 	gtk("xournalpp", "Xournal++", "Handwritten notes, also on PDFs", "🖊️", "xournalpp"),

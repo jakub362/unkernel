@@ -29,7 +29,7 @@
 // values nextSettings() reads.
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from "react";
 import { AUTO_SUSPEND_CHOICES, autoSuspendLabel } from "../autosuspend.ts";
-import { DATA_SIZE_DEFAULT, DATA_SIZE_UNCAPPED, DEFAULT_CMDLINE, dataSizeCap, DEFAULT_DISTRO, DISTROS_OFFERED, distroFamily, distroTitle, GL_DISTROS, VK_DISTROS, ZRAM_AUTO_MAX_MIB, swapDefault, swapFileMiB } from "../config.ts";
+import { DATA_SIZE_DEFAULT, DATA_SIZE_UNCAPPED, DEFAULT_CMDLINE, dataSizeCap, DISTROS_OFFERED, distroFamily, distroTitle, GL_DISTROS, VK_DISTROS, ZRAM_AUTO_MAX_MIB, swapDefault, swapFileMiB } from "../config.ts";
 import { KW } from "../kw.ts";
 import { useStore, type Options as Opts } from "../store.ts";
 import { autoFont } from "../ui.ts";
@@ -242,7 +242,7 @@ export function MachineOptions() {
 			<Checks>
 				<Check id="opt-worker" name="worker" on="on" off="off" value={o.worker} label="Worker thread" forced={smp}
 					note={smp ? "always on with several CPUs" : "the kernel off the page's main thread"} />
-				<Check id="opt-jit" name="jit" on="on" off="off" value={o.jit} label="JIT compiler" note="hot guest code to WebAssembly" />
+				<Check id="opt-jit" name="jit" on="on" off="off" value={o.jit} label="JIT compiler" note="makes programs run many times faster" />
 				<Check id="opt-verbose" name="verbose" on="keep" off="clear" value={o.verbose} label="Verbose boot" note="show all kernel messages" />
 			</Checks>
 			<fieldset className="flex flex-col gap-1.5">
@@ -271,13 +271,13 @@ export function DistroOptions() {
 	// Distro: the images (debian first) and none, the base shell.
 	const mib1 = (n: number) => `${(n / 1048576).toFixed(n < 10485760 ? 1 : 0)} MiB`;
 	const distros = [...DISTROS_OFFERED.map((d) => ({ value: d.name, label: distroTitle(d.name), title: `${d.url}, ${mib1(d.size)}, streamed` })),
-		{ value: "none", label: "None (base shell)", title: "no distro image: the base initramfs's busybox shell" }];
+		{ value: "none", label: "None (a bare shell)", title: "a tiny system with a command line only" }];
 	const distroNote = cfg.distroWhy ? `${cfg.distroWhy}.`
-		: `A read-only image under the root overlay; its changes are kept per distro on the data disk. Default ${DEFAULT_DISTRO}.`;
+		: `What you install and change is kept on this browser's disk, for each system on its own.`;
 	return (
 		<OptionsForm>
 			<fieldset className="flex flex-col gap-1.5">
-				<legend className="mb-1.5 text-[11.5px] text-faint">Distro</legend>
+				<legend className="mb-1.5 text-[11.5px] text-faint">System</legend>
 				<div className="flex flex-wrap gap-x-5 gap-y-1" role="radiogroup" id="opt-distro">
 					{distros.map((d) => (
 						<span key={d.value} title={d.title || undefined}>
@@ -288,7 +288,7 @@ export function DistroOptions() {
 				<small id="opt-distro-note" className="text-[11.5px] text-faint">{distroNote}</small>
 			</fieldset>
 			<Checks>
-				<Check id="opt-root" name="root" on="safe" off="overlay" value={o.root} label="Safe mode" note="boot without your changes: the plain image as the root" />
+				<Check id="opt-root" name="root" on="safe" off="overlay" value={o.root} label="Safe mode" note="start without your changes, to repair a system that no longer starts" />
 			</Checks>
 		</OptionsForm>
 	);
@@ -322,7 +322,7 @@ export function StorageOptions() {
 	return (
 		<OptionsForm>
 			<Checks>
-				<Check id="opt-data" name="data" on="on" off="off" value={o.data} label="Data disk" note="/data, saved in this browser" />
+				<Check id="opt-data" name="data" on="on" off="off" value={o.data} label="Data disk" note="your files and programs, saved in this browser" />
 			</Checks>
 			<div className="mt-4 max-w-sm">
 				<DiskSize value={value} min={min} max={max} disabled={o.data === "off" || elsewhere} onLive={setLive}
@@ -408,7 +408,7 @@ function DiskSize({ value, min, max, disabled, note, onLive }: { value: number; 
 				<span className="absolute top-0 -translate-x-1/2" style={{ left: at(min) }}>{min}</span>
 				{max > min && <span className="absolute top-0 -translate-x-1/2" style={{ left: at(max) }}>{max}</span>}
 			</div>
-			<small id="opt-datasize-note" className="text-[11.5px] text-faint">{note ?? "Grows when you reboot, never shrinks; space is used as /data fills"}</small>
+			<small id="opt-datasize-note" className="text-[11.5px] text-faint">{note ?? "Grows when you reboot, never shrinks; it takes space only as it fills"}</small>
 		</div>
 	);
 }
@@ -419,17 +419,17 @@ export function NetworkOptions() {
 	return (
 		<OptionsForm>
 			<fieldset className="flex flex-col gap-1.5">
-				<legend className="mb-1.5 text-[11.5px] text-faint">Network</legend>
+				<legend className="mb-1.5 text-[11.5px] text-faint">Internet</legend>
 				<div className="flex flex-wrap gap-x-5 gap-y-1" role="radiogroup" id="opt-net">
-					<Radio id="opt-net-default" name="net" value="default" current={o.net} label="Wisp" />
-					<Radio id="opt-net-custom" name="net" value="custom" current={o.net} label="Wisp, custom servers" />
+					<Radio id="opt-net-default" name="net" value="default" current={o.net} label="On" />
+					<Radio id="opt-net-custom" name="net" value="custom" current={o.net} label="On, through my own server" />
 					<Radio id="opt-net-off" name="net" value="off" current={o.net} label="Off" />
 				</div>
 			</fieldset>
 			{o.net === "default" && (
-				<small className="text-[11.5px] text-faint">Through {__KW_WISP__.length ? "this page's" : "this project's"} Wisp server, which sees the guest's connections.</small>
+				<small className="text-[11.5px] text-faint">Goes through {__KW_WISP__.length ? "this page's" : "this project's"} server, which sees which sites are opened, not what is on the encrypted (https) ones.</small>
 			)}
-			<Field label="Wisp servers (comma-separated)" wide id="opt-wisp-row" hidden={o.net !== "custom"}>
+			<Field label="Server addresses (Wisp, comma-separated)" wide id="opt-wisp-row" hidden={o.net !== "custom"}>
 				<input id="opt-wisp" name="wisp" type="text" inputMode="url" placeholder="wss://wisp.example.com/" autoCapitalize="off" autoComplete="off" spellCheck={false}
 					value={o.wisp} onChange={onField} onKeyDown={enter} className="field h-8 px-2.5 text-[12.5px]" />
 			</Field>
@@ -444,22 +444,22 @@ export function DisplayOptions() {
 	// Guest GL: Debian only, and only where the page has the renderer and WebGL2.
 	const glOff = cfg.glBlocked ?? (GL_DISTROS.includes(distroFamily(o.distro)) ? null : `${GL_DISTROS.join(", ")} only (its Mesa has the virgl driver)`);
 	const glNote = glOff ? `Off: ${glOff}` : cfg.glWhy ? `This boot runs without it: ${cfg.glWhy}`
-		: "guest Mesa on this browser's WebGL2 (virgl), through /dev/dri (virtio-gpu); loaded on first use";
+		: "on this computer's graphics card, through the browser's WebGL";
 	// Guest Vulkan: Debian only, and only where the page has the translator and WebGPU.
 	const vkOff = cfg.vkBlocked ?? (VK_DISTROS.includes(distroFamily(o.distro)) ? null : `${VK_DISTROS.join(", ")} only`);
 	const vkNote = vkOff ? `Off: ${vkOff}` : cfg.vkWhy ? `This boot runs without it: ${cfg.vkWhy}`
-		: "Vulkan 1.0 in the guest on this browser's WebGPU (kwvk); loaded on first use";
+		: "on this computer's graphics card, through the browser's WebGPU";
 	return (
 		<OptionsForm>
 			<Checks>
-				<Check id="opt-display" name="display" on="on" off="off" value={o.display} label="Display" note="/dev/fb0 and input devices" />
-				<Check id="opt-gl" name="gl" on="on" off="off" value={o.gl} label="Guest GL" blocked={!!glOff} note={glNote} />
-				<Check id="opt-vk" name="vk" on="on" off="off" value={o.vk} label="Guest Vulkan" blocked={!!vkOff} note={vkNote} />
-				<Check id="opt-sound" name="sound" on="on" off="off" value={o.sound} label="Sound" note="ALSA and /dev/dsp" />
+				<Check id="opt-display" name="display" on="on" off="off" value={o.display} label="Display" note="the system's own screen, keyboard and mouse (some games and desktops need it)" />
+				<Check id="opt-gl" name="gl" on="on" off="off" value={o.gl} label="3D graphics (OpenGL)" blocked={!!glOff} note={glNote} />
+				<Check id="opt-vk" name="vk" on="on" off="off" value={o.vk} label="3D graphics (Vulkan)" blocked={!!vkOff} note={vkNote} />
+				<Check id="opt-sound" name="sound" on="on" off="off" value={o.sound} label="Sound" note="programs in the system play sound here" />
 				<Check id="opt-mic" name="mic" on="on" off="off" value={o.mic} label="Microphone" blocked={o.sound === "off"}
-					note={o.sound === "off" ? "Off: needs Sound" : "ALSA capture; the browser asks for the microphone only when a program records"} />
+					note={o.sound === "off" ? "Off: needs Sound" : "the browser asks for it only when a program records"} />
 				<Check id="opt-cam" name="cam" on="on" off="off" value={o.cam} label="Camera"
-					note="V4L2 /dev/video0; the browser asks for the camera only when a program streams" />
+					note="the browser asks for it only when a program uses it" />
 			</Checks>
 		</OptionsForm>
 	);

@@ -12,7 +12,7 @@
 // panel.sh then changes the default panel once: it does not float (that
 // leaves a black strip without a compositor) and starts only what is
 // installed. There is no systemd, so plasma_session starts the parts itself.
-import { SESSION_SH } from "../session.ts";
+import { SESSION_SH, sessionDisplay } from "../session.ts";
 import type { TerminalApp } from "../types.ts";
 import { XWL_PREP, XWL_ROOTFUL_PACKAGES, XWL_SH } from "../xwl.ts";
 
@@ -39,7 +39,7 @@ done > "$d/kw-power"
 preset kscreenlockerrc '[Daemon]\\nAutolock=false\\nLockOnResume=false\\n'
 `;
 
-const PANEL_SH = `#!/bin/sh
+export const PANEL_SH = `#!/bin/sh
 # Once, when Plasma's shell is up: the panel does not float and its task
 # manager starts with System Settings, Dolphin and Konsole.
 done=$HOME/.config/kw-plasma-panel
@@ -65,7 +65,7 @@ for i in $(seq 60); do
 done
 `;
 
-const KDE_SH = `#!/bin/sh
+export const KDE_SH = `#!/bin/sh
 # The session, inside dbus-run-session (Xwayland is up).
 export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_TYPE=x11 SHELL=\${SHELL:-/bin/bash}
 export QT_QUICK_BACKEND=software LIBGL_ALWAYS_SOFTWARE=1 KWIN_COMPOSE=N
@@ -98,5 +98,5 @@ export default {
 		"panel.sh": { content: PANEL_SH, mode: 0o755 },
 		"kde.sh": { content: KDE_SH, mode: 0o755 },
 	},
-	commands: [XWL_PREP, "./setup.sh", "XWL_ROOTFUL=1 XDG_CURRENT_DESKTOP=KDE KW_READY=plasmashell ./xwl.sh -g 1280x800 dbus-run-session -- ./session.sh kde ./kde.sh"],
+	commands: [XWL_PREP, "./setup.sh", `XWL_ROOTFUL=1 XDG_CURRENT_DESKTOP=KDE KW_READY=plasmashell ${sessionDisplay("kde")}./xwl.sh -g 1280x800 dbus-run-session -- ./session.sh kde ./kde.sh`],
 } satisfies TerminalApp;

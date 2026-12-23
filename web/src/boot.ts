@@ -35,7 +35,7 @@ import { createDisplayUi } from "./display.ts";
 import { isPageChrome, ownsKeys } from "./focus.ts";
 import { agoSince, fmtMiB, fmtS, fmtSize, plural } from "./format.ts";
 import { KW } from "./kw.ts";
-import { showcaseFromUrl, waitPort } from "./launcher.ts";
+import { showcaseFromUrl, startDesktop, waitPort } from "./launcher.ts";
 import { browserNet, browserNetSpec } from "./net.ts";
 import { openCommand } from "./open.ts";
 import { store } from "./prefs.ts";
@@ -679,6 +679,8 @@ export function start(): void {
 	KW.ready = () => guestReady;
 	// ?showcase: the scripted tour of the demos (launcher.ts).
 	void guestReady.then(showcaseFromUrl, () => {});
+	// The default desktop, where it is set to start with the system (launcher.ts).
+	void guestReady.then(startDesktop, () => {}).catch(() => {});
 	// Fresh apk indexes, fetched by the page over Wisp and pushed in once user space runs (apk.ts).
 	if (cfg.net && alpine) void guestReady.then((vm) => prefetchApkIndexes(vm, { servers: cfg.wisp, log: (m) => ui.log(m, "h") }), () => {});
 	// What the base booted (/run/kw-base: the image id, the upper layer), for the

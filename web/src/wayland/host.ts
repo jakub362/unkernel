@@ -219,7 +219,7 @@ export function createHost(popupRole: number): Host {
 	/** What the chrome shows of the toplevel (see the top), and a key that changes with it. */
 	function describe(w: ViewWindow): { title: string; meta: AppMeta; sig: string } {
 		// A nested KWin's window (Plasma Mobile) has no app id, only its title.
-		const appId = w.appId || (w.title?.startsWith("KDE Wayland Compositor") ? "org.kde.kwin_wayland" : ""), app = appId ? waylandApp(appId) : undefined;
+		const appId = w.appId || (w.title?.startsWith("KDE Wayland Compositor") ? "org.kde.kwin_wayland" : ""), app = appId ? waylandApp(appId, w.title) : undefined;
 		// wland names an untitled window by its key.
 		const own = app && !isPageApp(app) && app.session ? "" : w.title; // a session's: "Xwayland on :2"
 		const title = (own && own !== w.key ? own : "") || app?.title || appId || "Wayland window";

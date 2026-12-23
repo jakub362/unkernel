@@ -53,6 +53,7 @@ export function BIcon({ name, size = 16, className = "" }: { name: IconName; siz
 export const GROUP_ICON: Record<string, IconName> = {
 	system: "system", agents: "science", tools: "utilities", runtimes: "development", servers: "server", linux: "terminal",
 	browsers: "internet", desktop: "computer", games: "games", media: "multimedia", gl: "graphics",
+	retro: "games", learn: "science", "terminal-fun": "terminal", "kw-popular": "startHere", "kw-recent": "reboot",
 };
 
 /**

@@ -7,6 +7,27 @@
 // the variables a program needs to show its windows there; it is there while
 // the session runs.
 
+/**
+ * The X display each X session starts on (xwl.ts XWL_DISPLAY): Xwayland's
+ * windows all have one app id, and only their title ("Xwayland on :22")
+ * tells which session's one is (appwindows.ts waylandApp()). Taken, it is the
+ * number plus DISPLAY_STEP, and so on.
+ */
+const DISPLAYS = ["xfce", "kde", "lxqt", "mate", "cinnamon", "gnome", "budgie", "icewm", "wmaker", "fvwm", "i3"];
+const DISPLAY_FIRST = 21, DISPLAY_STEP = 40;
+
+/** The variables for `./xwl.sh`, before it in a session's command. */
+export const sessionDisplay = (id: string): string => {
+	const i = DISPLAYS.indexOf(id);
+	return i < 0 ? "" : `XWL_DISPLAY=${DISPLAY_FIRST + i} XWL_DISPLAY_STEP=${DISPLAY_STEP} `;
+};
+
+/** The session an Xwayland window's title names, or undefined. */
+export function sessionOfTitle(title: string): string | undefined {
+	const n = Number(/ on :(\d+)/.exec(title)?.[1] ?? -1) % DISPLAY_STEP;
+	return DISPLAYS[n - DISPLAY_FIRST];
+}
+
 /** The file of the session `id`, for a shell (the user's runtime directory is /run/user/UID). */
 export const sessionEnv = (id: string) => `/run/user/$(id -u)/kw-session-${id}`;
 
@@ -24,6 +45,7 @@ export KW_SESSION=$1
 shift
 {
 	echo "export KW_SESSION='$KW_SESSION' XDG_RUNTIME_DIR='$XDG_RUNTIME_DIR' DBUS_SESSION_BUS_ADDRESS='$DBUS_SESSION_BUS_ADDRESS' XDG_CURRENT_DESKTOP='$XDG_CURRENT_DESKTOP'"
+	[ -z "\${LIBGL_ALWAYS_SOFTWARE:-}" ] || echo "export LIBGL_ALWAYS_SOFTWARE=1"
 	if [ -n "\${WAYLAND_DISPLAY:-}" ]; then
 		echo "export WAYLAND_DISPLAY='$WAYLAND_DISPLAY' KW_SESSION_TYPE=wayland; unset DISPLAY"
 	else

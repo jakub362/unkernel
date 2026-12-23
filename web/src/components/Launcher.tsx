@@ -65,6 +65,8 @@ import { useInstalls, type Install } from "../installer.ts";
 import { KW } from "../kw.ts";
 import { appPackages, launch, setLauncher, unavailable } from "../launcher.ts";
 import { PREFIX } from "../keys.ts";
+import { ownGroups, sessionItems } from "../own-groups.ts";
+import { useSession } from "../session-apps.ts";
 import { canPin, canPinGroup, isPinned, pin, unpin, usePins, type PinTarget } from "../pins.ts";
 import { isStopped, useStore } from "../store.ts";
 import { useTermTabs } from "../termtabs.ts";
@@ -86,6 +88,8 @@ interface Tile {
 	/** Where it runs ("running in terminal 3", "open"), or null. */
 	running: string | null;
 	tip: string;
+	/** Minutes to start, for a slow one (apps/types.ts). */
+	slow?: number;
 	/** Its group's title, for search. */
 	group: string;
 	/** Its install, while it is being installed. */
@@ -118,6 +122,9 @@ function Icon({ t }: { t: Tile }) {
 			className={`relative grid size-16 place-items-center rounded-[22%] text-3xl text-white shadow-[0_8px_24px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,255,255,.25)] transition-transform group-hover:scale-105 group-active:scale-95 sm:size-[4.5rem] sm:text-4xl ${t.why ? "grayscale" : ""}`}>
 			<AppGlyph icon={t.icon} className="size-[58%] drop-shadow-[0_1px_1.5px_rgba(0,0,0,.3)]" />
 			<TileProgress inst={t.install} className="right-[16%] bottom-[12%] left-[16%]" />
+			{t.slow && !t.install && !t.running && (
+				<span className="absolute -top-1 -right-1.5 rounded-full border border-white/25 bg-black/70 px-1.5 text-[10px] leading-4 font-medium text-white">{t.slow} min</span>
+			)}
 		</span>
 	);
 }
@@ -286,6 +293,7 @@ function Pad() {
 	const terms = useTermTabs((s) => s.terms);
 	const windows = useWm((s) => s.windows);
 	const installs = useInstalls();
+	const session = useSession();
 	const coarse = !!KW.config.coarse;
 	const [query, setQuery] = useState("");
 	/** The open folder (its group's id); `layer` is the one drawn, which stays while it closes. */
@@ -324,7 +332,7 @@ function Pad() {
 				: page ? `${a.title}: ${a.desc}` : `${a.desc}${pkgs.length ? `\nInstalls: ${pkgs.join(" ")}` : ""}\nRuns: ${a.commands.join("; ")}`;
 			return {
 				app: a, id: a.id, title: a.title, desc: a.desc, icon: a.icon ?? a.title[0]!.toUpperCase(), colors: a.colors ?? GRAY,
-				why, running, tip, group: GROUP_TITLE.get(a.group) ?? "", install,
+				why, running, tip: a.slow && !running ? `${tip}\nStarts slowly: about ${a.slow} min` : tip, group: GROUP_TITLE.get(a.group) ?? "", install, slow: a.slow,
 			};
 		};
 		const pinned: Entry[] = [], folders: Folder[] = [], all: Tile[] = [];
@@ -338,6 +346,11 @@ function Pad() {
 				running: tiles.some((t) => t.running), off: tiles.every((t) => t.why),
 			});
 		}
+		// Popular and Recent first.
+		folders.unshift(...ownGroups().map((g): Folder => {
+			const tiles = g.apps.map(tileOf);
+			return { id: g.id, title: g.title, desc: g.desc ?? "", icon: g.icon ?? "", colors: g.colors ?? GRAY, tiles, running: tiles.some((t) => t.running), off: tiles.every((t) => t.why) };
+		}));
 		return { top: [...pinned, ...folders.map((f): Entry => ({ folder: f }))], folders, all };
 	}, [stopped, terms, windows, installs]);
 
@@ -393,6 +406,8 @@ function Pad() {
 	/** An app's menu: Open (closes the launcher), then Keep in Dock or Remove from Dock. */
 	const menuItems = (t: Tile): MenuEntry[] => {
 		const items: MenuEntry[] = [{ label: "Open", disabled: !!t.why, run: () => { setLauncher(false); void launch(t.app); } }];
+		const more = sessionItems(t.app, session);
+		if (more.length) items.push(null, ...more);
 		if (canPin(t.app)) items.push(null, dockItem({ app: t.app }));
 		return items;
 	};

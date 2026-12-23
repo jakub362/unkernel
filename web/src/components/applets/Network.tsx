@@ -105,7 +105,7 @@ function internet(v: TailscaleView): { text: string; title: string; warn?: boole
 	const servers = cfg.wisp ?? DEFAULT_WISP_SERVERS;
 	const title = `Wisp: ${servers.join(", ")}${servers.length > 1 ? " (the first to answer)" : ""}`;
 	const wisp = servers.length === 1 ? hostOf(servers[0]!) : `the fastest of ${servers.length} servers`;
-	return { text: `Internet through Wisp, ${wisp}${cfg.tailscaleParam ? "; the tailnet through Tailscale" : ""}`, title };
+	return { text: `Internet through ${wisp}${cfg.tailscaleParam ? "; the tailnet through Tailscale" : ""}`, title };
 }
 
 /** The path sketch (#tb-net-path) in place of the line under the mode row (#tb-net-via); false: the line. */
@@ -181,9 +181,9 @@ function PathSketch({ v }: { v: TailscaleView }) {
 		);
 	}
 	const servers = cfg.wisp ?? DEFAULT_WISP_SERVERS;
-	const wisp = servers.length === 1 ? hostOf(servers[0]!).replace(/:\d+$/, "") : `Wisp ×${servers.length}`;
+	const wisp = servers.length === 1 ? hostOf(servers[0]!).replace(/:\d+$/, "") : `${servers.length} servers`;
 	const wispTitle = `Wisp server${servers.length > 1 ? "s (the first to answer)" : ""}: ${servers.join(", ")}`;
-	const words = `the guest, this page, Wisp server ${servers.length === 1 ? hostOf(servers[0]!) : `the fastest of ${servers.length}`}, the internet${ts.shown ? `; and from this page the tailnet through Tailscale, ${ts.short}` : ""}`;
+	const words = `the guest, this page, the server ${servers.length === 1 ? hostOf(servers[0]!) : `the fastest of ${servers.length}`}, the internet${ts.shown ? `; and from this page the tailnet through Tailscale, ${ts.short}` : ""}`;
 	return (
 		<div id="tb-net-path" role="img" aria-label={`Network path: ${words}`}
 			className="grid min-w-0 grid-cols-[auto_minmax(12px,1fr)_auto_minmax(12px,1fr)_minmax(0,auto)_minmax(12px,1fr)_auto] items-center gap-y-1.5 font-sans">
@@ -206,9 +206,9 @@ function PathSketch({ v }: { v: TailscaleView }) {
 
 type Mode = "wisp" | "off" | "tailscale";
 const MODES: { id: Mode; label: string; title: string }[] = [
-	{ id: "wisp", label: "Wisp tunnel", title: "The guest's connections go through a Wisp server" },
-	{ id: "off", label: "Off", title: "No network device" },
-	{ id: "tailscale", label: "Tailscale", title: "Wisp, and the guest joins your tailnet (its internet goes through an exit node only when you choose one)" },
+	{ id: "wisp", label: "On", title: "The system's connections go through this page's server" },
+	{ id: "off", label: "Off", title: "No internet in the system" },
+	{ id: "tailscale", label: "Tailscale", title: "Internet, and the system joins your tailnet (its internet goes through an exit node only when you choose one)" },
 ];
 /** This boot's mode (the config), and the one the options pick for the next boot. */
 const bootMode = (): Mode => (!KW.config.net ? "off" : KW.config.tailscaleParam ? "tailscale" : "wisp");
@@ -263,7 +263,7 @@ function ModeRow({ v, pick, focus }: { v: TailscaleView; pick: (it: MenuItem) =>
 			{next !== now && (
 				<div id="tb-net-pending" className="flex min-w-0 items-center gap-2 font-sans">
 					<span role="status" className="min-w-0 flex-1 text-[11.5px] leading-snug text-warn">
-						{next === "off" ? "No network" : next === "wisp" ? "Wisp tunnel" : "Tailscale"} applies when you reboot.
+						{next === "off" ? "No network" : next === "wisp" ? "Internet" : "Tailscale"} applies when you reboot.
 					</span>
 					<button id="tb-net-reboot" type="button" className="btn btn-sm flex-none" onClick={() => pick({ label: "Reboot to apply", run: () => void KW.ui!.confirmReboot() })}>Reboot to apply</button>
 				</div>

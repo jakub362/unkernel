@@ -23,8 +23,8 @@ export const cinnamon = { ...xsession(["cinnamon", "Cinnamon", "Linux Mint's des
 /** Hidden: it had drawn nothing after four minutes (2026-12-23). */
 export const budgie = { ...xsession(["budgie", "Budgie", "The Budgie desktop, in a window on the page (slow: it draws with OpenGL)", "🐤", "budgie-desktop",
 	"budgie-core", "gnome-terminal"], { ready: "budgie-panel", name: "Budgie:GNOME", size: "1024x640" }), hidden: true };
-export const gnome = xsession(["gnome", "GNOME", "GNOME Shell, in a window on the page (very slow: it draws with OpenGL, minutes to start)", "👣", "gnome-shell --x11",
-	"gnome-shell", "gnome-terminal", "nautilus", "gnome-text-editor", "gnome-calculator"], { ready: "gnome-shell", name: "GNOME", size: "1024x640" });
+export const gnome = { ...xsession(["gnome", "GNOME", "GNOME Shell, in a window on the page (very slow: it draws with OpenGL, minutes to start)", "👣", "gnome-shell --x11",
+	"gnome-shell", "gnome-terminal", "nautilus", "gnome-text-editor", "gnome-calculator"], { ready: "gnome-shell", name: "GNOME", size: "1024x640" }), slow: 5 };
 export const icewm = xsession(["icewm", "IceWM", "A tiny desktop that looks like Windows 95, in a window on the page", "🧊", "icewm-session",
 	"icewm", "xterm"], { ready: "icewm", name: "ICEWM" });
 export const wmaker = xsession(["wmaker", "Window Maker", "The NeXTSTEP look, in a window on the page", "⬛", "wmaker",

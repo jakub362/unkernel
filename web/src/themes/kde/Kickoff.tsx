@@ -36,7 +36,9 @@ import { Menu } from "../../components/Menu.tsx";
 import { useLongPress, useOutsidePress } from "../../hooks.ts";
 import { KW } from "../../kw.ts";
 import { launch, setLauncher, unavailable } from "../../launcher.ts";
+import { ownGroups, sessionItems, slowNote } from "../../own-groups.ts";
 import { canPin, canPinGroup, isPinned, pin, unpin, usePins } from "../../pins.ts";
+import { useSession } from "../../session-apps.ts";
 import { isRunning, isStopped, useStore } from "../../store.ts";
 import { openSection, openSettings, SETTINGS, SYSTEM } from "../../sysapps.ts";
 import { newTerminalWindow } from "../../terminals.ts";
@@ -82,8 +84,9 @@ function Popup() {
 	const running = useStore(isRunning);
 	const suspended = useStore((s) => s.suspended);
 	const pins = usePins();
+	const session = useSession();
 	const [page, setPage] = useState<Page>("apps");
-	const [cat, setCat] = useState<Cat>("fav");
+	const [cat, setCat] = useState<Cat>("kw-popular");
 	const [query, setQuery] = useState("");
 	const [sel, setSel] = useState(-1);
 	const [pinned, setPinned] = useState(false);
@@ -97,13 +100,15 @@ function Popup() {
 	const appEntry = (a: App): Entry => {
 		const why = !isPageApp(a) && stopped ? "the system is not running" : unavailable(a);
 		return {
-			key: `app-${a.id}`, title: a.title, desc: a.desc, app: a, why,
+			key: `app-${a.id}`, title: a.title, desc: `${slowNote(a)}${a.desc}`, app: a, why,
 			icon: <DefIcon icon={a.icon} colors={a.colors} title={a.title} size={32} />,
 			run: () => { if (why) { KW.ui?.toast(`${a.title}: ${why}`); return; } close(); void launch(a); },
 		};
 	};
 	const groups = useMemo(() => GROUPS.filter((g) => g.apps.some((a) => !a.hidden)), []);
 	const all = useMemo(() => groups.flatMap((g) => g.apps.filter((a) => !a.hidden)), [groups]);
+
+	const own = useMemo(ownGroups, []);
 
 	const entries: Entry[] = useMemo(() => {
 		if (q) {
@@ -130,7 +135,7 @@ function Popup() {
 				run: () => { setCat(p.group.id); setSel(-1); },
 			});
 		}
-		const list = cat === "all" ? [...all].sort((a, b) => a.title.localeCompare(b.title)) : (groups.find((g) => g.id === cat)?.apps.filter((a) => !a.hidden) ?? []);
+		const list = cat === "all" ? [...all].sort((a, b) => a.title.localeCompare(b.title)) : ([...own, ...groups].find((g) => g.id === cat)?.apps.filter((a) => !a.hidden) ?? []);
 		return list.map(appEntry);
 		// appEntry reads stopped (in the deps).
 	}, [q, page, cat, pins, all, groups, stopped]);
@@ -184,6 +189,7 @@ function Popup() {
 		const can = t && (t.app ? canPin(t.app) : canPinGroup(t.group));
 		return [
 			{ label: "Open", disabled: !!en.why, run: en.run },
+			...(en.app && sessionItems(en.app, session).length ? [null, ...sessionItems(en.app, session)] : []),
 			...(t && can ? [null, isPinned(t) ? { label: "Remove from Favorites", run: () => unpin(t) } : { label: "Add to Favorites", run: () => pin(t) }] : []),
 		];
 	};
@@ -218,6 +224,7 @@ function Popup() {
 					<nav className="kde-ko-side" style={{ width: sideW }} aria-label={page === "apps" ? "Categories" : "Places"}>
 						{page === "apps" ? (
 							<>
+								{own.map((g) => <SideItem key={g.id} on={cat === g.id} icon={GROUP_ICON[g.id] ?? "other"} label={g.title} onClick={() => setCat(g.id)} />)}
 								<SideItem on={cat === "fav"} icon="bookmarks" label="Favorites" onClick={() => setCat("fav")} />
 								<SideItem on={cat === "all"} icon="allApps" label="All Applications" onClick={() => setCat("all")} />
 								<div role="separator" className="kde-ko-sep" />

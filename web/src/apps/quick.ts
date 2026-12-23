@@ -7,7 +7,7 @@
 // gets a file as usual.
 import { KDE_GAME_PACKAGES } from "./kdegame.ts";
 import { SDL_WL, SDL_WL_PACKAGES } from "./sdlwl.ts";
-import { SESSION_SH } from "./session.ts";
+import { SESSION_SH, sessionDisplay } from "./session.ts";
 import type { AppFiles, TerminalApp } from "./types.ts";
 import { XWL_DOWNLOAD, XWL_PACKAGES, XWL_PREP, XWL_ROOTFUL_PACKAGES, XWL_SH } from "./xwl.ts";
 
@@ -80,7 +80,7 @@ export function xsession(q: Quick, o: { ready: string; name: string; setup?: str
 		},
 		commands: [
 			XWL_PREP, ...(o.setup ? ["./setup.sh"] : []),
-			`XWL_ROOTFUL=1 XDG_CURRENT_DESKTOP=${o.name} KW_READY=${o.ready} LIBGL_ALWAYS_SOFTWARE=1 ./xwl.sh -g ${o.size ?? "1280x800"} dbus-run-session -- ./session.sh ${id} ${command}`,
+			`XWL_ROOTFUL=1 XDG_CURRENT_DESKTOP=${o.name} KW_READY=${o.ready} LIBGL_ALWAYS_SOFTWARE=1 ${sessionDisplay(id)}./xwl.sh -g ${o.size ?? "1280x800"} dbus-run-session -- ./session.sh ${id} ${command}`,
 		],
 	};
 }

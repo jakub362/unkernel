@@ -99,6 +99,8 @@ export type Distro = "alpine" | "debian";
 interface AppBase {
 	id: string;
 	title: string;
+	/** It takes about this many minutes to start on an ordinary computer: the launcher says so. */
+	slow?: number;
 	/** Left out of the launcher (an app that is not ready yet); its file stays. */
 	hidden?: boolean;
 	/** One line: the tile's tooltip, and what search matches besides the title. */

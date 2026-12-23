@@ -13,6 +13,7 @@ export default {
 	// A round bomb with a fuse.
 	icon: { svg: '<circle cx="11" cy="14" r="7.500"/><path d="M15 5.500 17 3.500l2 2-2 2ZM19.500 2l.8 1.700L22 4.500l-1.700.8-.8 1.700-.8-1.700Z"/>' },
 	colors: ["#f472b6", "#831843"],
+	slow: 1,
 	needs: { net: true, wayland: true },
 	packages: { debian: ["hedgewars", "qtwayland5", ...SDL_WL_PACKAGES] },
 	commands: [`${SDL_WL} /usr/games/hedgewars`],

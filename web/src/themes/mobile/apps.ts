@@ -12,6 +12,8 @@
 // Dock: pins.ts) are the page's.
 import { useMemo } from "react";
 import { GROUPS } from "../../apps/index.ts";
+import { ownGroups, sessionItems } from "../../own-groups.ts";
+import { store } from "../../prefs.ts";
 import { isPageApp, type App, type AppIcon, type Group } from "../../apps/types.ts";
 import type { MenuEntry } from "../../components/Menu.tsx";
 import { useInstalls, type Install } from "../../installer.ts";
@@ -84,6 +86,11 @@ export function useHomeApps(): { apps: HomeApp[]; folders: HomeFolder[]; all: Ho
 				running: tiles.some((t) => t.running), off: tiles.every((t) => t.why),
 			});
 		}
+		// Popular and Recent first.
+		folders.unshift(...ownGroups().map((g): HomeFolder => {
+			const tiles = g.apps.map(tileOf);
+			return { group: g, id: g.id, title: g.title, icon: g.icon ?? "", colors: g.colors ?? GRAY, apps: tiles, running: tiles.some((t) => t.running), off: tiles.every((t) => t.why) };
+		}));
 		return { apps, folders, all };
 	}, [stopped, terms, windows, installs]);
 }
@@ -110,6 +117,8 @@ function dockItem(t: PinTarget, dock: string): MenuEntry {
 /** An app's menu: Open, then Keep in or Remove from the pinned row. */
 export function appItems(t: HomeApp, dock: string, open: () => void): MenuEntry[] {
 	const items: MenuEntry[] = [{ label: "Open", disabled: !!t.why, run: open }];
+	const more = sessionItems(t.app, store("session") ?? "");
+	if (more.length) items.push(null, ...more);
 	if (canPin(t.app)) items.push(null, dockItem({ app: t.app }, dock));
 	return items;
 }
@@ -117,6 +126,6 @@ export function appItems(t: HomeApp, dock: string, open: () => void): MenuEntry[
 /** A folder's menu: Open, then Keep in or Remove from the pinned row (its group). */
 export function folderItems(f: HomeFolder, dock: string, open: () => void): MenuEntry[] {
 	const items: MenuEntry[] = [{ label: "Open", run: open }];
-	if (canPinGroup(f.group)) items.push(null, dockItem({ group: f.group }, dock));
+	if (canPinGroup(f.group) && GROUPS.includes(f.group)) items.push(null, dockItem({ group: f.group }, dock));
 	return items;
 }

@@ -10,7 +10,7 @@
 // dialog), xfwm4's compositor off (it would draw in software here: X has no
 // GPU GL), Adwaita dark like the page. Log Out ends the session and X. Its
 // window is Xwayland's, which stands for the X11 app (x11.ts) on the Dock.
-import { SESSION_SH } from "../session.ts";
+import { SESSION_SH, sessionDisplay } from "../session.ts";
 import type { TerminalApp } from "../types.ts";
 import { XWL_PREP, XWL_ROOTFUL_PACKAGES, XWL_SH } from "../xwl.ts";
 
@@ -57,5 +57,5 @@ export default {
 			'  </property>\n' +
 			"</channel>\n",
 	},
-	commands: [XWL_PREP, "./setup.sh", "XWL_ROOTFUL=1 XDG_CURRENT_DESKTOP=XFCE KW_READY=xfce4-panel ./xwl.sh -g 1280x800 dbus-run-session -- ./session.sh xfce xfce4-session"],
+	commands: [XWL_PREP, "./setup.sh", `XWL_ROOTFUL=1 XDG_CURRENT_DESKTOP=XFCE KW_READY=xfce4-panel ${sessionDisplay("xfce")}./xwl.sh -g 1280x800 dbus-run-session -- ./session.sh xfce xfce4-session`],
 } satisfies TerminalApp;

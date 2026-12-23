@@ -318,6 +318,19 @@ function focusContent(): void {
 	}, 0);
 }
 
+/** A desktop has the framebuffer (fillWithDesktop()): the mode offered keeps to the kernel's limit. */
+let desktopMode = false;
+/** The framebuffer's most pixels (kwfb): it divides a larger size by a whole number, which leaves a desktop too few. */
+const FB_PIXELS = 1048576;
+
+/** The next program on the display is a desktop (launcher.ts, kde-screen.ts): its window opens maximized, and its mode fills that. */
+export function fillWithDesktop(): void {
+	if (wm.get(DISPLAY_WIN)) return;
+	desktopMode = true;
+	lastGeom = { ...(lastGeom ?? openGeom(areaOf(wm$.get()))), maximized: true };
+	offerSize();
+}
+
 /** Open the Display window (focused), or focus it when it is there. */
 function openWindow(): void {
 	if (wm.get(DISPLAY_WIN)) { wm.focus(DISPLAY_WIN); return; }
@@ -342,6 +355,7 @@ function closeWindow(): void {
 	if (!w) return;
 	if (w.placed) lastGeom = { x: w.x, y: w.y, w: w.w, h: w.h, maximized: w.maximized };
 	letGo();
+	desktopMode = false;
 	wm.remove(DISPLAY_WIN);
 	offerSize(); // the next window opens at this geometry (worker mode: the size asked ahead of time)
 }
@@ -425,6 +439,10 @@ export function createDisplayUi(opts: DisplayUiOptions): DisplayUi {
 			if (wm.get(DISPLAY_WIN) && host?.isConnected && host.clientWidth > 0 && host.clientHeight > 0) {
 				if (wm.isVisible(DISPLAY_WIN)) box = lastShown = { w: host.clientWidth, h: host.clientHeight };
 				else if (lastShown) box = lastShown;
+			}
+			if (desktopMode && box.w * box.h > FB_PIXELS) {
+				const k = Math.sqrt(FB_PIXELS / (box.w * box.h));
+				box = { w: box.w * k, h: box.h * k };
 			}
 			return { width: Math.max(1, Math.floor(box.w)), height: Math.max(1, Math.floor(box.h)), dpi: 96 };
 		},

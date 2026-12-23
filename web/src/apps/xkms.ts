@@ -24,6 +24,9 @@ export const X_KMS_SH = `#!/bin/sh
 # (glxgears by default), and stop X when the client ends (Ctrl-C in this
 # window, or the client's own quit). The client gets DISPLAY=:0, SDL and
 # the toolkits sent to X instead of Wayland, and KW_X_SIZE (WxH).
+# KW_X_SOFT=1: X is on the framebuffer (/dev/fb0) and not on the page's GPU,
+# which a machine must not use to be suspended: its screen is still there
+# after Resume. It keeps the size it starts with, which the page scales.
 set -e
 stop() { [ -z "$follow" ] || kill "$follow" 2>/dev/null || true; sudo pkill -x Xorg 2>/dev/null || true; }
 trap stop EXIT
@@ -31,7 +34,13 @@ trap 'exit 130' INT TERM
 if [ ! -S /tmp/.X11-unix/X0 ]; then
 	# No blanking (-s 0, -dpms): after 10 minutes without input, which a game's first load takes on a slow
 	# machine, X would turn the screen off and the Display window would close.
-	sudo sh -c 'Xorg :0 -config kw-kms.conf -nolisten tcp -s 0 -dpms >/tmp/Xorg.kms.out 2>&1 &'
+	conf=kw-kms.conf
+	if [ -n "\${KW_X_SOFT:-}" ]; then
+		# /dev/fb0 (xorg.conf.d/10-kw-fb.conf), and the GPU's device left alone.
+		conf=/tmp/kw-soft.conf
+		printf 'Section "ServerFlags"\\n\\tOption "AutoAddGPU" "false"\\n\\tOption "AutoBindGPU" "false"\\nEndSection\\n' > $conf
+	fi
+	sudo sh -c 'Xorg :0 -config '"$conf"' -nolisten tcp -s 0 -dpms >/tmp/Xorg.kms.out 2>&1 &'
 	i=0
 	while [ ! -S /tmp/.X11-unix/X0 ]; do
 		i=$((i + 1))

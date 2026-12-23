@@ -31,6 +31,7 @@
 // outside closes it, as does the Start button.
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent as RKeyboardEvent, type ReactNode } from "react";
 import { GROUPS } from "../../apps/index.ts";
+import { ownGroups } from "../../own-groups.ts";
 import { isPageApp, type App, type Group } from "../../apps/types.ts";
 import { openAbout } from "../../components/About.tsx";
 import { installNote } from "../../components/Dock.tsx";
@@ -136,7 +137,8 @@ function Panels({ onRun }: { onRun: () => void }) {
 	const programs = (): Entry[] => {
 		const folders = groups.filter((g) => !g.inline).map(folder);
 		const inline = groups.filter((g) => g.inline).flatMap((g) => g.apps.filter((a) => !a.hidden).map(appEntry));
-		return [...folders, ...(inline.length ? [sep("p-sep"), ...inline] : [])];
+		const own = ownGroups().map((g): Entry => ({ ...folder(g), pins: undefined }));
+		return [...own, sep("p-own"), ...folders, ...(inline.length ? [sep("p-sep"), ...inline] : [])];
 	};
 	const place16 = (key: string, label: string, icon: ReactNode, go: () => void, tip?: string): Entry => ({ key, label, icon, tip, run: go });
 	const settings = (): Entry[] => [

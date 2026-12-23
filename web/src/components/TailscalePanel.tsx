@@ -181,7 +181,7 @@ function ExitNode({ v }: { v: TailscaleView }) {
 	const sel = v.exitNode;
 	const chosen = sel ? exitCandidate(v, sel.selected) : undefined;
 	const blocked = exitBlocked(v);
-	const state = sel ? exitLine(v) : "none: the guest's internet goes through Wisp";
+	const state = sel ? exitLine(v) : "none: the internet as usual";
 	return (
 		<div id="tb-ts-exit" data-blocked={blocked ? "" : undefined} className="flex flex-col">
 			<div className="flex min-w-0 items-baseline gap-3 pb-1">
@@ -191,7 +191,7 @@ function ExitNode({ v }: { v: TailscaleView }) {
 				</span>
 			</div>
 			<div role="group" aria-label="Exit node" className="-mx-2 flex max-h-32 flex-col overflow-y-auto">
-				<ExitRow id="tb-ts-exit-none" on={!sel} label="None" detail="Wisp" onPick={() => setExitNode("")} />
+				<ExitRow id="tb-ts-exit-none" on={!sel} label="None" detail="The internet as usual" onPick={() => setExitNode("")} />
 				{v.exitNodes.map((n) => (
 					<ExitRow key={n.id} id={`tb-ts-exit-${n.id}`} on={!!sel && chosen?.id === n.id} label={exitShort(n)}
 						detail={`${n.address}${n.online === false ? ", offline" : ""}`} onPick={() => setExitNode(exitValue(n))} />

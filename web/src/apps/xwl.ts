@@ -85,8 +85,8 @@ if [ -z "\${XWL_ROOTFUL:-}" ] && [ ! -x "$sat/xwayland-satellite" ]; then
 	mv "$sat/xwayland-satellite.part" "$sat/xwayland-satellite"
 	rm -f "$rpm"
 fi
-n=1
-while [ -e /tmp/.X11-unix/X$n ] || [ -e /tmp/.X$n-lock ]; do n=$((n + 1)); done
+n=\${XWL_DISPLAY:-1}
+while [ -e /tmp/.X11-unix/X$n ] || [ -e /tmp/.X$n-lock ]; do n=$((n + \${XWL_DISPLAY_STEP:-1})); done
 if [ -n "\${XWL_ROOTFUL:-}" ]; then
 	log=\${XDG_RUNTIME_DIR:-/tmp}/xwayland.$n.log
 	# No bus for libdecor, which would start one and a settings portal just to ask for the colour scheme.

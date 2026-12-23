@@ -77,7 +77,7 @@
 // but disabled, with why; so is one whose `packages` leave out this boot's
 // distro (?distro=).
 import { createElement } from "react";
-import { isPageApp, type AppDef, type AppDownload, type AppFiles, type Distro, type TerminalApp } from "./apps/types.ts";
+import { isPageApp, type App, type AppDef, type AppDownload, type AppFiles, type Distro, type TerminalApp } from "./apps/types.ts";
 import { Installer } from "./components/Installer.tsx";
 import { getFile, getFiles, pushFile, pushFiles, type FileSpec } from "./download.ts";
 import { fmtMiB } from "./format.ts";
@@ -89,7 +89,8 @@ import { selectTerminal } from "./terminals.ts";
 import { webBluetoothBlocker, webSerialBlocker, type KernelHandle } from "./sdk.ts";
 import { SUDO_SH } from "./sudo.ts";
 import { sessionEnv } from "./apps/session.ts";
-import { sessionFor, waitSessionSh } from "./session-apps.ts";
+import { sessionApps, sessionFor, startsWith, waitSessionSh } from "./session-apps.ts";
+import { noteRecent } from "./recent.ts";
 import { termWindow } from "./termtabs.ts";
 import { startTransfer } from "./transfers.ts";
 import { wm } from "./wm.ts";
@@ -299,7 +300,7 @@ set -e
 # Root for the steps written $SUDO: sudo, unless this runs as root already.
 ${SUDO_SH}
 cd "$(dirname "$0")"
-${installedTest(d) ? "./install.sh\n" : ""}${d.commands.map((c) => step(c)).join("")}`;
+${installedTest(d) ? "[ -n \"$KW_CHECKED\" ] || ./install.sh   # the launcher has just looked\n" : ""}${d.commands.map((c) => step(c)).join("")}`;
 }
 
 /** What an app lacks before it can run (planApp()). */
@@ -537,14 +538,20 @@ async function prepare(vm: KernelHandle, d: TerminalApp, dir: string, ctl: Insta
 // (relative to ~, or absolute; SHOWN is how to print it), then the login
 // shell, or with "close" nothing more when run.sh ended with status 0 (the
 // terminal goes). A fourth argument is a desktop session's file (apps/session.ts),
-// read first: the app opens there.
+// read first: the app opens there. The fifth is the app's id: the file
+// kw-run-ID in the runtime directory is there while run.sh runs (stillRuns()).
 // The INT trap (a handler, reset in children) keeps this shell alive
 // when Ctrl-C stops run.sh.
 const WRAP_SH = `trap : INT
+r=/run/user/$(id -u)/kw-run-$5
 [ -z "$4" ] || . "$4"
+trap 'rm -f "$r"' EXIT
+echo $$ > "$r"
 printf '\\033[90m$ cd %s && ./run.sh\\033[0m\\n' "$2"
-cd && cd "$1" && ./run.sh
+cd && cd "$1" && KW_CHECKED=1 ./run.sh
 s=$?
+rm -f "$r"
+trap - EXIT
 [ "$3" = close ] && [ "$s" = 0 ] && exit 0
 printf '\\033[90m[run.sh ended (status %s); ./run.sh runs it again]\\033[0m\\n' "$s"
 exec "\${SHELL:-/bin/sh}" -l`;
@@ -565,6 +572,29 @@ export async function waitPort(vm: KernelHandle, port: number, timeout: number, 
 	}
 }
 
+/**
+ * The default desktop (Settings, Desktop), started as the system comes up
+ * when it is set to, filling the page; ?desktop=ID starts that one for this
+ * load, ?desktop=0 none. Called once the guest is up (boot.ts).
+ */
+export async function startDesktop(): Promise<void> {
+	const params = new URLSearchParams(location.search);
+	if (params.has("showcase")) return;
+	const id = params.get("desktop") ?? startsWith();
+	const sessions = sessionApps((await import("./apps/index.ts")).APPS);
+	const show = () => { if (wm.get(DISPLAY_WIN)) { wm.focus(DISPLAY_WIN); wm.maximize(DISPLAY_WIN); } };
+	// A resumed machine's desktop on its own screen (kde-screen.ts): that, not its log.
+	if (sessions.some((a) => a.needs?.display && appTerminal(a))) { show(); return; }
+	const s = id && sessions.find((a) => a.id === id);
+	if (!s || appTerminal(s)) return; // a resumed machine has it already
+	await launch(s);
+	for (let i = 0; i < 600 && appTerminal(s); i++) {
+		const w = s.needs?.display ? wm.get(DISPLAY_WIN)?.id : await appWaylandWindow(s);
+		if (w) { if (!wm.get(w)?.maximized) wm.maximize(w); return; }
+		await new Promise((r) => setTimeout(r, 500));
+	}
+}
+
 /** ?showcase: the scripted tour of the apps, for a recording (showcase.ts). Called once the guest is up (boot.ts). */
 export function showcaseFromUrl(): void {
 	const v = new URLSearchParams(location.search).get("showcase");
@@ -574,6 +604,32 @@ export function showcaseFromUrl(): void {
 
 /** Apps between the click and their window appearing (checked, their files being written). */
 const starting = new Set<string>();
+
+/** Apps whose packages and files this boot has checked and written: id to readyKey(). */
+const ready = new Map<string, string>();
+/** What would be written for the app now. */
+const readyKey = async (d: TerminalApp): Promise<string> => JSON.stringify([d.commands, appPackages(d), typeof d.files === "function" ? await d.files() : d.files]);
+
+/** The guest's own screen (display.ts, which this module cannot import: the terminals need it first). */
+const DISPLAY_WIN = "display";
+
+/** The id of the app's Wayland window, if one is open (the import: appwindows.ts needs the apps, which need this module). */
+async function appWaylandWindow(d: TerminalApp): Promise<string | undefined> {
+	const { appWindow, WAYLAND } = await import("./appwindows.ts");
+	const w = appWindow(d as App);
+	return w?.appId === WAYLAND ? w.id : undefined;
+}
+
+/**
+ * Whether the app of an open terminal still runs (WRAP_SH's file). A desktop
+ * session that was up (its file, apps/session.ts) and has no window any more
+ * was closed: what is left of it counts as ended.
+ */
+async function stillRuns(vm: KernelHandle, d: TerminalApp): Promise<boolean> {
+	const r = await vm.exec("/bin/sh", ["-c", `[ -e "/run/user/$(id -u)/kw-run-$1" ] || exit 1
+[ -z "$2" ] || [ ! -e "${sessionEnv(d.id)}" ]`, "sh", d.id, d.session && d.needs?.wayland ? "1" : ""]);
+	return r.exitCode === 0;
+}
 
 /** The terminal an app runs in (named after it), if one is open. */
 export const appTerminal = (d: AppDef) => KW.windows?.list().find((w) => w.n !== 0 && w.name === d.id);
@@ -593,15 +649,37 @@ export async function launch(d: AppDef): Promise<void> {
 	if (isPageApp(d)) { d.open(); return; }
 	const vm = KW.vm as KernelHandle | undefined;
 	if (!KW.windows || !vm) { ui.toast("The system is not running yet"); return; }
-	const open = appTerminal(d);
-	if (open) return selectTerminal(open.n);
-	if (showInstaller(d.id)) return;
 	if (starting.has(d.id)) return;
+	const open = appTerminal(d);
+	if (open) {
+		const w = d.needs?.wayland ? await appWaylandWindow(d) : undefined;
+		if (w) { wm.focus(w); return; }
+		const graphic = d.needs?.wayland || d.needs?.display;
+		if (!graphic || isHeld(ui$().get())) return selectTerminal(open.n);
+		starting.add(d.id);
+		try {
+			if (await stillRuns(vm, d)) {
+				// On the guest's own screen: its window, which closing only hides.
+				if (d.needs?.display && wm.get(DISPLAY_WIN)) wm.focus(DISPLAY_WIN);
+				else selectTerminal(open.n);
+				return;
+			}
+			// It ended (it failed, or its window was closed) and left its log: another run takes its place.
+			ready.delete(d.id);
+			await KW.windows.close(open.n);
+		} finally {
+			starting.delete(d.id);
+		}
+	}
+	if (showInstaller(d.id)) return;
 	// Held (paused, suspended in the background), the guest answers nothing until it goes on.
 	if (isHeld(ui$().get())) { ui.toast(`${d.title}: the system is paused; it opens once the system goes on`); return; }
 	const dir = d.dir ?? `~/.apps/${d.id}`;
+	noteRecent(d.id);
 	starting.add(d.id);
 	try {
+		// Checked and written before in this boot, and nothing changed: just run it.
+		if (ready.get(d.id) === (await readyKey(d))) { await start(vm, d, dir); return; }
 		let plan: Plan;
 		try {
 			plan = await planApp(vm, d, dir);
@@ -629,8 +707,10 @@ export async function launch(d: AppDef): Promise<void> {
 				throw e;
 			}
 		}
+		ready.set(d.id, await readyKey(d));
 		await start(vm, d, dir);
 	} catch (e) {
+		starting.delete(d.id);
 		ui.toast(`${d.title}: ${(e as Error)?.message ?? e}`);
 	}
 }
@@ -669,8 +749,9 @@ async function start(vm: KernelHandle, d: TerminalApp, dir: string): Promise<voi
 		// An app whose terminal is the app itself (terminal: "window") gets a Terminal window of its own.
 		// A Wayland app's terminal is only its log: it closes with the app when run.sh ends well (WRAP_SH's "close"), and stays after a failure.
 		// A Wayland app's window is the app, but it can take a while to appear: its terminal (the log) shows until then, and the window takes the focus when it maps.
+		if (d.session && d.needs?.display) (await import("./display.ts")).fillWithDesktop();
 		const opened = KW.windows!.open({
-			name: d.id, file: "/bin/sh", args: ["-lc", WRAP_SH, "sh", dir.replace(/^~\//, ""), dir, wayland ? "close" : "", session ?? ""],
+			name: d.id, file: "/bin/sh", args: ["-lc", WRAP_SH, "sh", dir.replace(/^~\//, ""), dir, wayland ? "close" : "", session ?? "", d.id],
 			window: d.terminal === "window" ? "new" : undefined,
 		});
 		starting.delete(d.id); // the terminal is listed from here on
@@ -679,7 +760,9 @@ async function start(vm: KernelHandle, d: TerminalApp, dir: string): Promise<voi
 		// In a desktop session no window of its own maps on the page: show the session's.
 		if (session) {
 			const [{ APPS }, { appWindow }] = await Promise.all([import("./apps/index.ts"), import("./appwindows.ts")]);
-			const s = sessionFor(d, APPS), w = s && appWindow(APPS.find((a) => a.id === s.id)!);
+			const s = sessionFor(d, APPS);
+			if (s?.needs?.display && wm.get(DISPLAY_WIN)) wm.focus(DISPLAY_WIN);
+			const w = s && appWindow(APPS.find((a) => a.id === s.id)!);
 			if (w) wm.focus(w.id);
 		}
 	} finally {

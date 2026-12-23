@@ -105,7 +105,7 @@ function Setup({ o }: { o: Opts }) {
 		<>
 			<Check id="opt-tailscale" name="tailscale" on="on" off="off" value={o.tailscale} label="Tailscale" blocked={netOff}
 				note={netOff ? "Off: needs the network"
-					: "the guest joins your tailnet: it reaches the tailnet's devices at their 100.x addresses, and they reach it (relayed by Tailscale's DERP servers); everything else still goes through Wisp, or through an exit node you choose"} />
+					: "for people who use Tailscale: the system joins your private network and reaches its devices; the rest of the internet goes as usual, or through an exit node you choose"} />
 			<div id="opt-tailscale-fields" hidden={!shown} className="flex max-w-lg flex-col gap-4 pl-6 max-sm:pl-0">
 				<ServerFields o={o} />
 				<details className="group">
@@ -305,14 +305,14 @@ function ExitNodeField() {
 	const blocked = now && !!cur && applied && exitBlocked(v);
 	let note: string;
 	if (!now) {
-		note = cur ? `${cur}: kept for ${serverName(o.tsserver.trim())}; from the next boot all the guest's internet traffic goes through it, and is blocked (never sent through Wisp) while it cannot be used.`
-			: "None: the guest's internet goes through Wisp.";
+		note = cur ? `${cur}: kept for ${serverName(o.tsserver.trim())}; from the next boot all the guest's internet traffic goes through it, and is blocked (never sent another way) while it cannot be used.`
+			: "None: the internet as usual.";
 		note += " The tailnet's devices are listed here once this device is connected to it.";
-	} else if (!cur) note = "None: the guest's internet goes through Wisp; only the tailnet's own addresses go through Tailscale.";
+	} else if (!cur) note = "None: only your private network goes through Tailscale.";
 	else if (!applied) note = "Applying…";
 	else if (v.exitNode!.usable) note = `Internet goes through ${exitName(v)}${v.exitNode!.peer?.address ? ` (${v.exitNode!.peer.address})` : ""}: all the guest's internet traffic, not only the tailnet's.`;
-	else if (blocked) note = `Internet blocked: ${exitName(v)} ${blockedWhy(v)}. The guest's internet traffic is refused, not sent through Wisp, until it can be used or you choose None.`;
-	else note = `${exitName(v)}: not in use while the node does not run; the guest's internet goes through Wisp.`;
+	else if (blocked) note = `Internet blocked: ${exitName(v)} ${blockedWhy(v)}. The guest's internet traffic is refused, not sent another way, until it can be used or you choose None.`;
+	else note = `${exitName(v)}: not in use while the node does not run; the internet goes as usual.`;
 	const none = now && running && offered.length === 0;
 	return (
 		<div id="opt-tsexit" data-blocked={blocked ? "" : undefined} className="flex flex-col gap-1.5">
@@ -321,7 +321,7 @@ function ExitNodeField() {
 				<span>{now ? "applies at once" : "applies when the node starts"}</span>
 			</div>
 			<select id="opt-tsexit-select" value={value} onChange={onPick} aria-describedby="opt-tsexit-note" className="field h-8 w-full min-w-0 px-2 text-[12.5px]">
-				<option value="">None (internet through Wisp)</option>
+				<option value="">None (the internet as usual)</option>
 				{cur && !match && <option value={cur}>{cur} — {unlistedProblem(v, cur, now)}</option>}
 				{offered.length > 0 && (
 					<optgroup label="Exit nodes">

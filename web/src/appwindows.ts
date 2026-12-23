@@ -29,6 +29,7 @@
 // All read live (termtabs.ts, wm.ts), so a menu built later agrees with the
 // tiles; a component that shows them subscribes to both stores itself.
 import { APPS } from "./apps/index.ts";
+import { sessionOfTitle } from "./apps/session.ts";
 import { isPageApp, type App, type AppMeta } from "./apps/types.ts";
 import { CONSOLE_WIN, termTabs$ } from "./termtabs.ts";
 import { wm, type WmWindow } from "./wm.ts";
@@ -62,10 +63,12 @@ const BY_WL_ID = new Map(APPS.flatMap((a) => (isPageApp(a) ? [] : [a.id, ...(a.w
  * is the app's id or one of its waylandIds (any case), or, reverse-DNS
  * (org.gnome.Tali, two dots or more), ends in one.
  */
-export function waylandApp(appId: string): App | undefined {
+export function waylandApp(appId: string, title = ""): App | undefined {
 	const id = appId.toLowerCase(), parts = id.split(".");
-	// A desktop session's window is Xwayland's: the session that runs.
+	// A desktop session's window is Xwayland's, whose title has the session's display.
 	if (id === "org.freedesktop.xwayland") {
+		const named = BY_ID.get(sessionOfTitle(title) ?? "");
+		if (named) return named;
 		const session = termTabs$.get().terms.map((t) => BY_ID.get(t.name ?? "")).find((a) => a && !isPageApp(a) && a.session);
 		if (session) return session;
 	}

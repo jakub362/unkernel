@@ -22,7 +22,7 @@ import {
 } from "../desktop.ts";
 import { APPS } from "../apps/index.ts";
 import { useAppVisible } from "../sysapps.ts";
-import { sessionApps, setSession, useSession } from "../session-apps.ts";
+import { sessionApps, setSession, setSessionAuto, useSession, useSessionAuto } from "../session-apps.ts";
 import { H3, useSection } from "./AppShell.tsx";
 import { PinIcon, ShuffleIcon } from "./icons.tsx";
 import { DesktopTheme, Radio, Theme } from "./Options.tsx";
@@ -50,17 +50,27 @@ export function DesktopSettings() {
 
 /** Where apps that can open in a desktop session do (session-apps.ts). */
 function OpenAppsIn() {
-	const id = useSession();
-	const inside = APPS.filter((a) => "inSession" in a && a.inSession).map((a) => a.title);
+	const id = useSession(), auto = useSessionAuto();
+	const title = APPS.find((a) => a.id === id)?.title;
 	return (
 		<fieldset className="mt-5 flex max-w-sm flex-col gap-1.5" aria-describedby="opt-session-note">
-			<legend className="mb-1.5 text-[11.5px] text-faint">Open apps in</legend>
+			<legend className="mb-1.5 text-[11.5px] text-faint">Default desktop</legend>
 			<div className="flex flex-wrap gap-x-5 gap-y-1" role="radiogroup" id="opt-session">
-				<Radio id="opt-session-page" value="" current={id} label="This page" onPick={() => setSession("")} />
+				<Radio id="opt-session-page" value="" current={id} label="This page (none)" onPick={() => setSession("")} />
 				{sessionApps(APPS).map((a) => <Radio key={a.id} id={`opt-session-${a.id}`} value={a.id} current={id} label={a.title} onPick={() => setSession(a.id)} />)}
 			</div>
+			{title && (
+				<label className="flex cursor-pointer items-center gap-2 text-muted select-none hover:text-fg">
+					<input id="opt-session-auto" type="checkbox" checked={auto} onChange={(e) => setSessionAuto(e.currentTarget.checked)} className="peer sr-only" />
+					<span aria-hidden="true" className="whitespace-pre peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
+						<span className="text-faint">[</span><span className={auto ? "text-ok" : ""}>{auto ? "x" : " "}</span><span className="text-faint">]</span>
+					</span>
+					<span className={auto ? "text-fg" : ""}>Start {title} with the system</span>
+				</label>
+			)}
 			<small id="opt-session-note" className="text-[11.5px] text-faint">
-				The desktop starts (and installs) with the first app. For {inside.join(", ")}; the others need the page's GPU and stay on the page.
+				{title ? `Apps open in ${title}, which starts with the first of them. Games and others that need the page's GPU stay on the page.`
+					: "Each app has windows of its own on this page. With a desktop chosen, apps open in it instead."}
 			</small>
 		</fieldset>
 	);

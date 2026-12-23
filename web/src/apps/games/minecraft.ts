@@ -19,8 +19,8 @@ const README = `Minecraft: Java Edition through portablemc, on X in the Display 
 It runs Minecraft 1.16.5: guest GL is OpenGL 2.1 and 1.17 and later need 3.2.
 Turn guest GL on first (Options); without it X has no DRM device to start on.
 
-The first start downloads the game from Mojang (a few hundred MiB, ~/.minecraft)
-and is slow: a JVM on an emulated CPU. Single player works offline; servers need
+The first start downloads the game from Mojang (a few hundred MiB, ~/.minecraft;
+./run.sh goes on where it stopped) and is slow: a JVM on an emulated CPU. Single player works offline; servers need
 a signed-in account:
 
   ./x.sh ./mc.sh                     offline, player name "Player"
@@ -62,11 +62,43 @@ for m in lwjgl lwjgl-jemalloc lwjgl-openal lwjgl-opengl lwjgl-glfw lwjgl-stb lwj
 		curl -fsS -m 120 -o "$f.part" "https://build.lwjgl.org/release/3.3.1/bin/$m/$m$s.jar" && mv "$f.part" "$f" || break 2
 	done
 done
+# The assets (some 2600 files, most of the download) over one HTTP/2
+# connection: portablemc opens one for each few files, and TLS is slow on an
+# emulated CPU. What is missing or cut short after this portablemc fetches.
+./assets.py "\${MC_VERSION:-1.16.5}" > assets.txt 2>/dev/null || : > assets.txt
+n=$(grep -c ^url assets.txt || true)
+if [ "$n" -gt 20 ]; then
+	echo "Downloading $n files of the game (a few minutes the first time)"
+	curl -Z --parallel-max 48 --http2 -sS --fail --retry 4 --retry-all-errors --create-dirs -K assets.txt || true
+fi
 JAVA=$(readlink -f "$(command -v java)")
 set -- --jvm "$JAVA" --jvm-args="-Xmx\${MC_MEM:-1G} -Xms512M" --lwjgl 3.3.1 \\
 	\${KW_X_SIZE:+--resolution "$KW_X_SIZE"} "$@"
 case " $* " in *" -l "*|*" --login "*) ;; *) set -- "$@" -u "\${MC_USER:-Player}" ;; esac
+# Everything it still needs first (--dry), again when a download failed: what is there is kept.
+for i in 1 2 3 4 5 6; do
+	"$PMC" start --dry "$@" "\${MC_VERSION:-1.16.5}" && break
+	[ $i -lt 6 ] || { echo "Minecraft could not be downloaded: check the internet, then ./run.sh goes on from here"; exit 1; }
+	echo "Some downloads failed: trying those again ($i of 5)"
+	sleep 2
+done
 exec "$PMC" start "$@" "\${MC_VERSION:-1.16.5}"
+`;
+
+const ASSETS_PY = `#!/usr/bin/python3
+# assets.py VERSION: a curl config of the version's asset files that are not here yet, as Mojang's index names them.
+import json, os, sys, urllib.request
+get = lambda u: json.load(urllib.request.urlopen(u, timeout=60))
+top = os.path.expanduser("~/.minecraft/assets/objects")
+v = next(x for x in get("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")["versions"] if x["id"] == sys.argv[1])
+seen = set()
+for o in get(get(v["url"])["assetIndex"]["url"])["objects"].values():
+    h = o["hash"]
+    f = f"{top}/{h[:2]}/{h}"
+    if h in seen or (os.path.exists(f) and os.path.getsize(f) == o["size"]):
+        continue
+    seen.add(h)
+    print(f'url = "https://resources.download.minecraft.net/{h[:2]}/{h}"\\noutput = "{f}"')
 `;
 
 export default {
@@ -76,11 +108,13 @@ export default {
 	// A block, three faces shaded (crafted).
 	icon: { svg: '<path d="M12 2 21 7l-9 5-9-5Z"/><path opacity=".75" d="M3 7l9 5v10l-9-5Z"/><path opacity=".5" d="M21 7v10l-9 5V12Z"/>' },
 	colors: ["#65a30d", "#422006"],
+	slow: 10,
 	needs: { display: true, net: true },
 	packages: { debian: ["openjdk-21-jre", "pipx", "curl", ...X_KMS_PACKAGES] },
 	files: {
 		README,
 		"x.sh": { content: X_KMS_SH, mode: 0o755 },
+		"assets.py": { content: ASSETS_PY, mode: 0o755 },
 		"mc.sh": { content: MC_SH, mode: 0o755 },
 	},
 	commands: [
