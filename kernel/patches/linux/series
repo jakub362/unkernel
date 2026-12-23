@@ -66,3 +66,4 @@ wasm-kwusb-a-USB-host-controller-served-by-the-JavaS.patch
 wasm-add-kw_defconfig.patch
 wasm-kw_defconfig-Android-s-binder.patch
 wasm-kw_smp.config-Android-s-network.patch
+arch-wasm/start-programs-with-the-FP-exception-flags-set.patch

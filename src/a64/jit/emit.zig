@@ -350,11 +350,15 @@ fn writesFpEnv(o: Op) bool {
 }
 
 /// An op whose code relies on the member's FP entry check (generic.zig
-/// `fpCheckedResult` and `fmaFused`, vec.zig `fpCheckable`); other ops keep their
-/// own guards either way.
+/// `fpCheckedResult`, `fmaFused`, `fcmpChecked` and the conversions, vec.zig
+/// `fpCheckable`); other ops keep their own guards either way, without FZ's.
 fn fpChecked(o: Op) bool {
     if (family(o.h) != .none) return false;
-    if (gen.decode(o.aux())) |f| return f.kind == .farith or f.kind == .fsqrt or (f.kind == .fmadd and jc.fma_ok);
+    if (gen.decode(o.aux())) |f| return switch (f.kind) {
+        .farith, .fsqrt, .fcmp, .fccmp, .cvtz, .cvta, .cvtr, .cvtf, .fcvt => true,
+        .fmadd => jc.fma_ok,
+        else => false,
+    };
     if (vec.decode(o.aux())) |v| return vec.fpCheckable(v);
     return false;
 }

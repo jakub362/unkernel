@@ -2840,7 +2840,9 @@ const fpsr_off = fpcr_off + 4;
 // operand lane to be a denormal (fzOkV), and then FZ changes nothing.
 const fpcr_fast_mask: i32 = @bitCast(@as(u32, 3 << c.FPCR_RMODE_SHIFT));
 
+// These three hold in a member behind an FP entry check (emit.zig `fpEntry`).
 fn fpcrFast(e: *Emit) void {
+    if (e.x.fp_checked) return e.k32(1);
     e.get(jc.l_x);
     e.addr();
     e.mem(W.i32_load, 2, fpcr_off);
@@ -2849,6 +2851,7 @@ fn fpcrFast(e: *Emit) void {
     e.op(W.i32_eqz);
 }
 fn fzClear(e: *Emit) void {
+    if (e.x.fp_checked) return e.k32(1);
     e.get(jc.l_x);
     e.addr();
     e.mem(W.i32_load, 2, fpcr_off);
@@ -2857,6 +2860,7 @@ fn fzClear(e: *Emit) void {
     e.op(W.i32_eqz);
 }
 fn ixcSet(e: *Emit) void {
+    if (e.x.fp_checked) return e.k32(1);
     e.get(jc.l_x);
     e.addr();
     e.mem(W.i32_load, 2, fpsr_off);

@@ -112,7 +112,8 @@ static int entry_dirty(const struct entry_regs *r)
 			puts_(" != 0\n");
 			bad++;
 		}
-	if (r->fpcr || r->fpsr || r->nzcv || r->tpidr) {
+	/* FPSR: 0, or the five exception flags set (kw.fpsr) */
+	if (r->fpcr || (r->fpsr && r->fpsr != 0x1f) || r->nzcv || r->tpidr) {
 		puts_("     fpcr ");
 		hex(r->fpcr);
 		puts_(" fpsr ");
@@ -286,7 +287,7 @@ static void tests(const struct entry_regs *entry, const char *self, char **envp)
 {
 	char uts[6 * 65];
 
-	check(!entry_dirty(entry), "exec: this process started with x0..x30, V0..V31, FPCR, FPSR, NZCV, TPIDR_EL0 all 0");
+	check(!entry_dirty(entry), "exec: this process started with x0..x30, V0..V31, FPCR, NZCV, TPIDR_EL0 all 0");
 	long pid = sys(NR_clone, SIGCHLD, 0, 0, 0, 0);
 	if (pid == 0)
 		exec_dirty(self, envp);

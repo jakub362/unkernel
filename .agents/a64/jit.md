@@ -502,7 +502,13 @@ exact zero (fused FMADD also an exact cancellation, as in `fmaFused`;
 FMLA: in every lane, a zero from a zero addend and a zero factor), at
 level 2 that it is no NaN (Arm's payload); scalar FADD to FSQRT keep
 `fpDomain`'s V-register form and fused FMADD `fmaFused`'s, without their
-FPCR/FPSR test and cold paths. Anything else hands the op back. A run of grouped .4s ops
+FPCR/FPSR test and cold paths. Anything else hands the op back. In such a member FCMP, FCCMP, FCVTZS/ZU
+and the other FCVT*[SU], SCVTF, UCVTF and FCVT (S to D, D to S), which also
+ask for the check, load neither FPCR nor FPSR and store FPSR only for a NaN
+or a saturation at level 1; other scalar and vector FP ops keep their guards
+without the FPCR and IXC tests. Programs start with all five flags set
+(the kernel's `kw.fpsr`, start_thread()), so level 2 is the usual one until
+a program clears FPSR. A run of grouped .4s ops
 (`emitFpRun`) in such a member skips its FPCR and FPSR.IXC test. Each
 failure counts against
 the module (`fpFail`, `jc.fpHandBack`); at 16 the module is freed and its

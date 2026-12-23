@@ -354,6 +354,82 @@ fn fpLevelCase(words: []const u32, fpsr: u32, level: u8, handback: bool, setV: *
     if (handback) try t.expect(st.handbacks >= 1) else try t.expectEqual(@as(u64, 0), st.handbacks);
 }
 
+test "a64 jit: scalar compares and conversions behind the FP entry check match the interpreter at levels 1 and 2" {
+    const words = [_]u32{
+        0x1e62_2020, // fcmp d1, d2
+        0x1e62_2030, // fcmpe d1, d2
+        0x1e60_2028, // fcmp d1, #0.0
+        0x1e22_2030, // fcmpe s1, s2
+        0x1e22_2020, // fcmp s1, s2
+        0x1e62_0425, // fccmp d1, d2, #0x5, eq
+        0x1e22_1433, // fccmpe s1, s2, #0x3, ne
+        0x1e78_0023, // fcvtzs w3, d1
+        0x9e78_0023, // fcvtzs x3, d1
+        0x1e79_0023, // fcvtzu w3, d1
+        0x9e79_0023, // fcvtzu x3, d1
+        0x1e38_0023, // fcvtzs w3, s1
+        0x9e64_0023, // fcvtas x3, d1
+        0x1e70_0023, // fcvtms w3, d1
+        0x9e28_0023, // fcvtps x3, s1
+        0x1e60_0023, // fcvtns w3, d1
+        0x1e58_f023, // fcvtzs w3, d1, #0x4
+        0x5ee1_b823, // fcvtzs d3, d1
+        0x9e62_0083, // scvtf d3, x4
+        0x9e23_0083, // ucvtf s3, x4
+        0x1e62_0083, // scvtf d3, w4
+        0x1e02_f483, // scvtf s3, w4, #0x3
+        0x1e62_4023, // fcvt s3, d1
+        0x1e22_c023, // fcvt d3, s1
+        0x1e62_6823, // fmaxnm d3, d1, d2
+        0x1e67_4023, // frintx d3, d1
+        0x1e25_4023, // frintm s3, s1
+    };
+    const S = struct {
+        var n: u64 = 0;
+        var m: u64 = 0;
+        fn set(r: *Machine) void {
+            r.regs.v[1] = n;
+            r.regs.v[2] = m;
+            r.regs.x[4] = n;
+            r.regs.nzcv = @intCast(c.Z);
+        }
+    };
+    const inf = std.math.inf(f64);
+    const doubles = [_]u64{
+        0, 1 << 63, @bitCast(@as(f64, 1.5)), @bitCast(@as(f64, -2.5)), @bitCast(@as(f64, 0.49999999999999994)),
+        @bitCast(@as(f64, 2147483647.5)), @bitCast(@as(f64, -2147483649.0)), @bitCast(@as(f64, 0x1p63)), @bitCast(@as(f64, -0x1p63)),
+        @bitCast(@as(f64, 0x1p64)), @bitCast(@as(f64, 1e300)), @bitCast(@as(f64, 1e-300)), @bitCast(@as(f64, 0x1p-149)),
+        @bitCast(inf), @bitCast(-inf), 1, 0x7ff8_0000_0000_0123, 0xfff0_0000_0000_0001,
+    };
+    const singles = [_]u64{
+        0, 1 << 31, 0x3fc0_0000, 0xc020_0000, 0x4f00_0000, 0xcf00_0000, 0x5f80_0000, 0x7f7f_ffff, 0x7f80_0000, 0xff80_0000, 1, 0x7fc0_0123, 0xff80_0001,
+    };
+    for (words) |word| {
+        // One op per program, the member's check forced by an FADD of numbers.
+        const prog = [_]u32{ 0x1e65_28a5, word, svc }; // fadd d5, d5, d5
+        for ([_]u32{ c.FPSR_IXC, c.FPSR_CUMULATIVE, 0 }) |fpsr| {
+            var ms = [2]Machine{ try Machine.init(t.allocator), try Machine.init(t.allocator) };
+            defer for (&ms) |*r| r.deinit();
+            for (&ms) |*r| r.code(0x10000, &prog);
+            for (0..2) |_| for ([_][]const u64{ &doubles, &singles }) |list| for (list, 0..) |n, i| {
+                S.n = n;
+                S.m = list[(i * 7 + 3) % list.len];
+                for (&ms) |*r| {
+                    r.regs.pc = 0x10000;
+                    r.regs.fpcr = 0;
+                    r.regs.fpsr = fpsr;
+                    S.set(r);
+                }
+                try t.expectEqual(ms[1].runRef(100), ms[0].run(100));
+                if (!std.mem.eql(u8, std.mem.asBytes(&ms[0].regs), std.mem.asBytes(&ms[1].regs))) {
+                    std.debug.print("word {x} fpsr {x} n {x} m {x}\n", .{ word, fpsr, S.n, S.m });
+                    return error.TestUnexpectedResult;
+                }
+            };
+        }
+    }
+}
+
 fn splat4(x: f32) u128 {
     return @bitCast([4]f32{ x, x, x, x });
 }

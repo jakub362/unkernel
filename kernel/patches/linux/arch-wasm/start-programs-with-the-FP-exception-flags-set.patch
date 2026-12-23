@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: jakub362 <jakub362@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 00:20:00 +0100
+Subject: [PATCH] wasm: start programs with the FP exception flags set
+
+The flags are sticky and few programs look at them, but kwemu has to find
+out for every operation whether it raises one that is still clear. With all
+five set at exec there is none, and compiled FP code only tests for a NaN:
+scalar arithmetic runs about three times as fast. A program that uses the
+flags clears them first and gets exact ones. kw.fpsr=0 turns this off.
+---
+diff --git a/arch/wasm/kernel/process.c b/arch/wasm/kernel/process.c
+--- a/arch/wasm/kernel/process.c
++++ b/arch/wasm/kernel/process.c
+@@ -10,6 +10,8 @@
+  */
+ 
+ #include <linux/entry-common.h>
++#include <linux/init.h>
++#include <linux/kstrtox.h>
+ #include <linux/kthread.h>
+ #include <linux/mm.h>
+ #include <linux/ptrace.h>
+@@ -507,14 +509,30 @@
+ }
+ 
+ /*
+- * exec: every register zero (also TPIDR_EL0, FPCR and FPSR, as arm64's
+- * flush_thread() leaves them), PSTATE EL0t with NZCV clear.
++ * The FP exception flags (FPSR IOC, DZC, OFC, UFC, IXC) a program starts
++ * with. They are sticky, and few programs look at them; those that do clear
++ * them first. With all five set no operation has a flag left to raise, and
++ * kwemu's compiled code need not look for one (.agents/a64/jit.md, FP entry
++ * checks). kw.fpsr=0 starts programs with them clear, as arm64 does.
++ */
++static u32 exec_fpsr __ro_after_init = 0x1f;
++
++static int __init early_exec_fpsr(char *arg)
++{
++	return arg ? kstrtou32(arg, 0, &exec_fpsr) : -EINVAL;
++}
++early_param("kw.fpsr", early_exec_fpsr);
++
++/*
++ * exec: every register zero (also TPIDR_EL0 and FPCR, as arm64's
++ * flush_thread() leaves them) but FPSR, PSTATE EL0t with NZCV clear.
+  */
+ void start_thread(struct pt_regs *regs, unsigned long pc, unsigned long sp)
+ {
+ 	memset(&regs->user, 0, sizeof(regs->user));
+ 	regs->user.pc = pc;
+ 	regs->user.sp = sp;
++	regs->user.fpsr = exec_fpsr & 0x1f;
+ 	regs->kernel = 0;
+ }
+ 
+-- 
+2.43.0

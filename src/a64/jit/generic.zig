@@ -493,6 +493,17 @@ pub fn emit(e: *Emit, f: Fast, at: At) void {
                 e.open(W.@"if", W.void_t);
             }
             const dbl = f.h == 1;
+            if (e.x.fp_checked) {
+                fcmpChecked(e, f, dbl);
+                if (f.kind == .fccmp) {
+                    e.op(W.@"else");
+                    e.k64(@as(u64, f.d) << 28);
+                    e.set(cm.l_nzcv);
+                    e.close();
+                }
+                alu.exactNow(e);
+                return;
+            }
             // Denormals flushed by FZ need the interpreter for IDC before NaN
             // handling (FPCompare flushes inputs first). NaN operands are
             // handled inline (unordered = C|V, IOC on FCMPE/FCCMPE or sNaN).
@@ -865,6 +876,8 @@ fn fastFrom(e: *Emit, l: u32) void {
 /// inspect operands when FZ is set. Callers also exclude any result that
 /// could be tiny before rounding (an exact zero is safe).
 fn fzOk(e: *Emit, ls: []const u32, dbl: bool, saved: ?u32, comptime source: enum { locals, registers }) void {
+    // A member behind an FP entry check (emit.zig `fpEntry`) runs with FZ clear.
+    if (e.x.fp_checked) return e.k32(1);
     if (saved) |l| {
         e.get(l);
         e.op(W.i32_wrap);
@@ -1515,9 +1528,18 @@ fn fpFast(e: *Emit, f: Fast, at: At) void {
     }
     // The hot path: FPSR.IXC set already (FCVT to double is never inexact),
     // so the result is all there is to write. t7 keeps FPCR and FPSR.
-    if (f.kind == .fcvt and !dbl) fpcrFast(e) else fastIxc(e, t7);
-    e.op(W.i32_and);
-    guardFz(e, f, dbl, ln, lm);
+    // Behind an FP entry check all of that holds: SCVTF and UCVTF raise
+    // nothing new, and FCVT only needs the tests of its operand or result.
+    if (e.x.fp_checked) {
+        if (f.kind == .cvtf) {
+            e.op(W.drop);
+            return putRes(e, f, t0);
+        }
+    } else {
+        if (f.kind == .fcvt and !dbl) fpcrFast(e) else fastIxc(e, t7);
+        e.op(W.i32_and);
+        guardFz(e, f, dbl, ln, lm);
+    }
     e.open(W.@"if", W.void_t);
     putRes(e, f, t0);
     e.op(W.@"else");
@@ -1563,6 +1585,12 @@ fn fpFast(e: *Emit, f: Fast, at: At) void {
         },
         .fcvt => {
             // Sd = Dn: in range, or from a zero.
+            if (e.x.fp_checked) {
+                e.get(jc.l_x);
+                e.addr();
+                e.mem(W.i64_load, 2, fpcr_off);
+                e.set(t7);
+            }
             inRange(e, t0, false);
             isZero(e, ln, true);
             e.op(W.i32_or);
@@ -1795,6 +1823,50 @@ fn orIxcIf(e: *Emit) void {
     e.close();
 }
 
+/// FCMP, FCMPE and the comparison of FCCMP(E) in a member behind an FP entry
+/// check (emit.zig `fpEntry`): FZ is clear, so only a NaN raises anything,
+/// IOC, which level 2 has set already: there the flags are four selects,
+/// and at level 1 a NaN takes a cold branch for FPSR.
+fn fcmpChecked(e: *Emit, f: Fast, dbl: bool) void {
+    const two = struct {
+        fn cmp(e_: *Emit, f_: Fast, d: bool, o64: u8, o32: u8) void {
+            fp(e_, f_.n, d);
+            if (f_.zero) fzero(e_, d) else fp(e_, f_.m, d);
+            e_.op(if (d) o64 else o32);
+        }
+    };
+    // less: N; equal: Z C; greater: C; unordered: C V
+    e.k64(c.N);
+    e.k64(c.Z | c.C);
+    e.k64(c.C);
+    e.k64(c.C | c.V);
+    two.cmp(e, f, dbl, W.f64_gt, 0x5e);
+    e.op(W.select);
+    two.cmp(e, f, dbl, W.f64_eq, W.f32_eq);
+    e.op(W.select);
+    two.cmp(e, f, dbl, W.f64_lt, W.f32_lt);
+    e.op(W.select);
+    e.set(cm.l_nzcv);
+    if (e.x.fp_level == 2) return;
+    isNan(e, f.n, dbl);
+    if (!f.zero) {
+        isNan(e, f.m, dbl);
+        e.op(W.i32_or);
+    }
+    e.open(W.@"if", W.void_t);
+    if (f.op == 1) e.k32(c.FPSR_IOC) else {
+        isSnan(e, f.n, dbl, f.zero);
+        if (!f.zero) {
+            isSnan(e, f.m, dbl, false);
+            e.op(W.i32_or);
+        }
+    }
+    e.op(W.i64_ext_u);
+    e.set(cm.l_t);
+    orFpsr(e, cm.l_t);
+    e.close();
+}
+
 /// FPSR |= the flags in local l (an i64).
 fn orFpsr(e: *Emit, l: u32) void {
     e.get(jc.l_x);
@@ -1924,8 +1996,10 @@ fn fpToInt(e: *Emit, f: Fast, at: At) void {
     // saturated: NaN 0, negative min, positive max
     const smin: u64 = if (f.op == 1) 0 else @as(u64, 1) << width;
     const smax: u64 = if (f.op == 1) umax else (@as(u64, 1) << width) - 1;
-    fzOk(e, &.{ln}, f.h == 1, null, .locals);
-    e.open(W.@"if", W.void_t);
+    if (!e.x.fp_checked) {
+        fzOk(e, &.{ln}, f.h == 1, null, .locals);
+        e.open(W.@"if", W.void_t);
+    }
     pushF(e, rounded, true);
     e.kf(lo);
     e.op(Fo.f64_gt);
@@ -1938,15 +2012,17 @@ fn fpToInt(e: *Emit, f: Fast, at: At) void {
     e.op(if (f.op == 1) Fo.i64_trunc_f64_u else Fo.i64_trunc_f64_s);
     if (!f.q) andMask(e, 0xffff_ffff);
     e.set(t0);
-    // IXC if a fraction was cut off
-    pushF(e, t2, true);
-    e.op(Fo.f64_trunc);
-    pushF(e, t2, true);
-    e.op(Fo.f64_ne);
-    e.op(W.i64_ext_u);
-    e.k64(@ctz(c.FPSR_IXC));
-    e.op(W.i64_shl);
-    e.set(t1);
+    // IXC if a fraction was cut off; behind an FP entry check it is set already
+    if (!e.x.fp_checked) {
+        pushF(e, t2, true);
+        e.op(Fo.f64_trunc);
+        pushF(e, t2, true);
+        e.op(Fo.f64_ne);
+        e.op(W.i64_ext_u);
+        e.k64(@ctz(c.FPSR_IXC));
+        e.op(W.i64_shl);
+        e.set(t1);
+    }
     e.op(W.@"else");
     e.k64(0);
     e.k64(smin);
@@ -1962,10 +2038,12 @@ fn fpToInt(e: *Emit, f: Fast, at: At) void {
     e.set(t0);
     e.k64(c.FPSR_IOC);
     e.set(t1);
+    if (e.x.fp_checked and e.x.fp_level < 2) orFpsr(e, t1);
     e.close();
     e.get(t0);
     if (f.vr) cm.setScalar(e, vlo(f.d)) else cm.set(e, xs(f.d));
-    orFpsr(e, t1);
+    if (!e.x.fp_checked) orFpsr(e, t1);
+    if (e.x.fp_checked) return;
     e.op(W.@"else");
     fpSlow(e, f, at);
     e.close();
