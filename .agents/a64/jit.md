@@ -7,7 +7,8 @@ all of it holds for A64), whose hooks `jit/emit.zig` implements (`C =
 jc.Jit(@This())`). `tier.run` enters the compiled code. Built with
 `-Dkwemu-jit` (wasm64 only), which kernel/build.sh passes by default
 (`KWEMU_JIT=0` leaves it out). The emitted code depends only on the
-decoded ops, pc, cpu-relative offsets and the FP level (FP entry checks,
+decoded ops, pc, cpu-relative offsets, the address of the CPU's
+`kw_cpu` (kwemu.md, Per-CPU code) and the FP level (FP entry checks,
 which its code checks on entry), uses MVP instructions plus
 memory64 and, where the host compiles it (`kw_host_jit_caps` bit 5,
 `jc.cap_simd`), fixed-width SIMD, and where its relaxed multiply-adds are
@@ -261,8 +262,8 @@ address (further elements by offset immediates; with SIMD Q forms are
 back to i64 on a memory32 kernel, where `tlbCheck` leaves an i32. Shared
 memory changes nothing: the tier's fast path uses plain accesses too.
 
-On a memory32 kernel `tlbCheck` and `tlbCheckSplit` sum the TLB entry's
-address and the host address as i32, from the low halves of their
+On a memory32 kernel `tlbCheck` and `tlbCheckSplit` compute the TLB
+entry's offset and the host address as i32, from the low halves of their
 operands: the same addresses as the wrapped i64 sums, but V8 zero-extends
 a wrapped i64 sum in an instruction of its own (`mov r32, r32` on x86-64)
 before it uses it as an address. The i32 sums save two such instructions
@@ -278,6 +279,16 @@ sum their addresses the same way. In a window that pays only where
 V8 reads the branch hints (2026-12-22, 4 boots, i32 against i64: Node 25
 `axpy` -11%, `matvec` -5%; Node 24, which ignores them, `matvec` +8 to
 +9%, `cb-axpy` -3 to -4%).
+
+The loads from a TLB entry take the TLB's address, `cpu + tlb_off`, as
+their offset immediate (`tlbAt`), so a check adds no `cpu`: one
+instruction less per check (2026-12-23, V8 13.6 on x86-64, performance
+cores, 5 rounds: kbench `interp` -6%, `int` and `cb-int` -5%, `axpy`
+-4%, `chol` -3%, `matvec` -2%, the two compiles -1%, no row slower).
+From 2 GiB on the check adds the `cpu` instead: V8 moves such an offset
+into a register of its own, which measured slower than the add (a 3 GiB
+guest, where CPU 0's `kw_cpu` lies above 2 GiB: `cb-nbody` +6%, `chol`
++3%).
 
 - Handed back before anything is written: every data-TLB miss (unmapped,
   no permission, not in the TLB yet, a straddle, one that wraps past
@@ -356,7 +367,7 @@ end of a readable page) compile it again without windows (a fault does
 not count, nor a fill that evicts the entry of a hoisted or per-access
 check: two pages in one TLB set alternate without windows too); 16
 hand-backs at accesses that windows would take, in a loop left without
-them as too short (`State.iv_sites`), compile it again with them
+them as too short (`PoolEntry.iv_sites`), compile it again with them
 (`jc.ivHandBack`, `State.iv_trips`: 1024 pcs per CPU). A failed FP
 check (FP entry checks, below) counts toward neither, though an entry
 check hands op 0 back, which may be a window site; the entry check comes
@@ -482,9 +493,10 @@ MSR FPSR. So a module with a level has no MSR of them, and inside one
 call of it nothing changes FPCR or clears an FPSR flag: interpreter calls
 only OR flags in, and the kernel runs only after the module returns. A member with FADD,
 FSUB, FMUL, FNMUL, FDIV, FSQRT, fused FMADD/FMSUB/FNMADD/FNMSUB (where
-`jc.fma_ok`), FADD, FSUB, FMUL, FMULX, FDIV .2d or fused FMLA/FMLS (vector and
-by element, Q = 1) checks the level's FPCR and FPSR bits once where it
-starts (`fpEntry`: one load and branch; a failure hands op 0 back), and those
+`jc.fma_ok`), FADD, FSUB, FMUL, FMULX, FDIV .4s or .2d or fused FMLA/FMLS
+(FMUL, FMULX, FMLA and FMLS vector and by element, Q = 1) checks the
+level's FPCR and FPSR bits once where it starts (`fpEntry`: one load and
+branch; a failure hands op 0 back), and those
 ops then test only their result: at level 1 a result in range or an
 exact zero (fused FMADD also an exact cancellation, as in `fmaFused`;
 FMLA: in every lane, a zero from a zero addend and a zero factor), at

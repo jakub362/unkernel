@@ -2595,6 +2595,26 @@ console.log(stdout.trim());
 		await vm.exited;
 	});
 
+	test("console input that no program reads leaves the kernel idle, and arrives once one does", async (t) => {
+		const vm = await boot(t, { vsock: false, log: () => {} });
+		assert.ok(vm instanceof sdk.KernelInstance);
+		const a = screen(vm);
+		await a.waitFor(PROMPT);
+		vm.write("stty raw -echo; echo rea''dy; sleep 3; head -c 24000 | md5sum; stty sane; echo pas''ted\n");
+		await a.waitFor(/ready/);
+		// The first write fills the tty, which is then throttled: the rest waits in the host (on SMP, once the FIFO is full too).
+		const data = "0123456789abcde\n".repeat(1500);
+		for (const at of [0, 8000, 16000]) {
+			vm.write(data.slice(at, at + 8000));
+			await new Promise((r) => setTimeout(r, 100));
+		}
+		const { yields } = vm.kernel.stats;
+		await new Promise((r) => setTimeout(r, 1000));
+		assert.ok(vm.kernel.stats.yields - yields < 10, `${vm.kernel.stats.yields - yields} yields in 1 s of idle: the idle loop spins`);
+		await a.waitFor(/pasted/);
+		assert.ok(a.s.text.includes(createHash("md5").update(data).digest("hex")), a.s.text.slice(-300));
+	});
+
 	test("snapshot() of a running machine, resumed by createKernel({ restore }) in a new instance (console only)", async (t) => {
 		const vm = await boot(t, { vsock: false, log: () => {} });
 		assert.ok(vm instanceof sdk.KernelInstance);
@@ -2615,6 +2635,23 @@ console.log(stdout.trim());
 		await b.waitFor(/got-kept-42-1/);
 		// The restored kernel has the drivers it had: the devices must be given as when it was saved.
 		await assert.rejects(boot(t, { restore: snap, log: () => {} }), /snapshot: the snapshot has no vsock device, but this machine is given one/);
+	});
+
+	for (const { worker, name } of MODES) test(`codeCacheMiB: each CPU's caches start at 9 MiB and may grow to the size given, which a restore keeps; other sizes are refused (${name})`, async (t) => {
+		for (const mib of [8, 25, 12.5]) await assert.rejects(boot(t, { worker, codeCacheMiB: mib, log: () => {} }), /codeCacheMiB: .* is not a whole number from 9 to 24/);
+		const sizes = async (opts: BootOptions, set = "") => {
+			const vm = await boot(t, { worker, vsock: false, memoryMiB: 256, ...opts, log: () => {} });
+			const a = screen(vm);
+			if (!opts.restore) await a.waitFor(PROMPT);
+			vm.write(`${set}echo cache-$(grep 'kw cache' /proc/cpuinfo | sort -u | tr -dc 0-9a-z)-end\n`);
+			await a.waitFor(/cache-\w+-end/);
+			return { vm, line: a.s.text.match(/cache-(\w+)-end/)![1] };
+		};
+		assert.equal((await sizes({ codeCacheMiB: 9 })).line, "kwcache9of9i");
+		const { vm, line } = await sizes({ codeCacheMiB: 16 });
+		assert.equal(line, "kwcache9of16i");
+		const snap = await vm.snapshot({ stop: true });
+		assert.equal((await sizes({ restore: snap, codeCacheMiB: 9 })).line, line);
 	});
 
 	test("snapshot() asked for as soon as createKernel() resolves, while the kernel boots, settles; the guest and its restore boot on", async (t) => {
