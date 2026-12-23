@@ -6,6 +6,7 @@
 #   WL       the Wayland socket its windows go to (needed)
 #   DATA     where /data stays (default /data/android/data)
 #   W, H     the screen's size (default 854 480)
+#   GPU=0    draw on the CPU
 # android-exec CMD runs a command in it.
 here=$(cd "$(dirname "$0")" && pwd); R=/run/android; W=${W:-854} H=${H:-480} DATA=${DATA:-/data/android/data}
 die() { echo "$*" >&2; exit 1; }
@@ -24,6 +25,17 @@ mount -t erofs -o ro "$dev" $R/img || die "The Android image could not be mounte
 mount -t tmpfs -o mode=755 tmpfs $R/up; mkdir $R/up/{u,w}
 mount -t overlay overlay -o lowerdir=$R/img,upperdir=$R/up/u,workdir=$R/up/w $R/root || die "overlay"
 cd $R/root
+# The page's GPU (virgl on virtio-gpu, OpenGL ES 3.0), or SwiftShader on the CPU (GPU=0)
+node=$(ls /dev/dri/renderD* 2>/dev/null | head -1)
+if [ -n "$node" ] && [ "${GPU:-1}" != 0 ]; then
+	gfx="ro.hardware.gralloc=${GRALLOC:-gbm}
+gralloc.gbm.device=$node
+ro.hardware.egl=mesa"
+else
+	gfx="ro.hardware.gralloc=default
+ro.hardware.egl=angle
+ro.hardware.vulkan=pastel"
+fi
 cat > vendor/waydroid.prop <<P
 sys.use_memfd=true
 ro.hw_timeout_multiplier=${TMO:-20}
@@ -31,12 +43,10 @@ debug.sf.nobootanimation=${NOANIM:-1}
 dalvik.vm.dex2oat64.enabled=true
 ro.adb.secure=1
 ro.debuggable=0
-ro.hardware.gralloc=default
-ro.hardware.egl=${EGL:-angle}
-ro.hardware.vulkan=${VK:-pastel}
+$gfx
 debug.stagefright.ccodec=0
 ro.hardware.camera=v4l2
-ro.opengles.version=196610
+ro.opengles.version=$([ -n "$node" ] && [ "${GPU:-1}" != 0 ] && echo 196608 || echo 196610)
 waydroid.tools_version=1.5
 waydroid.updater.disabled=true
 ro.vndk.lite=true

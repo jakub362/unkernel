@@ -6,6 +6,7 @@
 // window on the page through Waydroid's Wayland display driver. The scripts are
 // guest/android's; its /data stays on the data disk (/data/android).
 import androidSh from "../../../../guest/android/android.sh?raw";
+import install from "../../../../guest/android/android-install?raw";
 import binderAdd from "../../../../guest/android/binder-add?raw";
 import dhcp from "../../../../guest/android/dhcp.py?raw";
 import exec from "../../../../guest/android/android-exec?raw";
@@ -18,11 +19,16 @@ It starts slowly: the first time takes several minutes. What
 helps: 4 CPUs or more, 3 GiB of memory (Settings, or ?cpus=4&mem=3072).
 
   ./run.sh                              start it
+  GPU=0 ./start.sh                      draw without the graphics card
   sudo ./android-exec CMD               run a command in it, as root
-  sudo ./android-exec "pm install /data/app.apk"
-                                        install an app you put in /data/android/data
+  sudo ./android-install FILE...        install an app: .apk, .xapk or .apks, or
+                                        all the .apk parts of one app
 
-Only 64-bit ARM apps run. There is no Google Play. Ctrl-C stops it.
+Drop an .apk, .xapk or .apks file on the page (beside Android's window) and it is
+installed by itself. A split app's separate .apk parts need android-install.
+
+Only 64-bit ARM apps run. There is no Google Play. The page's graphics card draws,
+with OpenGL ES 3.0. Ctrl-C stops it.
 `;
 
 const START_SH = `#!/bin/bash
@@ -35,8 +41,23 @@ case $WAYLAND_DISPLAY in /*) wl=$WAYLAND_DISPLAY ;; *) wl=$XDG_RUNTIME_DIR/$WAYL
 echo "Starting Android: a few minutes, longer the first time"
 ( until sudo ./android-exec "getprop sys.boot_completed" 2>/dev/null | grep -q 1; do sleep 5; done
   sudo ./android-exec "setprop waydroid.active_apps Waydroid; settings put global package_verifier_enable 0; wm dismiss-keyguard; settings put system screen_off_timeout 2147483647; svc power stayon true" >/dev/null 2>&1
-  echo "Android is ready" ) &
-exec sudo WL="$wl" W="\${W:-1024}" H="\${H:-600}" ./android.sh
+  echo "Android is ready. Drop an .apk, .xapk or .apks on the page to install it"
+  # Files dropped on the page land in ~/Downloads: install each once, when its size has settled.
+  shopt -s nullglob nocaseglob
+  declare -A size
+  touch .installed
+  while sleep 3; do
+	for f in ~/Downloads/*.apk ~/Downloads/*.xapk ~/Downloads/*.apks; do
+		k="$f $(stat -c '%s %Y' "$f")"
+		grep -qxF -- "$k" .installed && continue
+		[ "\${size[$f]:-}" = "$k" ] || { size[$f]=$k; continue; }
+		echo "$k" >> .installed
+		sudo ./android-install "$f" || echo "$f could not be installed"
+	done
+  done ) &
+watch=$!
+trap 'kill $watch 2>/dev/null' EXIT
+sudo GPU="\${GPU:-1}" WL="$wl" W="\${W:-1024}" H="\${H:-600}" ./android.sh
 `;
 
 export default {
@@ -54,6 +75,7 @@ export default {
 		"start.sh": { content: START_SH, mode: 0o755 },
 		"android.sh": { content: androidSh, mode: 0o755 },
 		"android-exec": { content: exec, mode: 0o755 },
+		"android-install": { content: install, mode: 0o755 },
 		"binder-add": { content: binderAdd, mode: 0o755 },
 		"dhcp.py": { content: dhcp, mode: 0o755 },
 		pivot: { content: pivot, mode: 0o755 },
