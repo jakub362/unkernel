@@ -1,0 +1,72 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: jakub362 <jakub362@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 16:50:00 +0100
+Subject: [PATCH] wasm: kw_smp.config: what Android 13's network needs
+
+BPF on cgroups and traffic control, legacy iptables for IPv4 and IPv6, and
+DMA-BUF heaps: bpfloader and netd stop Android's start without them.
+---
+diff --git a/arch/wasm/configs/kw_smp.config b/arch/wasm/configs/kw_smp.config
+--- a/arch/wasm/configs/kw_smp.config
++++ b/arch/wasm/configs/kw_smp.config
+@@ -20,7 +20,6 @@ CONFIG_MEMCG=y
+ CONFIG_CGROUP_SCHED=y
+ CONFIG_CFS_BANDWIDTH=y
+ CONFIG_CPUSETS=y
+-CONFIG_BPF_CGDEV_ONLY=y
+ CONFIG_KEYS=y
+ CONFIG_BRIDGE_NETFILTER=y
+ CONFIG_IP_NF_IPTABLES=y
+@@ -47,3 +46,49 @@ CONFIG_PAGE_BLOCK_MAX_ORDER=6
+ # mm/Kconfig turns this on for percpu-km's SMP chunks; listed so that the
+ # build fails if it ever goes off
+ CONFIG_CONTIG_ALLOC=y
++
++# Android 13 in a container (Waydroid's images; binder is in kw_defconfig).
++# Its bpfloader and netd do not start without BPF programs and maps on
++# cgroups, traffic control and xt_bpf, and netd sets up IPv4 and IPv6 rules
++# with the legacy iptables. BPF_SYSCALL has all that BPF_CGDEV_ONLY had.
++CONFIG_BPF_SYSCALL=y
++CONFIG_CGROUP_BPF=y
++# CONFIG_BPF_UNPRIV_DEFAULT_OFF is not set
++CONFIG_IPV6=y
++CONFIG_IPV6_MULTIPLE_TABLES=y
++CONFIG_NET_SCHED=y
++CONFIG_NET_SCH_INGRESS=y
++CONFIG_NET_CLS_ACT=y
++CONFIG_NET_CLS_BPF=y
++CONFIG_NET_ACT_BPF=y
++CONFIG_NETFILTER_XTABLES_LEGACY=y
++CONFIG_IP_NF_IPTABLES_LEGACY=y
++CONFIG_IP_NF_FILTER=y
++CONFIG_IP_NF_NAT=y
++CONFIG_IP_NF_MANGLE=y
++CONFIG_IP_NF_RAW=y
++CONFIG_IP6_NF_IPTABLES=y
++CONFIG_IP6_NF_IPTABLES_LEGACY=y
++CONFIG_IP6_NF_FILTER=y
++CONFIG_IP6_NF_TARGET_REJECT=y
++CONFIG_IP6_NF_MANGLE=y
++CONFIG_IP6_NF_RAW=y
++CONFIG_IP6_NF_MATCH_RPFILTER=y
++CONFIG_NETFILTER_XT_MATCH_BPF=y
++CONFIG_NETFILTER_XT_MATCH_OWNER=y
++CONFIG_NETFILTER_XT_MATCH_QUOTA=y
++CONFIG_NETFILTER_XT_MATCH_LIMIT=y
++CONFIG_NETFILTER_XT_MATCH_LENGTH=y
++CONFIG_NETFILTER_XT_MATCH_STATE=y
++CONFIG_NETFILTER_XT_MATCH_U32=y
++CONFIG_NETFILTER_XT_MATCH_SOCKET=y
++CONFIG_NETFILTER_XT_TARGET_CT=y
++CONFIG_NETFILTER_XT_TARGET_NFLOG=y
++CONFIG_NETFILTER_XT_TARGET_TCPMSS=y
++CONFIG_NETFILTER_XT_TARGET_TPROXY=y
++CONFIG_INET_DIAG_DESTROY=y
++CONFIG_DUMMY=y
++# gralloc's buffers, and the freezer v1 hierarchy some services ask for
++CONFIG_DMABUF_HEAPS=y
++CONFIG_DMABUF_HEAPS_SYSTEM=y
++CONFIG_CGROUP_FREEZER=y
+-- 
+2.43.0
+
