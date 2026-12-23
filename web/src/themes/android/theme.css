@@ -73,6 +73,8 @@
 	   (wider than SystemUI's 24 dp: a page's handle is harder to find with the finger than the system's). */
 	--tb-h: max(24px, calc(28px - var(--st)));
 	--tb-solid: var(--md-surface);
+	/* The window bars (AppBar.tsx), whose heights a maximized app's size leaves out (wayland/host.ts, display.ts). */
+	--wm-title: 40px; --wm-strip: 64px;
 	--dock-h: max(14px, calc(30px - var(--sb)));
 	--m-icon: 56px;
 	accent-color: var(--md-primary);

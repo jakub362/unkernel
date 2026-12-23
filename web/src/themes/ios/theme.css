@@ -52,6 +52,7 @@
 	--tb-solid: var(--ios-bar);
 	--dock-h: max(14px, calc(30px - var(--sb)));
 	--ios-nav-h: 44px;
+	--wm-title: 44px; --wm-strip: var(--ios-nav-h);
 	/* The page's touch target height (style.css, coarse pointers: 40 px) as iOS's standard button, 34 pt. */
 	--hit: 34px; --hit-pad: 14px;
 	--m-icon: 60px;

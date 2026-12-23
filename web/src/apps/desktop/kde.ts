@@ -29,6 +29,8 @@ preset baloofilerc '[Basic Settings]\\nIndexing-Enabled=false\\n'
 mkdir -p "$d/autostart"
 # Discover's update check at every start (PackageKit reads all package lists).
 preset autostart/org.kde.discover.notifier.desktop '[Desktop Entry]\\nType=Application\\nName=Discover\\nHidden=true\\n'
+# GNOME's file index, where its applications brought it.
+preset autostart/localsearch-3.desktop '[Desktop Entry]\\nType=Application\\nName=LocalSearch\\nHidden=true\\n'
 preset kscreenlockerrc '[Daemon]\\nAutolock=false\\nLockOnResume=false\\n'
 `;
 
@@ -62,6 +64,9 @@ const KDE_SH = `#!/bin/sh
 # The session, inside dbus-run-session (Xwayland is up).
 export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_TYPE=x11 SHELL=\${SHELL:-/bin/bash}
 export QT_QUICK_BACKEND=software LIBGL_ALWAYS_SOFTWARE=1 KWIN_COMPOSE=N
+# Breeze, not Debian's own look: desktop-base (GNOME needs it) adds its
+# directory of defaults where this is not set.
+export XDG_CONFIG_DIRS=\${XDG_CONFIG_DIRS:-/etc/xdg}
 cd "$(dirname "$0")"
 ./panel.sh &
 cd

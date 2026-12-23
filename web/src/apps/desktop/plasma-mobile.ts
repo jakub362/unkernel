@@ -22,6 +22,9 @@ export XDG_CONFIG_DIRS="$HOME/.config/plasma-mobile:/etc/xdg\${XDG_CONFIG_DIRS:+
 cd "$(dirname "$0")"
 # No welcome wizard: its questions are the phone's (Wi-Fi, mobile data).
 grep -qs wizardRun "$HOME/.config/plasmamobilerc" || printf '[InitialStart]\\nwizardRun=true\\n' >> "$HOME/.config/plasmamobilerc"
+# KWin's fade to black around a change of the screen's settings can stay
+# black here.
+kwriteconfig6 --file kwinrc --group Plugins --key kscreenEnabled false
 QT_QPA_PLATFORM=offscreen plasma-mobile-envmanager --apply-settings
 # Once the shell is up, the session's file for other apps (session.sh), with
 # the inner display from the shell's environment.

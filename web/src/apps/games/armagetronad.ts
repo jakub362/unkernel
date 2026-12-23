@@ -20,8 +20,8 @@ export default {
 	id: "armagetronad",
 	title: "Armagetron",
 	desc: "Light cycles in 3D against the computer (OpenGL), in a window on the page",
-	// Two light cycles turning, their walls behind them (crafted).
-	icon: { svg: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h7V8h9"/><path opacity=".6" d="M21 20h-6v-6H6V4"/></g><circle cx="20" cy="8" r="2"/><circle opacity=".6" cx="6" cy="3.5" r="2"/>' },
+	// A light cycle and the wall behind it.
+	icon: { svg: '<path d="M2 9h9v2H2Zm0 4h7v2H2Z" opacity=".6"/><path fill-rule="evenodd" d="M11 9h6l4 4v2h-1.200a3 3 0 0 1-5.600 0H14a3 3 0 0 1-3-3Z"/><circle cx="17" cy="15.500" r="2"/>' },
 	colors: ["#f97316", "#0f172a"],
 	needs: { net: true, wayland: true },
 	packages: { debian: ["armagetronad", ...SDL_WL_PACKAGES] },
