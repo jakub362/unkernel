@@ -12,8 +12,44 @@
 // first start (a few hundred MiB, into ~/.minecraft); OpenJDK and X are
 // the packages. Offline by default (a local player name, single player);
 // `-l EMAIL` signs in with a Microsoft account that owns the game.
+//
+// The emulated CPU, not the GPU, limits the frame rate. So 1.16.5 starts with
+// the Fabric loader and five mods that only make the game faster (FAST):
+// Sodium 0.2, whose chunk renderer still has an OpenGL 2 path, Lithium,
+// Phosphor, FerriteCore and LazyDFU (the data fixer's code is compiled when a
+// world needs it, not at every start). The page fetches them, unmodified,
+// from Fabric's and Modrinth's servers, which allow it (CORS). fast.py writes
+// the version (kw-fast, which inherits from 1.16.5) and, once, video settings
+// for a slow CPU into options.txt. MC_FAST=0 starts the plain game.
+import type { FileSpec } from "../../download.ts";
 import type { TerminalApp } from "../types.ts";
 import { X_KMS_PACKAGES, X_KMS_SH } from "../xkms.ts";
+
+/** Where the page puts FAST, in the app's directory. */
+const FAST_DIR = "fast";
+const maven = (path: string, sha256: string, size: number) => ({ url: `https://maven.fabricmc.net/${path}`, sha256, size, cors: true });
+const mod = (path: string, sha256: string, size: number) => ({ url: `https://cdn.modrinth.com/data/${path}`, sha256, size, cors: true });
+/** Fabric loader 0.16.14 for 1.16.5 with its libraries, and the mods. */
+const FAST: (FileSpec & { size: number })[] = [
+	maven("org/ow2/asm/asm/9.8/asm-9.8.jar", "876eab6a83daecad5ca67eb9fcabb063c97b5aeb8cf1fca7a989ecde17522051", 126113),
+	maven("org/ow2/asm/asm-analysis/9.8/asm-analysis-9.8.jar", "e640732fbcd3c6271925a504f125e38384688f4dfbbf92c8622dfcee0d09edb9", 35151),
+	maven("org/ow2/asm/asm-commons/9.8/asm-commons-9.8.jar", "3301a1c1cb4c59fcc5292648dac1d7c5aed4c0f067dfbe88873b8cdfe77404f4", 73498),
+	maven("org/ow2/asm/asm-tree/9.8/asm-tree-9.8.jar", "14b7880cb7c85eed101e2710432fc3ffb83275532a6a894dc4c4095d49ad59f1", 51934),
+	maven("org/ow2/asm/asm-util/9.8/asm-util-9.8.jar", "8ba0460ecb28fd0e2980e5f3ef3433a513a457bc077f81a53bdc75b587a08d15", 94559),
+	maven("net/fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/sponge-mixin-0.15.5+mixin.0.8.7.jar", "01dd2b778ed5283bce6b6b07d9690d86d956b17a7103efafad47073db1599584", 1499194),
+	maven("net/fabricmc/intermediary/1.16.5/intermediary-1.16.5.jar", "81ce6ae1ac18393416227a0afb805b1923b88a3aed308966ccc3f1badf61d4e2", 406376),
+	maven("net/fabricmc/fabric-loader/0.16.14/fabric-loader-0.16.14.jar", "9ed7b7f4197153ad97d71b4b9cd9148989e8f0c600934b035ce45f3ef003efc0", 1416842),
+	mod("AANobbMI/versions/mc1.16.5-0.2.0/sodium-fabric-mc1.16.5-0.2.0%2Bbuild.4.jar", "1e2060d4cf8e3d91db05af79b7f2939f1d5bd1b9cbacb27730aa9e23b346832d", 507710),
+	mod("gvQqBUqZ/versions/mc1.16.5-0.6.6/lithium-fabric-mc1.16.5-0.6.6.jar", "9067b45509fc3023d76bff85ad030ef01d30e5a9fbfe7815ff666ad31bba4d28", 349400),
+	mod("hEOCdOgW/versions/mc1.16.2-0.8.0/phosphor-fabric-mc1.16.2-0.8.0.jar", "6a985f614c303ce4d67b773844ffcca0ea54feecdb7ee3e5b44e3a09e0609936", 93350),
+	mod("uXXizFIs/versions/3UkWIj4a/ferritecore-2.1.1-fabric.jar", "c45df16fe61b73c5a0e2188e5d8047620ae9a66d6972c4033e0d6f820ffbef78", 109960),
+	mod("hvFnDODi/versions/0.1.2/lazydfu-0.1.2.jar", "e78eb1492e20bcd8c998d4142dd437c2517393c5d02f582204ad8a38341e75e8", 15517),
+];
+/** The libraries' Maven names, as the loader's version profile has them. */
+const FAST_LIBS = [
+	"org.ow2.asm:asm:9.8", "org.ow2.asm:asm-analysis:9.8", "org.ow2.asm:asm-commons:9.8", "org.ow2.asm:asm-tree:9.8", "org.ow2.asm:asm-util:9.8",
+	"net.fabricmc:sponge-mixin:0.15.5+mixin.0.8.7", "net.fabricmc:intermediary:1.16.5", "net.fabricmc:fabric-loader:0.16.14",
+];
 
 const README = `Minecraft: Java Edition through portablemc, on X in the Display window.
 It runs Minecraft 1.16.5: guest GL is OpenGL 2.1 and 1.17 and later need 3.2.
@@ -27,7 +63,13 @@ a signed-in account:
   MC_USER=Steve ./x.sh ./mc.sh       another name
   ./x.sh ./mc.sh -l you@example.com  sign in with your Microsoft account
   MC_VERSION=1.14.4 ./x.sh ./mc.sh   another version (1.13 to 1.16.5)
+  MC_FAST=0 ./x.sh ./mc.sh           without the mods that make it faster
   MC_MEM=1536M ./x.sh ./mc.sh        the Java heap (default 1G; the page has 2 GiB)
+
+The CPU is emulated, so the game is slow. What helps: 4 or more CPUs (Options), a
+Superflat world, Peaceful, a small render distance. Version 1.16.5 comes with
+Fabric, Sodium, Lithium, Phosphor, FerriteCore and LazyDFU for that; your own
+Fabric mods for 1.16.5 go into ~/.minecraft/kw-mods.
 
 Arguments to mc.sh go to "portablemc start". F11 toggles full screen, Esc is
 the menu; Ctrl-C in this terminal stops the game and X.
@@ -72,17 +114,27 @@ if [ "$n" -gt 20 ]; then
 	curl -Z --parallel-max 48 --http2 -sS --fail --retry 4 --retry-all-errors --create-dirs -K assets.txt || true
 fi
 JAVA=$(readlink -f "$(command -v java)")
-set -- --jvm "$JAVA" --jvm-args="-Xmx\${MC_MEM:-1G} -Xms512M" --lwjgl 3.3.1 \\
+# With the mods, unless another version, or the plain game, was asked for.
+game=\${MC_VERSION:-1.16.5} opts=
+if [ "$game" = 1.16.5 ] && [ "\${MC_FAST:-1}" != 0 ]; then
+	./fast.py && game=kw-fast opts="-Dfabric.addMods=$HOME/.minecraft/kw-mods" || echo "Starting without the faster renderer"
+fi
+# Fewer threads of the JVM's own compete with the game: a simple collector
+# (G1's concurrent threads and barriers cost more here), and no bytecode
+# verification of files whose checksums were checked.
+gc=-XX:+UseSerialGC
+[ "$(nproc)" -lt 4 ] || gc=-XX:+UseParallelGC
+set -- --jvm "$JAVA" --jvm-args="-Xmx\${MC_MEM:-1G} -Xms512M $gc -XX:-UsePerfData -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote $opts \${MC_JVM:-}" --lwjgl 3.3.1 \\
 	\${KW_X_SIZE:+--resolution "$KW_X_SIZE"} "$@"
 case " $* " in *" -l "*|*" --login "*) ;; *) set -- "$@" -u "\${MC_USER:-Player}" ;; esac
 # Everything it still needs first (--dry), again when a download failed: what is there is kept.
 for i in 1 2 3 4 5 6; do
-	"$PMC" start --dry "$@" "\${MC_VERSION:-1.16.5}" && break
+	"$PMC" start --dry "$@" "$game" && break
 	[ $i -lt 6 ] || { echo "Minecraft could not be downloaded: check the internet, then ./run.sh goes on from here"; exit 1; }
 	echo "Some downloads failed: trying those again ($i of 5)"
 	sleep 2
 done
-exec "$PMC" start "$@" "\${MC_VERSION:-1.16.5}"
+exec "$PMC" start "$@" "$game"
 `;
 
 const ASSETS_PY = `#!/usr/bin/python3
@@ -101,6 +153,54 @@ for o in get(get(v["url"])["assetIndex"]["url"])["objects"].values():
     print(f'url = "https://resources.download.minecraft.net/{h[:2]}/{h}"\\noutput = "{f}"')
 `;
 
+const FAST_PY = `#!/usr/bin/python3
+# fast.py: the version kw-fast (1.16.5 with Fabric), its libraries and mods from fast/, and video settings for a slow CPU.
+import json, os, shutil, sys
+top = os.path.expanduser("~/.minecraft")
+libs = ${JSON.stringify(FAST_LIBS)}
+def path(name):
+    group, art, ver = name.split(":")
+    return f"{group.replace('.', '/')}/{art}/{ver}/{art}-{ver}.jar"
+def put(src, dst):
+    if os.path.exists(dst) and os.path.getsize(dst) == os.path.getsize(src):
+        return
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+try:
+    files = {f.replace("%2B", "+"): f"${FAST_DIR}/{f}" for f in os.listdir("${FAST_DIR}")}
+    names = [os.path.basename(path(l)) for l in libs]
+    for l, n in zip(libs, names):
+        put(files[n], f"{top}/libraries/{path(l)}")
+    mods = [f for f in files if f not in names]
+    if len(mods) < 5:
+        raise KeyError("a mod")
+    for f in mods:
+        put(files[f], f"{top}/kw-mods/{f}")
+except (KeyError, OSError) as e:
+    sys.exit(f"The faster renderer is not here: {e}")
+os.makedirs(f"{top}/versions/kw-fast", exist_ok=True)
+json.dump({
+    "id": "kw-fast", "inheritsFrom": "1.16.5", "type": "release",
+    "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+    "arguments": {"game": [], "jvm": ["-DFabricMcEmu= net.minecraft.client.main.Main "]},
+    "libraries": [{"name": l, "url": "https://maven.fabricmc.net/"} for l in libs],
+}, open(f"{top}/versions/kw-fast/kw-fast.json", "w"))
+# Once: later changes in the game's own settings stay. 2586 is 1.16.5's data version.
+mark = f"{top}/kw-video-1"
+if not os.path.exists(mark):
+    want = dict(version="2586", renderDistance="3", graphicsMode="0", ao="0", renderClouds="false", particles="2",
+                entityShadows="false", mipmapLevels="0", biomeBlendRadius="0", entityDistanceScaling="0.5", enableVsync="false", maxFps="60")
+    try:
+        have = dict(l.split(":", 1) for l in open(f"{top}/options.txt").read().splitlines() if ":" in l)
+    except OSError:
+        have = {}
+    if have:
+        del want["version"]
+    have.update(want)
+    open(f"{top}/options.txt", "w").write("".join(f"{k}:{v}\\n" for k, v in have.items()))
+    open(mark, "w").close()
+`;
+
 export default {
 	id: "minecraft",
 	title: "Minecraft",
@@ -111,8 +211,10 @@ export default {
 	slow: 10,
 	needs: { display: true, net: true },
 	packages: { debian: ["openjdk-21-jre", "pipx", "curl", ...X_KMS_PACKAGES] },
+	bundle: { path: FAST_DIR, files: async () => FAST, unless: `test -e ${FAST_DIR}/lazydfu-0.1.2.jar -a -e ${FAST_DIR}/${FAST_LIBS.at(-1)!.split(":")[1]}-0.16.14.jar` },
 	files: {
 		README,
+		"fast.py": { content: FAST_PY, mode: 0o755 },
 		"x.sh": { content: X_KMS_SH, mode: 0o755 },
 		"assets.py": { content: ASSETS_PY, mode: 0o755 },
 		"mc.sh": { content: MC_SH, mode: 0o755 },
