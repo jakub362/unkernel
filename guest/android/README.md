@@ -1,21 +1,25 @@
-# Android in unkernel (prototype)
+# Android in unkernel
 
-Android 13 (Waydroid's arm64 images: LineageOS 20, VANILLA system and MAINLINE
-vendor, from ota.waydro.id) started without LXC, in namespaces of its own on
-the Debian image. It boots to the lock screen (`sys.boot_completed=1`) in
-about 190 s on 2 emulated CPUs with SwiftShader and no GPU.
+Android 13 (LineageOS 20, Waydroid's arm64 images) in namespaces of its own on
+the Debian image, its screen a Wayland window on the page
+(`web/src/apps/linux/android.ts`).
 
-- `android.sh`: the start script. `/dev/wdb` is system.img, `/dev/wdc` vendor.img,
-  this directory is mounted at `/mnt/g`.
-- `system-edits.sh`, `vendor-edits.sh`: changes in the overlay. 32-bit programs
-  cannot run (kwemu is AArch64 only): one zygote, no 32-bit services,
-  audioserver loads the 64-bit audio HAL itself, no sensors.
+- `build.sh SYSTEM_IMG VENDOR_IMG OUT_DIR`: `android.erofs` (label
+  `kwandroid`), both images merged and trimmed. A page built with
+  `KW_ANDROID=<URL>` attaches it as one more read-only disk, on machines with
+  several CPUs. The images: ota.waydro.id (VANILLA system, MAINLINE vendor).
+- `android.sh`: the start script (root). `/data` stays in
+  `/data/android/data`, `/` is an overlay in memory.
 - `android-exec CMD`: a command in the running Android (`logcat -d`, `getprop`).
-- `try.sh SECONDS "COMMANDS"`: boot in Node and run commands (ANDROID_IMAGES: the
-  directory of the two images).
+- `pivot`, `binder-add`, `dhcp.py`: its helpers.
 
-Needs the SMP kernel with binder, BPF, IPv6 and legacy iptables (kw_smp.config).
+What it needs of the kernel: binder and binderfs, BPF, IPv6 and legacy
+iptables (kw_smp.config).
 
-Not done: mediaserver, drmserver and codecs (32-bit in these images), BPF
-programs (bpfloader loads none), internet, the GPU, touch and keyboard, the
-page's Wayland windows, data that stays.
+What to know:
+- kwemu runs AArch64 only: no 32-bit programs, so there is one zygote, no mediaserver,
+  drmserver and codecs, and audioserver loads the 64-bit audio HAL itself.
+- init opens every file in `/dev/input`, and zygote stops on pipes among its
+  files: the display driver's pipes are held open outside Android.
+- `ro.hw_timeout_multiplier` keeps the watchdog from restarting a slow start.
+- Graphics are SwiftShader's (ANGLE on Vulkan on the CPU).

@@ -17,6 +17,8 @@ declare const __KW_BUILD__: {
 declare const __KW_WISP__: readonly string[];
 /** KW_MIRROR at build time: the path of the page's own mirror (cloudflare/worker.js) on its origin; empty for the project's. */
 declare const __KW_MIRROR__: string;
+/** KW_ANDROID at build time: the URL of the Android image (guest/android/build.sh), served with Range support; empty: none. */
+declare const __KW_ANDROID__: string;
 
 /**
  * The page's kernel and distro images (vite.config.ts, web/scripts/kernel.ts

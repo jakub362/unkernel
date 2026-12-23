@@ -193,7 +193,7 @@ export default defineConfig({
 			name: "unkernel:build-info",
 			async config(_, { command }) {
 				const wisp = (process.env.KW_WISP ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-				return { define: { __KW_BUILD__: JSON.stringify(await buildInfo(command === "serve")), __KW_WISP__: JSON.stringify(wisp), __KW_MIRROR__: JSON.stringify(process.env.KW_MIRROR ?? "") } };
+				return { define: { __KW_BUILD__: JSON.stringify(await buildInfo(command === "serve")), __KW_WISP__: JSON.stringify(wisp), __KW_MIRROR__: JSON.stringify(process.env.KW_MIRROR ?? ""), __KW_ANDROID__: JSON.stringify(process.env.KW_ANDROID ?? "") } };
 			},
 		},
 		// src/sdk.ts's kernelUrl and kernelSmpUrl, glUrl and vkShaderUrl, and

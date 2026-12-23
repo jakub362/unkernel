@@ -254,6 +254,9 @@ export const DISTROS_OFFERED: readonly DistroEntry[] = DISTROS;
 /** The ?distro= default. */
 export const DEFAULT_DISTRO = DISTROS_OFFERED.find((d) => d.name === "debian")?.name ?? DISTROS_OFFERED[0]?.name ?? "none";
 
+/** The Android image (KW_ANDROID; apps/linux/android.ts), a second read-only disk, read as it is used; or "": none. */
+export const ANDROID_URL = typeof __KW_ANDROID__ === "string" && __KW_ANDROID__ ? new URL(__KW_ANDROID__, location.origin).href : "";
+
 /** The page's own mirror (KW_MIRROR), or "": the project's. */
 export const OWN_MIRROR = typeof __KW_MIRROR__ === "string" && __KW_MIRROR__ ? new URL(__KW_MIRROR__, location.origin).href : "";
 

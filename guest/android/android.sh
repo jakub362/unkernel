@@ -1,37 +1,39 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026 jakub362 <jakub362@users.noreply.github.com>
-# Android 13 (Waydroid's images) without LXC: a root from wdb (system) and wdc (vendor), an own set of namespaces, /init.
-sysctl -qw kernel.printk_devkmsg=on
-R=/run/android; mkdir -p $R/{sys,ven,ov,root,bfs}
-S=${S:-/dev/wdb} V=${V:-/dev/wdc}
-mount -o ro $S $R/sys && mount -o ro $V $R/ven || exit 1
-mount -t tmpfs -o size=1500m,mode=755 tmpfs $R/ov; mkdir -p $R/ov/{su,sw,vu,vw,data}
-sed -e 's/,armeabi-v7a,armeabi//' -e 's/abilist32=.*/abilist32=/' -e 's/^ro.zygote=.*/ro.zygote=zygote64/' $R/sys/system/build.prop > /tmp/s.prop
-sed -e 's/,armeabi-v7a,armeabi//' -e 's/abilist32=.*/abilist32=/' $R/ven/build.prop -e 's/^ro.zygote=.*/ro.zygote=zygote64/' > /tmp/v.prop
-mount -t overlay overlay -o lowerdir=$R/sys,upperdir=$R/ov/su,workdir=$R/ov/sw $R/root || exit 1
+# android.sh: start Android (as root) from the image labelled kwandroid
+# (build.sh), in namespaces of its own, and wait until it stops.
+#   WL       the Wayland socket its windows go to (needed)
+#   DATA     where /data stays (default /data/android/data)
+#   W, H     the screen's size (default 854 480)
+# android-exec CMD runs a command in it.
+here=$(cd "$(dirname "$0")" && pwd); R=/run/android; W=${W:-854} H=${H:-480} DATA=${DATA:-/data/android/data}
+die() { echo "$*" >&2; exit 1; }
+[ "$(id -u)" = 0 ] || die "run it as root"
+grep -qw binder /proc/filesystems || die "This kernel has no binder"
+[ -e /proc/sys/net/ipv6 ] || die "Android needs the kernel for several CPUs: set 2 or more in Settings, CPUs (or open the page with ?cpus=4)"
+if [ -e $R/pid ] && kill -0 "$(cat $R/pid)" 2>/dev/null; then die "Android runs already"; fi
+umount -R $R/root $R/bfs $R/up $R/img 2>/dev/null
+mkdir -p $R/{img,up,root,bfs} "$DATA"
+dev=$(blkid -L kwandroid 2>/dev/null)
+[ -n "$dev" ] || for d in /dev/wd[a-z]; do [ "$(dd if=$d bs=1 skip=1088 count=9 2>/dev/null)" = kwandroid ] && dev=$d; done
+[ -n "$dev" ] || die "The Android image is not attached"
+sysctl -qw kernel.printk_devkmsg=on net.ipv4.ip_forward=1
+
+mount -t erofs -o ro "$dev" $R/img || die "The Android image could not be mounted"
+mount -t tmpfs -o mode=755 tmpfs $R/up; mkdir $R/up/{u,w}
+mount -t overlay overlay -o lowerdir=$R/img,upperdir=$R/up/u,workdir=$R/up/w $R/root || die "overlay"
 cd $R/root
-cat /tmp/s.prop > system/build.prop
-awk '/^service zygote_secondary/{exit} {print}' $R/sys/system/etc/init/hw/init.zygote64_32.rc > system/etc/init/hw/init.zygote64.rc
-[ -f /mnt/g/system-edits.sh ] && . /mnt/g/system-edits.sh
-mount -t overlay overlay -o lowerdir=$R/ven,upperdir=$R/ov/vu,workdir=$R/ov/vw vendor || exit 1
-cat /tmp/v.prop > vendor/build.prop
-grep -rl reboot_on_failure vendor/etc/init | xargs sed -i '/reboot_on_failure/d'
-[ ! -f /mnt/g/vendor-edits.sh ] || . /mnt/g/vendor-edits.sh
-rm -f vendor/etc/init/{android.hardware.audio.service,android.hardware.camera.provider@2.7-external-service,android.hardware.cas@1.2-service,android.hardware.media.omx@1.0-service}.rc
 cat > vendor/waydroid.prop <<P
 sys.use_memfd=true
 ro.hw_timeout_multiplier=${TMO:-20}
-debug.sf.nobootanimation=1
+debug.sf.nobootanimation=${NOANIM:-1}
 dalvik.vm.dex2oat64.enabled=true
-ro.config.low_ram=false
-persist.device_config.runtime_native.usap_pool_enabled=false
-debug.hwui.renderer=skiagl
 ro.adb.secure=1
 ro.debuggable=0
 ro.hardware.gralloc=default
 ro.hardware.egl=${EGL:-angle}
-${VK:-ro.hardware.vulkan=pastel}
+ro.hardware.vulkan=${VK:-pastel}
 debug.stagefright.ccodec=0
 ro.hardware.camera=v4l2
 ro.opengles.version=196610
@@ -44,31 +46,61 @@ waydroid.host.user=user
 waydroid.xdg_runtime_dir=/run/xdg
 waydroid.wayland_display=wayland-0
 waydroid.host_data_path=/data
-ro.sf.lcd_density=160
-persist.waydroid.width=${W:-854}
-persist.waydroid.height=${H:-480}
+ro.sf.lcd_density=${DPI:-160}
+persist.waydroid.width=$W
+persist.waydroid.height=$H
 P
-mount -t tmpfs -o nosuid,mode=755 tmpfs dev; mkdir -p dev/pts dev/dri dev/dma_heap dev/net
-n() { mknod -m 666 dev/$1 $2 $3 $4; }
-n null c 1 3; n zero c 1 5; n full c 1 7; n tty c 5 0; n fuse c 10 229;
-for f in /dev/dma_heap/* /dev/dri/*; do [ -c $f ] && cp -a $f dev/${f#/dev/} && chmod 666 dev/${f#/dev/}; done
-cp -a /dev/net/tun dev/tun
-mount -t binder binder $R/bfs && for b in binder hwbinder vndbinder; do [ -e $R/bfs/$b ] || /mnt/g/binder-add $R/bfs $b; chmod 666 $R/bfs/$b; touch dev/$b; mount --bind $R/bfs/$b dev/$b; done
+
+# init makes kmsg, random and urandom itself, and stops when they are there
+mount -t tmpfs -o nosuid,mode=755 tmpfs dev; mkdir -p dev/{pts,dri,dma_heap}
+# The display driver's pointer, touch and keyboard pipes, kept open here: init
+# opens each file in /dev/input to look for a keyboard, and would wait in
+# open() for a writer that itself waits for init.
+mkdir -m 777 dev/input
+fd=20
+for f in pointer touch tablet keyboard; do
+	mkfifo -m 660 dev/input/wl_${f}_events; chown 1000:1000 dev/input/wl_${f}_events
+	eval "exec $fd<>dev/input/wl_${f}_events"; fd=$((fd + 1))
+done
+n() { mknod -m 666 "dev/$1" c "$2" "$3"; }
+n null 1 3; n zero 1 5; n full 1 7; n tty 5 0; n fuse 10 229
+for f in /dev/dma_heap/* /dev/dri/*; do [ -c "$f" ] && cp -a "$f" "dev/${f#/dev/}" && chmod 666 "dev/${f#/dev/}"; done
+[ ! -c /dev/net/tun ] || cp -a /dev/net/tun dev/tun
+mount -t binder binder $R/bfs || die "binderfs"
+for b in binder hwbinder vndbinder; do
+	[ -e $R/bfs/$b ] || python3 "$here/binder-add" $R/bfs $b
+	chmod 666 $R/bfs/$b; touch dev/$b; mount --bind $R/bfs/$b dev/$b
+done
 mount -t devpts -o newinstance,mode=644,ptmxmode=666 devpts dev/pts; ln -s pts/ptmx dev/ptmx
-mkdir -p $R/ov/data; mount --bind $R/ov/data data
+mount --bind "$DATA" data
 for d in tmp var run mnt_extra; do mount -t tmpfs tmpfs $d; done
-# a compositor without a screen, unless the caller has one ($WL: its socket)
-if [ -z "$WL" ]; then
-	mkdir -p -m 700 /tmp/wlrt; chown user:user /tmp/wlrt; mkdir -p /tmp/lw; printf '<labwc_config/>' > /tmp/lw/rc.xml
-	setsid su user -s /bin/bash -c 'XDG_RUNTIME_DIR=/tmp/wlrt WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman exec labwc -C /tmp/lw' > /mnt/g/labwc.log 2>&1 < /dev/null &
-	for i in $(seq 40); do [ -S /tmp/wlrt/wayland-0 ] && break; sleep 0.25; done
-	WL=/tmp/wlrt/wayland-0
-fi
-mkdir -p run/xdg; touch run/xdg/wayland-0; mount --bind $WL run/xdg/wayland-0; chmod 777 $WL
-cat > /tmp/in.sh <<P
+[ -S "$WL" ] || die "no Wayland socket ($WL)"
+mkdir -p run/xdg; touch run/xdg/wayland-0; mount --bind "$WL" run/xdg/wayland-0
+
+cat > $R/in.sh <<P
 mount -t proc proc $R/root/proc; mount -t sysfs -o ro sysfs $R/root/sys
-hostname waydroid; ip link set lo up
-exec python3 /mnt/g/pivot $R/root /init
+hostname android; ip link set lo up
+echo > $R/ready; read x < $R/go
+exec python3 $here/pivot $R/root /init
 P
-unshare -m -p -n -i -u -C -f --propagation private sh /tmp/in.sh > /tmp/init.log 2>&1 &
-sleep 1; echo "started"
+rm -f $R/ready $R/go; mkfifo $R/ready $R/go
+# without the pipes above: zygote stops when it finds one among its files
+unshare -m -p -n -i -u -C -f --propagation private sh $R/in.sh 20>&- 21>&- 22>&- 23>&- &
+un=$!
+read -r _ < $R/ready
+p=$(pgrep -P $un | head -1); echo "$p" > $R/pid
+
+# eth0: a pair of interfaces, an address from dhcp.py, and NAT to the system's own network
+ip link del kwandroid0 2>/dev/null
+ip link add kwandroid0 type veth peer name eth0 netns "$p" && ip addr add 192.168.240.1/24 dev kwandroid0 && ip link set kwandroid0 up &&
+	nft -f - <<'P' && python3 "$here/dhcp.py" kwandroid0 192.168.240.1 192.168.240.2 "$(awk '/^nameserver/{print $2; exit}' /etc/resolv.conf)" & dhcp=$!
+table ip kwandroid
+delete table ip kwandroid
+table ip kwandroid {
+	chain post { type nat hook postrouting priority srcnat; ip saddr 192.168.240.0/24 oifname != "kwandroid0" masquerade; }
+}
+P
+echo > $R/go
+wait $un; st=$?
+kill $dhcp 2>/dev/null; ip link del kwandroid0 2>/dev/null; rm -f $R/pid
+exit $st
