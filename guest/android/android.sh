@@ -44,7 +44,7 @@ dalvik.vm.dex2oat64.enabled=true
 ro.adb.secure=1
 ro.debuggable=0
 $gfx
-debug.stagefright.ccodec=0
+debug.stagefright.ccodec=4
 ro.hardware.camera=v4l2
 ro.opengles.version=$([ -n "$node" ] && [ "${GPU:-1}" != 0 ] && echo 196608 || echo 196610)
 waydroid.tools_version=1.5
@@ -76,6 +76,15 @@ n() { mknod -m 666 "dev/$1" c "$2" "$3"; }
 n null 1 3; n zero 1 5; n full 1 7; n tty 5 0; n fuse 10 229
 for f in /dev/dma_heap/* /dev/dri/*; do [ -c "$f" ] && cp -a "$f" "dev/${f#/dev/}" && chmod 666 "dev/${f#/dev/}"; done
 [ ! -c /dev/net/tun ] || cp -a /dev/net/tun dev/tun
+# Sound: the audio HAL plays to the ALSA device "pulse"; that is the page's sound card here
+if [ -d /dev/snd ]; then
+	mkdir -m 755 dev/snd; cp -a /dev/snd/. dev/snd/; chmod 755 dev/snd; chmod 666 dev/snd/*
+	cat > system/etc/asound.conf <<'P'
+pcm.!pulse { type plug slave.pcm "hw:0,0" }
+ctl.!pulse { type hw card 0 }
+P
+	chmod 644 system/etc/asound.conf
+fi
 mount -t binder binder $R/bfs || die "binderfs"
 for b in binder hwbinder vndbinder; do
 	[ -e $R/bfs/$b ] || python3 "$here/binder-add" $R/bfs $b
@@ -99,6 +108,8 @@ unshare -m -p -n -i -u -C -f --propagation private sh $R/in.sh 20>&- 21>&- 22>&-
 un=$!
 read -r _ < $R/ready
 p=$(pgrep -P $un | head -1); echo "$p" > $R/pid
+# Ctrl-C, or this script stopped: end the namespace too, which its init (PID 1) does not on its own
+trap 'kill -9 "$p" 2>/dev/null' INT TERM HUP
 
 # eth0: a pair of interfaces, an address from dhcp.py, and NAT to the system's own network
 ip link del kwandroid0 2>/dev/null
@@ -111,6 +122,6 @@ table ip kwandroid {
 }
 P
 echo > $R/go
-wait $un; st=$?
+wait $un; st=$?; trap - INT TERM HUP; kill -9 "$p" 2>/dev/null; wait $un 2>/dev/null
 kill $dhcp 2>/dev/null; ip link del kwandroid0 2>/dev/null; rm -f $R/pid
 exit $st

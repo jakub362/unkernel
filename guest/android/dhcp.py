@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026 jakub362 <jakub362@users.noreply.github.com>
 # dhcp.py IFACE SERVER CLIENT DNS: a DHCP server that has one address to give.
-import socket, struct, sys
+import socket, struct, sys, signal
+signal.signal(signal.SIGINT, signal.SIG_DFL)
 iface, server, client, dns = sys.argv[1:5]
 a = socket.inet_aton
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)

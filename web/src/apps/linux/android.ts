@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 jakub362 <jakub362@users.noreply.github.com>
-// Android 13 (LineageOS 20, Waydroid's arm64 images) in a container on this
+// Android 13 (LineageOS 20, Waydroid's arm64_only images) in a container on this
 // Linux: the image is a disk of its own (config.ts ANDROID_URL), which
 // Android's files are read from as it uses them, and its screen is a
 // window on the page through Waydroid's Wayland display driver. The scripts are
@@ -65,9 +65,9 @@ echo "Starting Android: a few minutes, longer the first time"
 		echo "$k" >> .installed
 		sudo ./android-install "$f" || echo "$f could not be installed"
 	done
-  done ) &
+  done ) 2>&1 | sed -u 's/$/\\r/' & # sudo has the terminal in raw mode
 watch=$!
-trap 'kill $watch 2>/dev/null' EXIT
+trap 'pkill -P $$ 2>/dev/null; kill $watch 2>/dev/null' EXIT
 sudo GPU="\${GPU:-1}" WL="$wl" W="\${W:-1024}" H="\${H:-600}" ./android.sh
 `;
 
