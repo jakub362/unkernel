@@ -17,11 +17,13 @@ export const lxqt = xsession(["lxqt", "LXQt", "A light Qt desktop, in a window o
 });
 export const mate = xsession(["mate", "MATE", "The classic GNOME 2 desktop, in a window on the page", "🧉", "mate-session",
 	"mate-desktop-environment-core", "mate-terminal", "pluma", "mate-calc", "mate-themes"], { ready: "mate-panel", name: "MATE" });
-export const cinnamon = xsession(["cinnamon", "Cinnamon", "Linux Mint's desktop, in a window on the page (slow: it draws with OpenGL)", "🌿", "cinnamon-session-cinnamon2d",
-	"cinnamon-core", "gnome-terminal"], { ready: "cinnamon", name: "X-Cinnamon", size: "1024x640" });
-export const budgie = xsession(["budgie", "Budgie", "The Budgie desktop, in a window on the page (slow: it draws with OpenGL)", "🐤", "budgie-desktop",
-	"budgie-core", "gnome-terminal"], { ready: "budgie-panel", name: "Budgie:GNOME", size: "1024x640" });
-export const gnome = xsession(["gnome", "GNOME", "GNOME Shell, in a window on the page (slow: it draws with OpenGL)", "👣", "gnome-shell --x11",
+/** Hidden: it had drawn nothing after four minutes (2026-12-23). */
+export const cinnamon = { ...xsession(["cinnamon", "Cinnamon", "Linux Mint's desktop, in a window on the page (slow: it draws with OpenGL)", "🌿", "cinnamon-session-cinnamon2d",
+	"cinnamon-core", "gnome-terminal"], { ready: "cinnamon", name: "X-Cinnamon", size: "1024x640" }), hidden: true };
+/** Hidden: it had drawn nothing after four minutes (2026-12-23). */
+export const budgie = { ...xsession(["budgie", "Budgie", "The Budgie desktop, in a window on the page (slow: it draws with OpenGL)", "🐤", "budgie-desktop",
+	"budgie-core", "gnome-terminal"], { ready: "budgie-panel", name: "Budgie:GNOME", size: "1024x640" }), hidden: true };
+export const gnome = xsession(["gnome", "GNOME", "GNOME Shell, in a window on the page (very slow: it draws with OpenGL, minutes to start)", "👣", "gnome-shell --x11",
 	"gnome-shell", "gnome-terminal", "nautilus", "gnome-text-editor", "gnome-calculator"], { ready: "gnome-shell", name: "GNOME", size: "1024x640" });
 export const icewm = xsession(["icewm", "IceWM", "A tiny desktop that looks like Windows 95, in a window on the page", "🧊", "icewm-session",
 	"icewm", "xterm"], { ready: "icewm", name: "ICEWM" });

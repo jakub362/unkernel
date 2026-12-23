@@ -23,7 +23,7 @@ export function setSession(id: string): void {
 }
 
 /** The apps that are sessions. */
-export const sessionApps = (apps: readonly AppDef[]): TerminalApp[] => apps.filter((a): a is TerminalApp => !isPageApp(a) && !!a.session);
+export const sessionApps = (apps: readonly AppDef[]): TerminalApp[] => apps.filter((a): a is TerminalApp => !isPageApp(a) && !!a.session && !a.hidden);
 
 /** The session `d` opens in, or undefined: the page. */
 export function sessionFor(d: TerminalApp, apps: readonly AppDef[], id = $.get().id): TerminalApp | undefined {

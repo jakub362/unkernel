@@ -53,7 +53,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { copyFile, mkdir, readFile, rm, stat, utimes, writeFile } from "node:fs/promises";
+import { copyFile, link, mkdir, readFile, rm, stat, utimes, writeFile } from "node:fs/promises";
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -319,6 +319,8 @@ export default defineConfig({
 					await mkdir(dir, { recursive: true });
 					for (const d of s.distros) {
 						const to = path.join(dir, servedName(d));
+						// A hard link where it can be: the images are large.
+						try { await link(d.file, to); continue; } catch { /* another file system */ }
 						await copyFile(d.file, to);
 						const st = await stat(d.file);
 						await utimes(to, st.atime, st.mtime);
