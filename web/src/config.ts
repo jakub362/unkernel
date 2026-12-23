@@ -229,6 +229,7 @@
 //   ?simulate=nojspi,oom,lowmem        URL only: fake a failure (for tests)
 import { DEFAULT_MEMORY_FALLBACK_MIB, MAX_CPUS, autoMemoryMiB, glUrl, kernelSmpUrl, kernelUrl, opfsBlocker, vkShaderUrl, webCpuBlocker } from "./sdk.ts";
 import { distros as DISTROS } from "virtual:unkernel-kernel";
+import { PRIVATE } from "./private.ts";
 import { autoSuspendDefault, parseAutoSuspend } from "./autosuspend.ts";
 
 /** A distro image the page offers (virtual:unkernel-kernel). */
@@ -710,6 +711,8 @@ export function readConfig(search: string = location.search, saved: Record<strin
 	for (const k of SETTING_NAMES) if (url.has(k)) params.set(k, url.get(k)!);
 	if (params.get("net") === "0") params.set("wisp", "0");
 	params.delete("net");
+	// Private mode (private.ts): no data disk, nothing suspended by itself.
+	if (PRIVATE) { params.set("data", "0"); params.set("autosuspend", "0"); }
 	const coarse = isCoarse();
 	const mobileUA = isMobileUA();
 	const mobile = coarse || mobileUA;

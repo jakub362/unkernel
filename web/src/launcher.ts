@@ -574,13 +574,13 @@ export async function waitPort(vm: KernelHandle, port: number, timeout: number, 
 
 /**
  * The default desktop (Settings, Desktop), started as the system comes up
- * when it is set to, filling the page; ?desktop=ID starts that one for this
- * load, ?desktop=0 none. Called once the guest is up (boot.ts).
+ * when it is set to, filling the page; ?start=ID starts that one for this
+ * load, ?start=0 none. Called once the guest is up (boot.ts).
  */
 export async function startDesktop(): Promise<void> {
 	const params = new URLSearchParams(location.search);
 	if (params.has("showcase")) return;
-	const id = params.get("desktop") ?? startsWith();
+	const id = params.get("start") ?? startsWith();
 	const sessions = sessionApps((await import("./apps/index.ts")).APPS);
 	const show = () => { if (wm.get(DISPLAY_WIN)) { wm.focus(DISPLAY_WIN); wm.maximize(DISPLAY_WIN); } };
 	// A resumed machine's desktop on its own screen (kde-screen.ts): that, not its log.

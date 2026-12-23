@@ -104,6 +104,27 @@
 }
 </style>
 <script>
+// Private mode (?private=1, src/private.ts), before anything reads or writes storage: localStorage is this tab's
+// (sessionStorage), and what would outlive the tab is not there.
+if (new URLSearchParams(location.search).get("private") === "1") {
+	window.KW_PRIVATE = true;
+	const s = window.sessionStorage, p = "private:";
+	const keys = () => Object.keys(s).filter((k) => k.startsWith(p));
+	const local = {
+		getItem: (k) => s.getItem(p + k), setItem: (k, v) => s.setItem(p + k, v), removeItem: (k) => s.removeItem(p + k),
+		clear: () => keys().forEach((k) => s.removeItem(k)), key: (i) => keys()[i]?.slice(p.length) ?? null, get length() { return keys().length; },
+	};
+	const put = (o, k, value) => Object.defineProperty(o, k, { configurable: true, value });
+	put(window, "localStorage", local);
+	put(window, "indexedDB", undefined);
+	put(window, "caches", undefined);
+	if (navigator.storage) {
+		put(navigator.storage, "getDirectory", () => Promise.reject(new DOMException("private mode", "SecurityError")));
+		put(navigator.storage, "persist", () => Promise.resolve(false));
+	}
+}
+</script>
+<script>
 // Runs before the page module, so a module that fails to load or throw
 // still ends up on screen: on the splash below (the markup React
 // replaces once src/main.tsx runs) the ring turns red and the

@@ -15,6 +15,7 @@ import { initStore, isRunning, isUp, phase, type Ask, type PadLayout, type Check
 import { openSection, showSystem } from "./sysapps.ts";
 import { fmtMiB, fmtT } from "./format.ts";
 import { exitPending, initialView, rebootTailscale, savedExitNode } from "./tailscale.ts";
+import { PRIVATE } from "./private.ts";
 import { desktop } from "./wm.ts";
 
 export type { CheckResult, State } from "./store.ts";
@@ -394,6 +395,7 @@ export function createUi(cfg: Config) {
 		 */
 		suspend() {
 			const s = $.get();
+			if (PRIVATE) { ui.toast("Private mode saves nothing, so it cannot suspend"); return; }
 			if (!KW.suspend || !isRunning(s)) { ui.toast("Suspend works once the system runs"); return; }
 			if (phase(s) === "suspending") return; // pressed twice
 			// The Resume card says the rest (the size included), so this toast goes once it is saved.

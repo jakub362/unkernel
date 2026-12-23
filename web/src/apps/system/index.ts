@@ -7,8 +7,9 @@
 import { defineGroup } from "../types.ts";
 import browser from "./browser.ts";
 import docs from "./docs.ts";
+import privateMode from "./private.ts";
 import settings from "./settings.ts";
 import system from "./system.ts";
 import terminal from "./terminal.ts";
 
-export default defineGroup({ id: "system", title: "System", desc: "The page's own apps", inline: true }, [terminal, browser, settings, system, docs]);
+export default defineGroup({ id: "system", title: "System", desc: "The page's own apps", inline: true }, [terminal, browser, settings, system, docs, privateMode]);

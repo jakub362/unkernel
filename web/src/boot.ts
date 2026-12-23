@@ -39,6 +39,7 @@ import { showcaseFromUrl, startDesktop, waitPort } from "./launcher.ts";
 import { browserNet, browserNetSpec } from "./net.ts";
 import { openCommand } from "./open.ts";
 import { store } from "./prefs.ts";
+import { PRIVATE } from "./private.ts";
 import { attachPreview, closePreview, openPreview, previewState, previewSupported, previewUrl } from "./preview.ts";
 import { isRunning, isStopped, ui$ } from "./store.ts";
 import { desktop } from "./wm.ts";
@@ -678,6 +679,7 @@ export function start(): void {
 	KW.windows = terminals; // "windows": the name the browser tests use
 	KW.ready = () => guestReady;
 	// ?showcase: the scripted tour of the demos (launcher.ts).
+	if (PRIVATE) void guestReady.then(() => ui.toast("Private mode: nothing is saved. Close the tab and it is all gone"), () => {});
 	void guestReady.then(showcaseFromUrl, () => {});
 	// The default desktop, where it is set to start with the system (launcher.ts).
 	void guestReady.then(startDesktop, () => {}).catch(() => {});
@@ -1110,7 +1112,7 @@ export function start(): void {
 	 * browser kills meanwhile resumes it on its next load. Asked for while
 	 * held, Suspend turns the hold into the stop.
 	 */
-	KW.suspend = async ({ hold = false } = {}) => {
+	if (!PRIVATE) KW.suspend = async ({ hold = false } = {}) => {
 		if (holdState) {
 			const h = holdState;
 			await stopHeld();

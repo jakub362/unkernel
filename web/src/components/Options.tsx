@@ -28,6 +28,7 @@
 // check box stores its data-on or data-off value, so the options keep the
 // values nextSettings() reads.
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from "react";
+import { PRIVATE, openPrivate } from "../private.ts";
 import { AUTO_SUSPEND_CHOICES, autoSuspendLabel } from "../autosuspend.ts";
 import { DATA_SIZE_DEFAULT, DATA_SIZE_UNCAPPED, DEFAULT_CMDLINE, dataSizeCap, DISTROS_OFFERED, distroFamily, distroTitle, GL_DISTROS, VK_DISTROS, ZRAM_AUTO_MAX_MIB, swapDefault, swapFileMiB } from "../config.ts";
 import { KW } from "../kw.ts";
@@ -321,6 +322,11 @@ export function StorageOptions() {
 	const [live, setLive] = useState<number | null>(null); // the whole GiB the slider is dragged to
 	return (
 		<OptionsForm>
+			{PRIVATE ? <p className="text-[12.5px] text-fg">Private mode: nothing is saved. What you install and make is in memory, and gone when this tab closes.</p> : (
+				<p className="text-[12.5px] text-muted">
+					<button type="button" className="btn btn-sm" onClick={openPrivate}>Open a private tab</button> A fresh system that saves nothing.
+				</p>
+			)}
 			<Checks>
 				<Check id="opt-data" name="data" on="on" off="off" value={o.data} label="Data disk" note="your files and programs, saved in this browser" />
 			</Checks>
