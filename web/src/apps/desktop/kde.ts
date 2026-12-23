@@ -31,6 +31,11 @@ mkdir -p "$d/autostart"
 preset autostart/org.kde.discover.notifier.desktop '[Desktop Entry]\\nType=Application\\nName=Discover\\nHidden=true\\n'
 # GNOME's file index, where its applications brought it.
 preset autostart/localsearch-3.desktop '[Desktop Entry]\\nType=Application\\nName=LocalSearch\\nHidden=true\\n'
+# The browser's machine saves the power: no dimmed or dark screen, no sleep.
+for p in AC Battery LowBattery; do
+	printf '[%s][Display]\\nDimDisplayWhenIdle=false\\nTurnOffDisplayWhenIdle=false\\n\\n[%s][SuspendAndShutdown]\\nAutoSuspendAction=0\\n\\n' $p $p
+done > "$d/kw-power"
+[ -f "$d/powerdevilrc" ] && rm "$d/kw-power" || mv "$d/kw-power" "$d/powerdevilrc"
 preset kscreenlockerrc '[Daemon]\\nAutolock=false\\nLockOnResume=false\\n'
 `;
 
