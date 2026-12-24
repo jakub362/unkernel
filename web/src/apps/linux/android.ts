@@ -55,8 +55,10 @@ mem=$(awk '/^MemTotal/ { print int($2 / 1024) }' /proc/meminfo)
 [ "$mem" -ge 1700 ] || { echo "Android needs 2 GiB of memory or more, this machine has $mem MiB (Settings, Memory)"; exit 1; }
 case $WAYLAND_DISPLAY in /*) wl=$WAYLAND_DISPLAY ;; *) wl=$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY ;; esac
 echo "Starting Android: two minutes or more"
+# Low and wide, a phone on its side: apps that want to stand would lie in it
+turn=default; [ "\${W:-1024}" -le "\${H:-600}" ] || [ "\${H:-600}" -ge 600 ] || turn=enabled
 ( until sudo ./android-exec "getprop sys.boot_completed" 2>/dev/null | grep -q 1; do sleep 5; done
-  sudo ./android-exec "setprop waydroid.active_apps Waydroid; settings put global package_verifier_enable 0; wm dismiss-keyguard; settings put system screen_off_timeout 2147483647; svc power stayon true" >/dev/null 2>&1
+  sudo ./android-exec "setprop waydroid.active_apps Waydroid; settings put global package_verifier_enable 0; wm fixed-to-user-rotation $turn; wm dismiss-keyguard; settings put system screen_off_timeout 2147483647; svc power stayon true" >/dev/null 2>&1
   echo "Android is ready. Drop an .apk, .xapk or .apks on the page to install it"
   # Once each: F-Droid, and Aurora Store, a free client of Google Play's catalogue.
   store() { # store MARK NAME URL SHA256 PACKAGE

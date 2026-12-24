@@ -211,7 +211,7 @@
 //                                      another count offers to reload on N: CPUS_ONCE_KEY).
 //                                      Default in worker mode: the suggested count (half the
 //                                      threads, at most SUGGESTED_CPUS: 4 on desktops, 2 in
-//                                      Firefox and on phones; one on fewer than 4 threads),
+//                                      Firefox and on phones, 4 on Android with 8 threads; one on fewer than 4 threads),
 //                                      else one.
 //                                      ?cpus=1: one CPU, the UP kernel.
 //   ?autosuspend=now|<s>|0             save the machine and pause it by itself once the tab has been
@@ -667,9 +667,11 @@ export function smpBlocker(): string | null {
  * 2026-11-23, /smp-probe.html): 3.3-3.5x on 4 CPUs and 5.2-5.8x on 8,
  * against Chrome's 3.4-3.6x and 5.4-6.9x. Phones: two (an iPhone 15 Pro,
  * two fast cores, 4 threads reported: 1.3-1.6x on 2 CPUs, 1.8-2.0x on 4,
- * which would leave the browser no thread of its own).
+ * which would leave the browser no thread of its own), but four on Android
+ * with 8 threads or more, where that still leaves half of them (not measured
+ * on a phone).
  */
-export const SUGGESTED_CPUS = { desktop: 4, firefox: 2, mobile: 2 };
+export const SUGGESTED_CPUS = { desktop: 4, firefox: 2, mobile: 2, android8: 4 };
 
 /** JavaScriptCore: Safari, and every browser on iOS (CriOS and FxiOS are WebKit too, without "Chrome/"). */
 export function webkitEngine(ua = navigator.userAgent): boolean {
@@ -747,7 +749,7 @@ export function readConfig(search: string = location.search, saved: Record<strin
 	// deschedules stalls the others when they wait for it (.agents/status.md, SMP).
 	const hc = navigator.hardwareConcurrency || 1;
 	const cpuMax = Math.max(1, Math.min(MAX_CPUS, hc));
-	const cap = mobile ? SUGGESTED_CPUS.mobile : /Firefox\//.test(navigator.userAgent) ? SUGGESTED_CPUS.firefox : SUGGESTED_CPUS.desktop;
+	const cap = mobile ? (hc >= 8 && /Android/.test(navigator.userAgent) && !/Firefox\//.test(navigator.userAgent) ? SUGGESTED_CPUS.android8 : SUGGESTED_CPUS.mobile) : /Firefox\//.test(navigator.userAgent) ? SUGGESTED_CPUS.firefox : SUGGESTED_CPUS.desktop;
 	const half = Math.min(cap, Math.floor(hc / 2));
 	const cpuSuggested = half >= 2 ? Math.min(half, cpuMax) : 0;
 	const smpBlocked = smpBlocker();

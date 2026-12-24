@@ -2066,7 +2066,7 @@ other options.
 - Choices: 1, 2, 4, 8 and 16 up to `navigator.hardwareConcurrency`, and
   that count itself (the kernel's limit is 16, `NR_CPUS`), plus the suggested count,
   hardwareConcurrency / 2 up to `SUGGESTED_CPUS` (4 on desktops, 2 in
-  Firefox and on phones; config.ts, with the
+  Firefox and on phones, 4 on Android with 8 threads or more; config.ts, with the
   /profile.html numbers behind it), marked
   "(suggested)" (none below 4 threads; desktop Safari as Chrome: testing.md, Profiling CPUs and worker mode).
   A count past the suggestion (past one where there is none) is there to
