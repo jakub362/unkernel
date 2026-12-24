@@ -6,6 +6,7 @@
 // One file per app in this folder, listed below in the order it shows them.
 import { defineGroup } from "../types.ts";
 import more from "./more.ts";
+import small from "./small.ts";
 import doom from "./doom.ts";
 import glimmer from "./glimmer.ts";
 import puzzles from "./puzzles.ts";
@@ -48,4 +49,5 @@ export default defineGroup({
 	supertuxkart, extremetuxracer, xmoto, triggerRally, pinball, foobillardplus, blobby, puzzles, fourInARow, tali,
 	kpat, kmines, kblocks, kapman, kbounce, ksudoku,
 	...more,
+	...small,
 ]);
