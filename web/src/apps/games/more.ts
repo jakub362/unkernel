@@ -38,4 +38,11 @@ export default [
 	x11("nethack", "NetHack", "The classic dungeon, in a window", "🐉", "/usr/games/nethack -windowtype:Qt", "nethack-qt"),
 	x11("angband", "Angband", "Down a hundred levels to Morgoth", "👹", "/usr/games/angband -mx11 -- -n1", "angband", "xfonts-base"),
 	gtk("pychess", "PyChess", "Chess with hints and analysis", "♚", "/usr/games/pychess"),
+	sdl("warzone2100", "Warzone 2100", "Real-time strategy with tanks you design", "🪖", "/usr/games/warzone2100 --window --resolution=1024x640"),
+	x11("widelands", "Widelands", "Build a tribe's economy, like The Settlers", "🏘️", "widelands"),
+	x11("megaglest", "MegaGlest", "Real-time strategy: technology against magic", "🐉", "/usr/games/megaglest --window"),
+	x11("scorched3d", "Scorched 3D", "Artillery duels on 3D islands", "💥", "/usr/games/scorched3d"),
+	x11("torcs", "TORCS", "Car racing with real physics", "🏎️", "/usr/games/torcs"),
+	sdl("performous", "Performous", "Sing and play along, like SingStar", "🎤", "/usr/games/performous"),
+	x11("colobot", "Colobot", "Program robots in a strategy game", "🤖", "/usr/games/colobot"),
 ];

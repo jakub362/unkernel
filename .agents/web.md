@@ -1715,6 +1715,10 @@ answered at the kernel's next yield.
   copied in an app show a toast that saves them through the browser
   (`wayland/copyout.ts`; a folder or several as a .tar.gz), and their
   paths are kept off the host clipboard (the bridge clears it instead).
+- A game that locks the pointer (zwp_locked_pointer_v1) gets the browser's
+  Pointer Lock from wland. Fingers cannot be locked, and some browsers
+  have none: `wayland/look.ts` (described at its top) stands in for it
+  there and turns touches on that window into a mouse's moves and buttons.
 - Drags from the host (`drop.ts`, described at its top): files dropped on
   an app go into the guest's `~/Downloads` (`upload.ts`; a name taken
   gets " (2)") and reach it as text/uri-list, dragged text, HTML and

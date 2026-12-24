@@ -58,6 +58,7 @@ import { getGpuLast, gpuSource, handleSource, stats, type Stats } from "./waylan
 import { createCopyOut, withholdPaths } from "./wayland/copyout.ts";
 import { createHost } from "./wayland/host.ts";
 import { applyKeymap, initialKeymap, keymapChoice, setKeymapChoice } from "./wayland/keymap.ts";
+import { attachLook } from "./wayland/look.ts";
 import { attachPaste } from "./wayland/paste.ts";
 import { getContainer, getCurrent, getHost, setCurrent, setHost } from "./wayland/state.ts";
 
@@ -121,6 +122,7 @@ export function attachWayland(vm: KernelHandle, log: (line: string) => void): ((
 		setHost(hosted);
 		let started: Wland;
 		let dnd: DndBridge | null = null;
+		const look = attachLook();
 		const copyOut = createCopyOut(vm, () => mine);
 		try {
 			started = await W.createWland({
@@ -143,6 +145,7 @@ export function attachWayland(vm: KernelHandle, log: (line: string) => void): ((
 				onFocusChange: hosted.schedule,
 				onEvent(ev) {
 					hosted.event(ev);
+					look.event(ev);
 					dnd?.handle(ev);
 					if (stopped) return;
 					copyOut(ev);
@@ -168,6 +171,7 @@ export function attachWayland(vm: KernelHandle, log: (line: string) => void): ((
 		} catch (e) {
 			if (getHost() === hosted) setHost(null);
 			hosted.dispose();
+			look.dispose();
 			throw e;
 		}
 		hosted.attach(started);
@@ -175,7 +179,7 @@ export function attachWayland(vm: KernelHandle, log: (line: string) => void): ((
 		dnd = waylandDnd(W, started, log);
 		const unPaste = attachPaste(started, container, W.TEXT_MIMES, log);
 		// Its dispose ends the host and the drags too.
-		const wl: Wland = { ...started, dispose() { unPaste(); started.dispose(); dnd?.dispose(); hosted.dispose(); if (getHost() === hosted) setHost(null); } };
+		const wl: Wland = { ...started, dispose() { unPaste(); look.dispose(); started.dispose(); dnd?.dispose(); hosted.dispose(); if (getHost() === hosted) setHost(null); } };
 		// Stopped while wland loaded: this kernel is gone, and a later one may have its own.
 		if (stopped) wl.dispose();
 		else {
