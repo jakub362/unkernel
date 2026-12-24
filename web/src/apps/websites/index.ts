@@ -4,14 +4,14 @@
 // its own without tabs or an address bar, in the guest's Chromium
 // (browsers/chromium.ts; its first launch installs it). They share one
 // profile, so a sign-in holds for all. Sites behind Cloudflare, which a page
-// whose Wisp server is a Worker cannot reach, are listed once this browser
-// knows a way out through the user's home (net.ts HOME, public/home.mjs).
+// whose Wisp server is a Worker cannot reach, open through the VPN (vpn.ts)
+// or a way out through the user's home (net.ts HOME, public/home.mjs).
 // Not here: those that need Widevine (Netflix, Spotify), which Debian's
 // Chromium does not have.
 import chromium from "../browsers/chromium.ts";
 import { colorOf } from "../quick.ts";
-import { HOME } from "../../net.ts";
 import { defineGroup, type TerminalApp } from "../types.ts";
+import vpn, { vpnAll } from "./vpn.ts";
 
 const site = (id: string, title: string, desc: string, icon: string, url: string): TerminalApp => ({
 	id, title, desc, icon, colors: colorOf(id),
@@ -23,8 +23,18 @@ const site = (id: string, title: string, desc: string, icon: string, url: string
 	},
 });
 
+// Waits until the site answers, and says what to do meanwhile.
+const REACH_SH = `#!/bin/sh
+ok() { curl -skI -m 10 -o /dev/null "$1"; }
+ok "$1" && exit 0
+echo
+echo "$1 is behind Cloudflare, which this page cannot reach by itself."
+echo "Open the VPN app (Websites, VPN): this window goes on once it is connected."
+until ok "$1"; do sleep 3; done
+`;
+
 /** Behind Cloudflare. */
-const viaHome = [
+const behind = [
 	site("discord", "Discord", "Voice, chats and servers", "🎮", "https://discord.com/app"),
 	site("chatgpt", "ChatGPT", "OpenAI's assistant", "🤖", "https://chatgpt.com/"),
 	site("claude-web", "Claude", "Anthropic's assistant", "🟠", "https://claude.ai/"),
@@ -50,7 +60,13 @@ const viaHome = [
 	site("media-expert", "Media Expert", "Electronics", "📺", "https://www.mediaexpert.pl/"),
 	site("pyszne", "Pyszne.pl", "Order food", "🍕", "https://www.pyszne.pl/"),
 	site("mobidziennik", "mobiDziennik", "The school register", "🎒", "https://mobidziennik.pl/"),
-];
+].map((a): TerminalApp => ({
+	...a, packages: { ...a.packages, debian: [...a.packages!.debian!, "curl"] },
+	files: { "reach.sh": { content: REACH_SH, mode: 0o755 } },
+	get commands() {
+		return [`./reach.sh ${a.commands[0]!.split("--app=")[1]}`, ...a.commands];
+	},
+}));
 
 export default defineGroup({
 	id: "websites", title: "Websites", desc: "Popular sites as apps, each in its own window",
@@ -58,7 +74,8 @@ export default defineGroup({
 	icon: { svg: '<g fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.500 4 5.500 4 9s-1 6.500-4 9c-3-2.500-4-5.500-4-9s1-6.500 4-9Z"/></g>' },
 	colors: ["#0ea5e9", "#0c4a6e"],
 }, [
-	...(HOME ? viaHome : []),
+	vpn, vpnAll,
+	...behind,
 	site("youtube", "YouTube", "Videos", "▶️", "https://www.youtube.com/"),
 	site("youtube-music", "YouTube Music", "Music and playlists", "🎵", "https://music.youtube.com/"),
 	site("google", "Google", "Search the web", "🔎", "https://www.google.com/"),
