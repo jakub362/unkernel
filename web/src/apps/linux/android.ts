@@ -11,6 +11,7 @@ import binderAdd from "../../../../guest/android/binder-add?raw";
 import dhcp from "../../../../guest/android/dhcp.py?raw";
 import exec from "../../../../guest/android/android-exec?raw";
 import pivot from "../../../../guest/android/pivot?raw";
+import { wm$ } from "../../wm.ts";
 import type { TerminalApp } from "../types.ts";
 
 const README = `Android 13 (LineageOS 20, from the Waydroid project) in a window on the page.
@@ -34,6 +35,8 @@ the first start (swipe up on the home screen): F-Droid, free software and no
 account, and Aurora Store, which has Google Play's apps. Without an account:
 Android Apps, in the launcher's Linux folder, finds and installs many of them.
 The page's graphics card draws, with OpenGL ES 3.0. Ctrl-C stops it.
+On a phone Android gets the screen as it is held at the start: turn it on its
+side first for games that want that.
 
 "Connection reset" in Aurora Store, at Anonymous: its sign-in server is behind
 Cloudflare, which this page's network cannot reach, and it turns VPNs away. Use
@@ -94,6 +97,19 @@ trap 'pkill -P $$ 2>/dev/null; kill $watch 2>/dev/null' EXIT
 sudo GPU="\${GPU:-1}" WL="$wl" W="\${W:-1024}" H="\${H:-600}" ./android.sh
 `;
 
+/**
+ * "W=... H=... " for a workspace narrower or lower than start.sh's 1024x600
+ * (a phone, as it is held when Android starts: its screen keeps the size), or
+ * "". A keyboard on the phone's screen makes the workspace low for a while.
+ */
+function size(): string {
+	const { w, h } = wm$.get().area;
+	if (!w || !h || (w >= 1024 && h >= 600)) return "";
+	const tall = typeof screen !== "undefined" && screen.height > screen.width;
+	const even = (n: number) => Math.floor(n / 2) * 2;
+	return `W=${even(Math.min(w, 1024))} H=${even(Math.max(tall ? w * 1.5 : 280, Math.min(h, tall ? 1200 : 600)))} `;
+}
+
 export default {
 	id: "android",
 	title: "Android",
@@ -114,5 +130,7 @@ export default {
 		"dhcp.py": { content: dhcp, mode: 0o755 },
 		pivot: { content: pivot, mode: 0o755 },
 	},
-	commands: ["cat README", "./start.sh"],
+	get commands() {
+		return ["cat README", `${size()}./start.sh`];
+	},
 } satisfies TerminalApp;

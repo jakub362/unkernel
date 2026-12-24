@@ -1700,3 +1700,41 @@ test("openDisks: the distro opens with the disks and comes first; a failure of e
 	const none = await openDisks(undefined, [], gatedDisks().registry, diskCtx());
 	assert.deepEqual([none.distro, none.disks, none.skipped], [undefined, [], []]);
 });
+
+test("HttpBase retry: a read outlives a network that comes and goes, and not a refusal or another image", async (t) => {
+	const { createServer } = await import("node:http");
+	const image = Buffer.from(Uint8Array.from({ length: 1 << 20 }, (_, i) => (i * 31 + (i >> 9)) & 255));
+	let mode = "ok", asked = 0;
+	const srv = createServer((q, res) => {
+		asked++;
+		if (mode === "gone") return void res.destroy();
+		if (mode === "busy") return void res.writeHead(503).end();
+		if (mode === "refused") return void res.writeHead(404).end();
+		const [, a, b] = /bytes=(\d+)-(\d+)/.exec(q.headers.range!)!, from = Number(a), to = Math.min(Number(b), image.length - 1);
+		res.writeHead(206, { "content-range": `bytes ${from}-${to}/${image.length}`, "content-length": to - from + 1, etag: mode === "other" ? '"b"' : '"a"' });
+		if (mode !== "cut") return void res.end(image.subarray(from, to + 1));
+		mode = "ok";
+		res.write(image.subarray(from, from + 70000), () => res.destroy());
+	});
+	await new Promise<void>((r) => srv.listen(0, "127.0.0.1", r));
+	t.after(() => srv.close());
+	const url = `http://127.0.0.1:${(srv.address() as { port: number }).port}/a`, logs: string[] = [];
+	const open = () => HttpBase.open(url, { chunkSize: 65536, readAhead: 0, strict: true, prefetch: false, retry: 20000, log: (m) => logs.push(m) });
+	const b = await open(), same = async (off: number, len: number) => assert.deepEqual(Buffer.from(await b.read(off, len)), image.subarray(off, off + len));
+	mode = "gone";
+	setTimeout(() => { mode = "busy"; }, 600);
+	setTimeout(() => { mode = "ok"; }, 1200);
+	await same(100000, 4096);
+	mode = "cut";
+	await same(262144, 262144);
+	await new Promise((r) => setTimeout(r, 50)); // the last chunk is there just before its request says so
+	assert.equal(logs.length, 4, logs.join("\n"));
+	mode = "refused"; asked = 0;
+	await assert.rejects(async () => b.read(786432, 4096), /HTTP 404/);
+	mode = "other";
+	await assert.rejects(async () => b.read(786432, 4096), /the image changed/);
+	assert.equal(asked, 4); // each once from the HTTP cache and once past it (#get)
+	mode = "gone";
+	const none = await HttpBase.open(url, { chunkSize: 65536, prefetch: false }).catch(() => null);
+	assert.equal(none, null);
+});

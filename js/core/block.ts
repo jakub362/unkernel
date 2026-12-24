@@ -1247,6 +1247,15 @@ function rangeSize(r: Response, start: number, end: number, url: string): number
 	throw new Error(`${url}: range ${start}-${end - 1}: HTTP ${r.status}, Content-Range ${header ?? "missing"}`);
 }
 
+/** HttpBaseOptions.retry: the longest pause between two tries, and how long a request may bring nothing. */
+const RETRY_MAX_MS = 5000, STALL_MS = 30000;
+
+/** Whether a range that failed with `e` may succeed later: not when the server answered with another image or refused it. */
+function mayPass(e: unknown): boolean {
+	const m = String((e as Error)?.message ?? e), status = Number(/: HTTP (\d{3}),/.exec(m)?.[1] ?? 0);
+	return !m.includes("the image changed") && !m.includes("longer than asked") && (!status || status === 408 || status === 429 || status >= 500);
+}
+
 /** The distro header at offset 0 of an image, or null (none, another version, or another size than `size`). */
 export function readDistroHeader(head: Uint8Array, size?: number): DistroHeader | null {
 	if (head.length < 128) return null;
@@ -1348,6 +1357,17 @@ export interface HttpBaseOptions {
 	 * Node (which has no HTTP cache); js/web's HTTP disks turn it on.
 	 */
 	cacheTurns?: boolean;
+	/**
+	 * How long, in milliseconds, a range that a read needs is asked again
+	 * (every RETRY_MAX_MS at the latest) after a failure that may pass: no
+	 * network, a stream cut off or without a byte for STALL_MS, HTTP 408,
+	 * 429 or 5xx. The guest's read waits meanwhile, as on a disk that takes
+	 * its time; at the end, and at once after any other failure, it gets
+	 * EIO, which a running system rarely survives: a phone that goes from
+	 * Wi-Fi to mobile data fails every request under way. Default 0;
+	 * js/web's HTTP disks: ten minutes.
+	 */
+	retry?: number;
 	/** Host diagnostics (a failed prefetch); default console.warn. */
 	log?: (msg: string) => void;
 }
@@ -1400,7 +1420,7 @@ export class HttpBase implements DiskBase {
 	 * prefetch, if any, starts (see HttpBaseOptions.prefetch), and the
 	 * background tier waits for its turn (HttpBaseOptions.background).
 	 */
-	static async open(url: string, { chunkSize = 256 * 1024, maxRequest = 4 * 1024 * 1024, readAhead = 4 * 1024 * 1024, strict = false, ignoreValidator = false, prefetch, background, cacheTurns = false, log }: HttpBaseOptions = {}): Promise<HttpBase> {
+	static async open(url: string, { chunkSize = 256 * 1024, maxRequest = 4 * 1024 * 1024, readAhead = 4 * 1024 * 1024, strict = false, ignoreValidator = false, prefetch, background, cacheTurns = false, retry = 0, log }: HttpBaseOptions = {}): Promise<HttpBase> {
 		// The one request that asks the server (a cached copy is revalidated):
 		// its validator is what every later, cached response is held to.
 		const r = await fetch(url, { headers: { range: `bytes=0-${chunkSize - 1}` }, cache: "no-cache" });
@@ -1420,6 +1440,7 @@ export class HttpBase implements DiskBase {
 		if (strict) b.validator = validator;
 		b.#seen = validator;
 		b.#cacheTurns = cacheTurns;
+		b.#retry = retry;
 		b.chunkSize = chunkSize;
 		b.maxChunks = Math.max(1, Math.floor(maxRequest / chunkSize));
 		// Block URLs (cacheTurns): http(s) or relative, without a query of its own.
@@ -1516,8 +1537,8 @@ export class HttpBase implements DiskBase {
 	 * a validator nothing could tell a stale copy, so the cache mode is the
 	 * browser's default. Without `cached`: around the cache (`no-store`).
 	 */
-	async #get(url: string, headers: Record<string, string> | undefined, ok: (r: Response) => void, cached: boolean): Promise<Response> {
-		const init: RequestInit = headers ? { headers } : {};
+	async #get(url: string, headers: Record<string, string> | undefined, ok: (r: Response) => void, cached: boolean, signal?: AbortSignal): Promise<Response> {
+		const init: RequestInit = { ...(headers ? { headers } : {}), ...(signal ? { signal } : {}) };
 		if (!cached || !this.#seen) {
 			const r = await fetch(url, cached ? init : { ...init, cache: "no-store" });
 			ok(r);
@@ -1565,6 +1586,8 @@ export class HttpBase implements DiskBase {
 
 	/** cacheTurns: the URLs a request has the turn on (#tryTurn), each with the streams waiting for it. */
 	#cacheTurns = false;
+	/** HttpBaseOptions.retry. */
+	#retry = 0;
 	#busy = new Map<string, (() => void)[]>();
 
 	/** cacheTurns: chunks per block with a URL of its own (Infinity: none), and the image's URL without and with its fragment. */
@@ -1628,13 +1651,15 @@ export class HttpBase implements DiskBase {
 	 * waits on its chunks in `pending`). Chunks from `aheadFrom` on are
 	 * read-ahead. If the request fails, a read's chunks reject (the guest
 	 * gets EIO), while read-ahead chunks settle without data, so that their
-	 * reads fetch them lazily.
+	 * reads fetch them lazily. With HttpBaseOptions.retry a read's chunks
+	 * stay pending and are asked again: `again` is that, with the chunks'
+	 * promises, the time of the first failure and the number of tries.
 	 */
-	#fetchRun(c0: number, c1: number, aheadFrom: number): void {
+	#fetchRun(c0: number, c1: number, aheadFrom: number, again?: { settle: Map<number, { p: Promise<void>; ok: () => void; fail: (e: unknown) => void }>; since: number; tries: number }): void {
 		const cs = this.chunkSize;
 		const start = c0 * cs, end = Math.min(this.size, c1 * cs), aheadAt = Math.min(end, aheadFrom * cs);
-		const settle = new Map<number, { p: Promise<void>; ok: () => void; fail: (e: unknown) => void }>();
-		for (let c = c0; c < c1; c++) {
+		const settle: NonNullable<typeof again>["settle"] = again?.settle ?? new Map();
+		if (!again) for (let c = c0; c < c1; c++) {
 			let ok!: () => void, fail!: (e: unknown) => void;
 			const p = new Promise<void>((res, rej) => { ok = res; fail = rej; });
 			p.catch(() => {});   // a chunk nobody waits for may reject
@@ -1652,19 +1677,24 @@ export class HttpBase implements DiskBase {
 		const what = `${aheadFrom === c0 ? "read-ahead" : "range"} ${start}-${end - 1}`;
 		const url = this.#blockUrl(c0), turn = this.#tryTurn(url);
 		let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+		const stop = this.#retry ? new AbortController() : undefined;
+		let stall: ReturnType<typeof setTimeout> | undefined;
+		const alive = () => { if (stop) { clearTimeout(stall); stall = setTimeout(() => stop.abort(new Error(`no data for ${STALL_MS / 1000} s`)), STALL_MS); } };
+		alive();
 		this.stats.requests++;
 		if (aheadFrom > c0) this.stats.lazyRequests++;
 		if (aheadFrom < c1) this.stats.aheadRequests++;
 		void (async () => {
 			const r = await this.#get(url, { range: `bytes=${start}-${end - 1}` }, (r) => {
 				this.#check(r, rangeSize(r, start, end, this.url), what, this.validator ?? this.#seen);
-			}, turn !== null);
+			}, turn !== null, stop?.signal);
 			if (!r.body) throw new Error(`${this.url}: ${what}: no response body`);
 			reader = r.body.getReader();
 			let pos = start, c = c0, cur = new Uint8Array(cs), fill = 0;
 			for (;;) {
 				const { done: eof, value } = await reader.read();
 				if (eof) break;
+				alive();
 				if (pos + value.length > end) throw new Error(`${this.url}: ${what}: longer than asked`);
 				let o = 0;
 				while (o < value.length) {
@@ -1686,13 +1716,24 @@ export class HttpBase implements DiskBase {
 				this.stats.bytes += value.length;
 			}
 			if (pos !== end) throw new Error(`${this.url}: ${what}: short range read`);
+			clearTimeout(stall);
 			turn?.();
+			if (again) this.log(`[host] ${this.url}: ${what} is here after ${again.tries} more ${again.tries === 1 ? "try" : "tries"}`);
 			done(c1 - 1);
 		})().catch((e: unknown) => {
+			clearTimeout(stall);
 			void reader?.cancel().catch(() => {});
 			turn?.();
 			const err = e ?? new Error(`${this.url}: ${what} failed`);
-			const left = [...settle.keys()];
+			const left = [...settle.keys()].sort((a, b) => a - b), need = left.filter((c) => c < aheadFrom);
+			const since = again?.since ?? performance.now(), tries = (again?.tries ?? 0) + 1;
+			if (need.length && mayPass(err) && performance.now() - since < this.#retry) {
+				if (tries === 1) this.log(`[host] ${this.url}: ${what} failed (${(e as Error)?.message ?? e}); trying again`);
+				for (const c of left) if (c >= aheadFrom) done(c, err);
+				// The chunks arrive in order, so those missing are one run.
+				setTimeout(() => this.#fetchRun(need[0]!, aheadFrom, aheadFrom, { settle, since, tries }), Math.min(RETRY_MAX_MS, 250 * 2 ** (tries - 1)));
+				return;
+			}
 			for (const c of left) done(c, err);
 			if (left.some((c) => c >= aheadFrom)) this.log(`[host] ${this.url}: ${what} failed (${(e as Error)?.message ?? e}); reading ${aheadFrom > c0 ? "its read-ahead part " : ""}lazily`);
 		});

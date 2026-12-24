@@ -118,7 +118,7 @@ un=$!
 read -r _ < $R/ready
 p=$(pgrep -P $un | head -1); echo "$p" > $R/pid
 # Ctrl-C, or this script stopped: end the namespace too, which its init (PID 1) does not on its own
-trap 'kill -9 "$p" 2>/dev/null' INT TERM HUP
+asked=; trap 'asked=1; kill -9 "$p" 2>/dev/null' INT TERM HUP
 
 # eth0: a pair of interfaces, an address from dhcp.py, and NAT to the system's own network
 ip link del kwandroid0 2>/dev/null
@@ -130,7 +130,18 @@ table ip kwandroid {
 	chain post { type nat hook postrouting priority srcnat; ip saddr 192.168.240.0/24 oifname != "kwandroid0" masquerade; }
 }
 P
-echo > $R/go
+echo > $R/go; began=$SECONDS
 wait $un; st=$?; trap - INT TERM HUP; kill -9 "$p" 2>/dev/null; wait $un 2>/dev/null
 kill $dhcp 2>/dev/null; ip link del kwandroid0 2>/dev/null; rm -f $R/pid
+[ -z "$asked" ] || exit $st
+# It went down by itself: say why, and if that was while it started, try once more
+why=$(dmesg | grep -oE "init: .*(sys\.powerctl='[^']*'|critical process|Fatal|reboot,|shutdown,).*" | tail -1)
+case $why in *userrequested*) echo "Android was switched off"; exit 0 ;; esac
+io=$(dmesg | grep -c "I/O error, dev ${dev#/dev/}")
+echo "Android stopped by itself: ${why:-no reason given} (after $((SECONDS - began)) s, $io errors reading its image)" >&2
+if [ -z "$AGAIN" ] && [ $((SECONDS - began)) -lt 300 ]; then
+	echo "Starting it once more" >&2
+	cd /; exec 20>&- 21>&- 22>&- 23>&-; sleep 1
+	AGAIN=1 exec "$here/android.sh"
+fi
 exit $st

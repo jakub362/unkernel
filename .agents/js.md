@@ -2226,6 +2226,10 @@ parts that are easy to get wrong.
   that made Debian's warm set with apt's `srcpkgcache.bin` (4 to 27 MiB)
   23 MiB of a first visit's 31.5 MiB, for files most visitors never
   read; `srcpkgcache.bin` is now out of the warm set (Debian's build.sh).
+- `HttpBase` `retry` (default 0; ten minutes in js/web's `http` disks): a
+  range that a read needs is asked again after a failure that may pass (no
+  network, a stream cut off or silent for 30 s, HTTP 408, 429, 5xx), and the
+  read waits; a refusal or another image fails at once (EIO).
 - `HttpBase` `cacheTurns` (default false; on in js/web's `http` disks,
   `openHttpDisk()` and `openDistroDisk()`, `cacheTurns: false` there turns
   it off): each aligned block of `maxRequest` (4 MiB) has a URL of its

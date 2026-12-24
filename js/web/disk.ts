@@ -11,6 +11,8 @@ import { OPFS_EXTENT, OpfsDisk, type OpfsDiskDir } from "../core/opfs-disk.ts";
 import { OpfsUnavailableError, opfsDiskBlocker, opfsDiskDir, readOpfsHeader, removeOpfsDisk } from "./opfs.ts";
 
 const BLOCK = 4096;
+/** HttpBaseOptions.retry of the HTTP disks here: a phone may change networks or sleep. */
+export const HTTP_RETRY_MS = 600000;
 
 // ---------------------------------------------------------------------------
 // Overlay persistence in IndexedDB (one database per disk name).
@@ -349,7 +351,7 @@ export interface HttpDiskOptions {
  * is dropped, loudly (it would corrupt the file system).
  */
 export async function openHttpDisk(url: string, { name = url, persist = true, chunkSize, cacheTurns = true, log, onError }: HttpDiskOptions = {}): Promise<CowDisk> {
-	const base = await HttpBase.open(url, { chunkSize, cacheTurns });
+	const base = await HttpBase.open(url, { chunkSize, cacheTurns, retry: HTTP_RETRY_MS });
 	const store = persist && typeof indexedDB !== "undefined" ? new IdbStore(name, { log }) : null;
 	return new CowDisk(base, { store, log, onError }).open({ onMismatch: "clear" });
 }
@@ -379,9 +381,9 @@ export async function resetHttpDisk(name: string): Promise<void> {
  * records instead of the URL, size and ETag (distro.ts). `cacheTurns`
  * (HttpBaseOptions.cacheTurns) defaults to true.
  */
-export async function openDistroDisk(url: string, { chunkSize, prefetch, ignoreValidator, cacheTurns = true, log, sha256 }: { chunkSize?: number; prefetch?: number | false; ignoreValidator?: boolean; cacheTurns?: boolean; log?: (msg: string) => void; sha256?: string } = {}): Promise<DistroDisk> {
+export async function openDistroDisk(url: string, { chunkSize, prefetch, ignoreValidator, cacheTurns = true, retry = HTTP_RETRY_MS, log, sha256 }: { chunkSize?: number; prefetch?: number | false; ignoreValidator?: boolean; cacheTurns?: boolean; retry?: number; log?: (msg: string) => void; sha256?: string } = {}): Promise<DistroDisk> {
 	const abs = typeof location === "object" && location?.href ? new URL(url, location.href).href : url;
-	return DistroDisk.open(new BaseDisk(await HttpBase.open(abs, { chunkSize, prefetch, ignoreValidator, cacheTurns, log, strict: true })), { name: abs, log, sha256 });
+	return DistroDisk.open(new BaseDisk(await HttpBase.open(abs, { chunkSize, prefetch, ignoreValidator, cacheTurns, retry, log, strict: true })), { name: abs, log, sha256 });
 }
 
 
