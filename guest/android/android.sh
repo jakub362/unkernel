@@ -24,6 +24,15 @@ sysctl -qw kernel.printk_devkmsg=on net.ipv4.ip_forward=1
 mount -t erofs -o ro "$dev" $R/img || die "The Android image could not be mounted"
 mount -t tmpfs -o mode=755 tmpfs $R/up; mkdir $R/up/{u,w}
 mount -t overlay overlay -o lowerdir=$R/img,upperdir=$R/up/u,workdir=$R/up/w $R/root || die "overlay"
+# The first start: /data as another first start left it (seed.sh), with the stores
+if [ -f $R/img/kw/data.tar ] && [ -z "$(ls -A "$DATA")" ]; then
+	echo "Preparing Android's data"
+	if tar -xpf $R/img/kw/data.tar --numeric-owner -C "$DATA"; then
+		for m in .fdroid .aurora; do touch "$here/$m"; chown --reference="$here" "$here/$m"; done
+	else
+		rm -rf "$DATA"; mkdir -p "$DATA" # it makes its own
+	fi
+fi
 cd $R/root
 # The page's GPU (virgl on virtio-gpu, OpenGL ES 3.0), or SwiftShader on the CPU (GPU=0)
 node=$(ls /dev/dri/renderD* 2>/dev/null | head -1)

@@ -15,7 +15,7 @@ import type { TerminalApp } from "../types.ts";
 
 const README = `Android 13 (LineageOS 20, from the Waydroid project) in a window on the page.
 
-It starts slowly: the first time takes several minutes. What
+It starts slowly: two minutes or more, the first time a little longer. What
 helps: 4 CPUs or more, 3 GiB of memory (Settings, or ?cpus=4&mem=3072).
 
   ./run.sh                              start it
@@ -24,20 +24,24 @@ helps: 4 CPUs or more, 3 GiB of memory (Settings, or ?cpus=4&mem=3072).
   sudo ./android-install FILE...        install an app: .apk, .xapk or .apks, or
                                         all the .apk parts of one app
 
-Drop an .apk, .xapk or .apks file on the page (beside Android's window) and it is
-installed by itself. A split app's separate .apk parts need android-install.
+Drop an .apk, .xapk or .apks file on the page (beside Android's window), or pick
+it with Send files... (Transfers, in the panel), and it is installed by itself.
+Send all the parts of a split app (base.apk, split_config...) at once.
+An app from your own phone: an APK exporter there saves its parts as files.
 
-Only 64-bit ARM apps run. Google Play is not there; Aurora Store, which has its
-apps, is installed at the first start (swipe up on the home screen). The page's
+Only 64-bit ARM apps run. Google Play is not there. Two stores are installed at
+the first start (swipe up on the home screen): F-Droid, free software and no
+account, and Aurora Store, which has Google Play's apps. The page's
 graphics card draws, with OpenGL ES 3.0. Ctrl-C stops it.
 
 "Connection reset" in Aurora Store, at Anonymous: its sign-in server is behind
 Cloudflare, which this page's network cannot reach. A Google account works there,
-an app's .apk, .xapk or .apks file needs no store, and with Tailscale (Settings,
-Network) and a computer of yours as the exit node Anonymous works too.
+an app's .apk, .xapk or .apks file needs no store, and Tailscale (Settings,
+Network) with a device of yours as the exit node reaches it.
 `;
 
-/** Aurora Store 4.8.4, as F-Droid serves it. */
+/** The stores, as f-droid.org serves them: F-Droid, and Aurora Store 4.8.4. */
+const FDROID = { url: "https://f-droid.org/repo/org.fdroid.fdroid_2000053.apk", sha256: "dac55a0d17b1edf7e7286b48cfbd70c7c52fbb32a00af062c68830a437c47959" };
 const AURORA = { url: "https://f-droid.org/repo/com.aurora.store_76.apk", sha256: "fd9c75d90d0f4a7c132b9b4a5a2cf1992a45e03b8d8ff988b7dcfbc0db2c4d11" };
 
 const START_SH = `#!/bin/bash
@@ -47,30 +51,44 @@ set -e
 mem=$(awk '/^MemTotal/ { print int($2 / 1024) }' /proc/meminfo)
 [ "$mem" -ge 1700 ] || { echo "Android needs 2 GiB of memory or more, this machine has $mem MiB (Settings, Memory)"; exit 1; }
 case $WAYLAND_DISPLAY in /*) wl=$WAYLAND_DISPLAY ;; *) wl=$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY ;; esac
-echo "Starting Android: a few minutes, longer the first time"
+echo "Starting Android: two minutes or more"
 ( until sudo ./android-exec "getprop sys.boot_completed" 2>/dev/null | grep -q 1; do sleep 5; done
   sudo ./android-exec "setprop waydroid.active_apps Waydroid; settings put global package_verifier_enable 0; wm dismiss-keyguard; settings put system screen_off_timeout 2147483647; svc power stayon true" >/dev/null 2>&1
   echo "Android is ready. Drop an .apk, .xapk or .apks on the page to install it"
-  # Once: Aurora Store, a free client of Google Play's catalogue, from F-Droid.
-  if [ ! -e .aurora ]; then
-	echo "Installing Aurora Store (apps from Google Play, no account needed)"
-	curl -fsSL --retry 3 -o aurora.apk "\${AURORA_URL:-${AURORA.url}}" && echo "${AURORA.sha256}  aurora.apk" | sha256sum -c --quiet &&
-		sudo ./android-install aurora.apk && sudo ./android-exec "appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow" && touch .aurora && echo "If Anonymous says \"Connection reset\" there, see README" || echo "Aurora Store could not be installed; the next start tries again"
-	rm -f aurora.apk
-  fi
-  # Files dropped on the page land in ~/Downloads: install each once, when its size has settled.
+  # Once each: F-Droid, and Aurora Store, a free client of Google Play's catalogue.
+  store() { # store MARK NAME URL SHA256 PACKAGE
+	[ ! -e "$1" ] || return 0
+	echo "Installing $2"
+	curl -fsSL --retry 3 -o "$1.apk" "$3" && echo "$4  $1.apk" | sha256sum -c --quiet &&
+		sudo ./android-install "$1.apk" && sudo ./android-exec "appops set $5 REQUEST_INSTALL_PACKAGES allow" && touch "$1" || echo "$2 could not be installed; the next start tries again"
+	rm -f "$1.apk"
+  }
+  store .fdroid "F-Droid (free software, no account needed)" "\${FDROID_URL:-${FDROID.url}}" "${FDROID.sha256}" org.fdroid.fdroid
+  store .aurora "Aurora Store (apps from Google Play; README says how to sign in)" "\${AURORA_URL:-${AURORA.url}}" "${AURORA.sha256}" com.aurora.store
+  # Files dropped on the page land in ~/Downloads: install each once, when its
+  # size has settled. Parts of a split app that came together are one app.
   shopt -s nullglob nocaseglob
   declare -A size
   touch .installed
   while sleep 3; do
+	new=() keys=() parts= busy=
+	[ -z "$(find ~/Downloads -maxdepth 1 -name '.upload.*' -mmin -1 2>/dev/null)" ] || busy=1 # more is coming
 	for f in ~/Downloads/*.apk ~/Downloads/*.xapk ~/Downloads/*.apks; do
 		k="$f $(stat -c '%s %Y' "$f")"
 		grep -qxF -- "$k" .installed && continue
-		[ "\${size[$f]:-}" = "$k" ] || { size[$f]=$k; continue; }
-		echo "$k" >> .installed
-		sudo ./android-install "$f" || echo "$f could not be installed"
+		[ "\${size[$f]:-}" = "$k" ] || { size[$f]=$k; busy=1; continue; }
+		new+=("$f") keys+=("$k")
+		case \${f##*/} in *split*.apk|*config.*.apk) parts=1 ;; esac
 	done
-  done ) 2>&1 | sed -u 's/$/\\r/' & # sudo has the terminal in raw mode
+	[ -z "$busy" ] && [ \${#new[@]} -gt 0 ] || continue
+	printf '%s\\n' "\${keys[@]}" >> .installed
+	if [ -n "$parts" ]; then
+		sudo ./android-install "\${new[@]}" || echo "These parts could not be installed: send all of one app's, and nothing else, at once"
+	else
+		for f in "\${new[@]}"; do sudo ./android-install "$f" || echo "$f could not be installed"; done
+	fi
+  done
+  ) 2>&1 | sed -u 's/$/\\r/' & # sudo has the terminal in raw mode
 watch=$!
 trap 'pkill -P $$ 2>/dev/null; kill $watch 2>/dev/null' EXIT
 sudo GPU="\${GPU:-1}" WL="$wl" W="\${W:-1024}" H="\${H:-600}" ./android.sh

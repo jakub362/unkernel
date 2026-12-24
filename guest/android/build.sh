@@ -16,6 +16,9 @@ mkdir "$t/vendor"; rsync -aH --exclude lost+found "$v/" "$t/vendor/"
 awk '/^(service|on) /{skip = /^service vendor\.(audio-hal|camera-provider)/} !skip' "$s/system/etc/init/init.waydroid.rc" > "$t/system/etc/init/init.waydroid.rc"
 cd "$t"
 grep -rl reboot_on_failure system/etc/init vendor/etc/init | xargs sed -i '/reboot_on_failure/d'
+# The tethering offload programs: this kernel's verifier refuses one, and
+# bpfloader stops there, before netd's, without which removing an app ends Android
+rm -f system/apex/com.android.tethering/etc/bpf/{offload,test}.o
 rm -f vendor/etc/init/android.hardware.{audio.service,camera.provider@2.7-external-service,sensors@1.0-service.waydroid}.rc
 python3 - <<'P'
 import glob, re
@@ -28,6 +31,8 @@ for f in ["vendor/etc/vintf/manifest.xml"] + glob.glob("vendor/etc/vintf/manifes
 P
 # What the audio HAL links, where a library loaded from the vendor's may look
 for l in libaudioutils libbinder libfmq libmedia_helper libspeexresampler libtinyxml2; do cp system/apex/com.android.vndk.current/lib64/$l.so vendor/lib64/; done
+# What a first start would make: seed.sh
+[ -z "${SEED:-}" ] || install -D -m 600 "$SEED" kw/data.tar
 rm -rf system/product/app/{Aperture,ApertureLensLauncher,Recorder} system/system_ext/priv-app/Seedvault
 "$mkfs" --quiet -L kwandroid -U 6b776b77-616e-4472-8f69-640000000013 -zzstd,level=5 -C131072 -Efragments -x-1 -T0 "$out/android.erofs" "$t"
 ls -l "$out/android.erofs"
