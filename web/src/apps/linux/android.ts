@@ -30,6 +30,11 @@ installed by itself. A split app's separate .apk parts need android-install.
 Only 64-bit ARM apps run. Google Play is not there; Aurora Store, which has its
 apps, is installed at the first start (swipe up on the home screen). The page's
 graphics card draws, with OpenGL ES 3.0. Ctrl-C stops it.
+
+"Connection reset" in Aurora Store, at Anonymous: its sign-in server is behind
+Cloudflare, which this page's network cannot reach. A Google account works there,
+an app's .apk, .xapk or .apks file needs no store, and with Tailscale (Settings,
+Network) and a computer of yours as the exit node Anonymous works too.
 `;
 
 /** Aurora Store 4.8.4, as F-Droid serves it. */
@@ -50,7 +55,7 @@ echo "Starting Android: a few minutes, longer the first time"
   if [ ! -e .aurora ]; then
 	echo "Installing Aurora Store (apps from Google Play, no account needed)"
 	curl -fsSL --retry 3 -o aurora.apk "\${AURORA_URL:-${AURORA.url}}" && echo "${AURORA.sha256}  aurora.apk" | sha256sum -c --quiet &&
-		sudo ./android-install aurora.apk && sudo ./android-exec "appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow" && touch .aurora || echo "Aurora Store could not be installed; the next start tries again"
+		sudo ./android-install aurora.apk && sudo ./android-exec "appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow" && touch .aurora && echo "If Anonymous says \"Connection reset\" there, see README" || echo "Aurora Store could not be installed; the next start tries again"
 	rm -f aurora.apk
   fi
   # Files dropped on the page land in ~/Downloads: install each once, when its size has settled.
