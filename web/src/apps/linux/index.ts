@@ -5,6 +5,7 @@
 import { defineGroup } from "../types.ts";
 import { ANDROID_URL } from "../../config.ts";
 import android from "./android.ts";
+import androidStore from "./android-store.ts";
 import ubuntu from "./ubuntu.ts";
 import docker from "./docker.ts";
 import k3s from "./k3s.ts";
@@ -17,4 +18,4 @@ export default defineGroup({
 	// A chip: the system itself.
 	icon: { svg: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></g>' },
 	colors: ["#f59e0b", "#78350f"],
-}, [...(ANDROID_URL ? [android] : []), docker, k3s, ubuntu, htop, mc, sshfs]);
+}, [...(ANDROID_URL ? [android, androidStore] : []), docker, k3s, ubuntu, htop, mc, sshfs]);

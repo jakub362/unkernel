@@ -277,6 +277,8 @@ export const DEFAULT_ROUTES: Readonly<Record<string, string>> = Object.freeze({
 	"mirror.unkernel.dev": "https://mirror.unkernel.dev",
 	// Ladybird's apt repository (apps/browsers/ladybird.ts), as Debian's.
 	"apt.ladybird.org": "https://mirror.unkernel.dev/ladybird",
+	// Aptoide's catalogue (apps/linux/android-store.ts), which Wisp on a Worker cannot reach.
+	...(OWN_MIRROR ? { "ws75.aptoide.com": `${OWN_MIRROR}/aptoide` } : {}),
 });
 
 /** The project's source, linked from About and the boot notes. */

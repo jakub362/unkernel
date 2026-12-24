@@ -4,8 +4,7 @@
 // its own without tabs or an address bar, in the guest's Chromium
 // (browsers/chromium.ts; its first launch installs it). They share one
 // profile, so a sign-in holds for all. Sites behind Cloudflare, which a page
-// whose Wisp server is a Worker cannot reach, open through the VPN (vpn.ts)
-// or a way out through the user's home (net.ts HOME, public/home.mjs).
+// whose Wisp server is a Worker cannot reach, open through the VPN (vpn.ts).
 // Not here: those that need Widevine (Netflix, Spotify), which Debian's
 // Chromium does not have.
 import chromium from "../browsers/chromium.ts";

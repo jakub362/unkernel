@@ -31,13 +31,13 @@ An app from your own phone: an APK exporter there saves its parts as files.
 
 Only 64-bit ARM apps run. Google Play is not there. Two stores are installed at
 the first start (swipe up on the home screen): F-Droid, free software and no
-account, and Aurora Store, which has Google Play's apps. The page's
-graphics card draws, with OpenGL ES 3.0. Ctrl-C stops it.
+account, and Aurora Store, which has Google Play's apps. Without an account:
+Android Apps, in the launcher's Linux folder, finds and installs many of them.
+The page's graphics card draws, with OpenGL ES 3.0. Ctrl-C stops it.
 
 "Connection reset" in Aurora Store, at Anonymous: its sign-in server is behind
-Cloudflare, which this page's network cannot reach. A Google account works there,
-an app's .apk, .xapk or .apks file needs no store, and Tailscale (Settings,
-Network) with a device of yours as the exit node reaches it.
+Cloudflare, which this page's network cannot reach, and it turns VPNs away. Use
+Android Apps instead, a Google account, or an .apk, .xapk or .apks file.
 `;
 
 /** The stores, as f-droid.org serves them: F-Droid, and Aurora Store 4.8.4. */
