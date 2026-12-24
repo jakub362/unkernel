@@ -16,7 +16,7 @@ the Debian image, its screen a Wayland window on the page
 - `android.sh`: the start script (root). `/data` stays in
   `/data/android/data`, `/` is an overlay in memory.
 - `android-exec CMD`: a command in the running Android (`logcat -d`, `getprop`).
-- `android-install FILE...`: installs an app (.apk, .xapk, .apks, or a split app's parts).
+- `android-install FILE...`: installs an app (.apk, .xapk, .apks, .apkm, or a split app's parts).
 - `seed.sh OUT.tar`: packs that `/data` from an Android just started, without its
   machine's id, keys and histories.
 - `pivot`, `binder-add`, `dhcp.py`: its helpers.

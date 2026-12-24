@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026 jakub362 <jakub362@users.noreply.github.com>
 # android-install FILE... (as root): install one app in the running Android.
-# FILE is an .apk, an .xapk or .apks (a zip of them), or a directory; several
+# FILE is an .apk, an .xapk, .apks or .apkm (a zip of them), or a directory; several
 # .apk files are the parts of one app (a split app's base and its configs).
 here=$(cd "$(dirname "$0")" && pwd); DATA=${DATA:-/data/android/data}
 [ $# -gt 0 ] || { echo "usage: android-install FILE..." >&2; exit 1; }

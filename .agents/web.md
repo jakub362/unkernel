@@ -1719,6 +1719,9 @@ answered at the kernel's next yield.
   Pointer Lock from wland. Fingers cannot be locked, and some browsers
   have none: `wayland/look.ts` (described at its top) stands in for it
   there and turns touches on that window into a mouse's moves and buttons.
+- `play.ts` (described at its top): a gamepad plays the focused program as
+  keys and a mouse, full screen locks the keyboard (Esc reaches the
+  program), and the screen stays on while a program's window is open.
 - Drags from the host (`drop.ts`, described at its top): files dropped on
   an app go into the guest's `~/Downloads` (`upload.ts`; a name taken
   gets " (2)") and reach it as text/uri-list, dragged text, HTML and

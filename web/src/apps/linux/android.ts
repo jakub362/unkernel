@@ -22,10 +22,10 @@ helps: 4 CPUs or more, 3 GiB of memory (Settings, or ?cpus=4&mem=3072).
   ./run.sh                              start it
   GPU=0 ./start.sh                      draw without the graphics card
   sudo ./android-exec CMD               run a command in it, as root
-  sudo ./android-install FILE...        install an app: .apk, .xapk or .apks, or
+  sudo ./android-install FILE...        install an app: .apk, .xapk, .apks, .apkm, or
                                         all the .apk parts of one app
 
-Drop an .apk, .xapk or .apks file on the page (beside Android's window), or pick
+Drop an .apk, .xapk, .apks or .apkm file on the page (beside Android's window), or pick
 it with Send files... (Transfers, in the panel), and it is installed by itself.
 Send all the parts of a split app (base.apk, split_config...) at once.
 An app from your own phone: an APK exporter there saves its parts as files.
@@ -40,7 +40,7 @@ side first for games that want that.
 
 "Connection reset" in Aurora Store, at Anonymous: its sign-in server is behind
 Cloudflare, which this page's network cannot reach, and it turns VPNs away. Use
-Android Apps instead, a Google account, or an .apk, .xapk or .apks file.
+Android Apps instead, a Google account, or an .apk, .xapk, .apks or .apkm file.
 `;
 
 /** The stores, as f-droid.org serves them: F-Droid, and Aurora Store 4.8.4. */
@@ -78,7 +78,7 @@ turn=default; [ "\${W:-1024}" -le "\${H:-600}" ] || [ "\${H:-600}" -ge 600 ] || 
   while sleep 3; do
 	new=() keys=() parts= busy=
 	[ -z "$(find ~/Downloads -maxdepth 1 -name '.upload.*' -mmin -1 2>/dev/null)" ] || busy=1 # more is coming
-	for f in ~/Downloads/*.apk ~/Downloads/*.xapk ~/Downloads/*.apks; do
+	for f in ~/Downloads/*.apk ~/Downloads/*.xapk ~/Downloads/*.apks ~/Downloads/*.apkm; do
 		k="$f $(stat -c '%s %Y' "$f")"
 		grep -qxF -- "$k" .installed && continue
 		[ "\${size[$f]:-}" = "$k" ] || { size[$f]=$k; busy=1; continue; }
