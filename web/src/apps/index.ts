@@ -23,11 +23,12 @@ import terminalFun from "./terminal/index.ts";
 import runtimes from "./runtimes/index.ts";
 import servers from "./servers/index.ts";
 import system from "./system/index.ts";
+import websites from "./websites/index.ts";
 import tools from "./tools/index.ts";
 import type { App, Group } from "./types.ts";
 import { desktop as pageDesktop } from "../wm.ts";
 
-export const GROUPS: Group[] = [system, agents, tools, runtimes, servers, linux, browsers, desktop, office, games, retro, learn, terminalFun, media, gl];
+export const GROUPS: Group[] = [system, agents, tools, runtimes, servers, linux, browsers, websites, desktop, office, games, retro, learn, terminalFun, media, gl];
 /** Every app, hidden ones too, in the groups' order. */
 export const APPS: App[] = GROUPS.flatMap((g) => g.apps);
 

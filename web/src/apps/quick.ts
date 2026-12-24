@@ -19,8 +19,8 @@ const COLORS: [string, string][] = [
 	["#38bdf8", "#0c4a6e"], ["#fb7185", "#4c0519"], ["#a3e635", "#365314"], ["#c084fc", "#3b0764"], ["#fbbf24", "#78350f"], ["#2dd4bf", "#134e4a"],
 	["#818cf8", "#1e1b4b"], ["#f97316", "#7c2d12"], ["#94a3b8", "#1e293b"], ["#4ade80", "#14532d"],
 ];
-const color = (id: string) => COLORS[[...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % COLORS.length]!;
-const base = ([id, title, desc, icon]: Quick) => ({ id, title, desc, icon, colors: color(id) });
+export const colorOf = (id: string) => COLORS[[...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % COLORS.length]!;
+const base = ([id, title, desc, icon]: Quick) => ({ id, title, desc, icon, colors: colorOf(id) });
 const pkgs = ([id, , , , , ...p]: Quick) => (p.length ? p : [id]);
 
 /** A GTK program: Wayland, in a session bus of its own. */

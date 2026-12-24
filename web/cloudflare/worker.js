@@ -18,6 +18,10 @@
 //      Cloudflare nie pozwala Workerom laczyc sie w ten sposob z serwerami
 //      stojacymi za Cloudflare, wiec czesc stron sie nie otworzy.
 //      WISP=off w zmiennych Workera wylacza te czesc.
+//      /home/: WYJSCIE PRZEZ DOM. home.mjs (web/public/home.mjs) na domowym
+//      komputerze laczy sie tu sam i czeka. Gdy strona zna ten sam klucz
+//      (#home=KLUCZ), polaczenia, ktorych Worker nie umie otworzyc, ida
+//      przez ten komputer. Bez klucza nikt go nie uzyje.
 //   4. /mirror/deb/: PACZKI. Przekazuje pliki z deb.debian.org, zeby apt i
 //      Discover szly zwyklym pobieraniem, a nie przez punkt 3.
 //      /mirror/steam/ tak samo przekazuje pliki klienta Steam prosto z serwera
@@ -117,6 +121,11 @@ export default {
 			if (url.pathname.startsWith("/distros/")) return await image(request, env, url);
 			if (url.pathname.startsWith("/mirror/")) return await mirror(request, url);
 			if (url.pathname.startsWith("/vm/")) return new Response(VM, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...ISOLATED } });
+			if (url.pathname === "/home/") {
+				const key = homeKey(url, "key");
+				if (request.headers.get("upgrade")?.toLowerCase() !== "websocket" || !key) return text(400, "home.mjs KLUCZ laczy sie tu z domu\n");
+				return await env.WISP_ROOM.get(env.WISP_ROOM.idFromName(`home:${key}`)).fetch(new Request("https://room/agent", request));
+			}
 			if (url.pathname === "/wisp/") {
 				if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") return text(426, "Internet dla Linuksa na tej stronie (Wisp v1, WebSocket).\n");
 				if (env.WISP === "off") return text(503, "wylaczone (WISP=off)\n");
@@ -131,12 +140,68 @@ export default {
 	},
 };
 
+/** The secret that pairs a page with somebody's home.mjs. */
+function homeKey(url, name) {
+	const k = url.searchParams.get(name);
+	return k && /^[A-Za-z0-9_-]{20,100}$/.test(k) ? k : null;
+}
+
 const CONNECT = 1, DATA = 2, CONTINUE = 3, CLOSE = 4;
 const CREDIT = 128, MAX_STREAMS = 256;
 
-/** One page's connections (Wisp v1): one object per WebSocket, nothing stored. */
+/**
+ * Two kinds of object, neither stores anything:
+ * - one per page's WebSocket: its connections (Wisp v1), opened from here, or
+ *   through the page's home where that fails;
+ * - one per home key ("home:KEY"), which passes frames between the pages with
+ *   that key and the home.mjs with it. A frame there and back is the page's
+ *   number (u32) and a Wisp frame; the number alone says that the page left.
+ *   Its sockets hibernate, so that a waiting home.mjs costs nothing.
+ */
 export class Wisp extends DurableObject {
-	async fetch() {
+	/** The home object: `/agent` is home.mjs, `/page` a page's object. */
+	room(kind) {
+		const [client, ws] = Object.values(new WebSocketPair()), agent = this.ctx.getWebSockets("agent")[0];
+		if (kind === "agent") {
+			for (const old of this.ctx.getWebSockets()) try { old.close(1012, "replaced"); } catch { /* closed */ }
+			this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+			this.ctx.acceptWebSocket(ws, ["agent"]);
+		} else {
+			if (!agent) return text(503, "nikt nie czeka w domu\n");
+			const n = crypto.getRandomValues(new Uint32Array(1))[0];
+			this.ctx.acceptWebSocket(ws, ["page", `p${n}`]);
+			ws.serializeAttachment(n);
+		}
+		return new Response(null, { status: 101, webSocket: client });
+	}
+	webSocketMessage(ws, data) {
+		if (!(data instanceof ArrayBuffer)) return;
+		const n = ws.deserializeAttachment();
+		try {
+			if (n === null) return void this.ctx.getWebSockets(`p${new DataView(data).getUint32(0, true)}`)[0]?.send(data.slice(4));
+			const b = new Uint8Array(4 + data.byteLength);
+			new DataView(b.buffer).setUint32(0, n, true);
+			b.set(new Uint8Array(data), 4);
+			this.ctx.getWebSockets("agent")[0]?.send(b);
+		} catch { /* the other side closed */ }
+	}
+	webSocketClose(ws, code) {
+		const n = ws.deserializeAttachment();
+		try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch { /* closed */ }
+		if (n === null) {
+			// A new home.mjs may have taken its place already
+			if (!this.ctx.getWebSockets("agent").some((a) => a !== ws)) for (const p of this.ctx.getWebSockets("page")) try { p.close(1001, "home left"); } catch { /* closed */ }
+			return;
+		}
+		const b = new Uint8Array(4);
+		new DataView(b.buffer).setUint32(0, n, true);
+		try { this.ctx.getWebSockets("agent")[0]?.send(b); } catch { /* closed */ }
+	}
+	webSocketError(ws) { this.webSocketClose(ws, 1011); }
+
+	async fetch(request) {
+		const asked = new URL(request.url), key = homeKey(asked, "home");
+		if (asked.host === "room") return this.room(asked.pathname.slice(1));
 		const [client, ws] = Object.values(new WebSocketPair());
 		ws.accept();
 		ws.binaryType = "arraybuffer";
@@ -154,8 +219,34 @@ export class Wisp extends DurableObject {
 			if (!s) return;
 			streams.delete(id);
 			if (reason !== undefined) send(CLOSE, id, new Uint8Array([reason]));
-			s.socket.close().catch(() => {});
+			if (s.home) { if (reason === undefined) toHome(CLOSE, id, new Uint8Array([0x02])); } else s.socket.close().catch(() => {});
 		};
+		// The way out through the page's home, connected when first needed
+		let homeWs, homeOpen;
+		const toHome = (type, id, body) => {
+			const b = new Uint8Array(5 + body.length);
+			b[0] = type;
+			new DataView(b.buffer).setUint32(1, id, true);
+			b.set(body, 5);
+			try { homeWs.send(b); } catch { /* closed */ }
+		};
+		const goHome = () => homeOpen ??= (async () => {
+			const res = await this.env.WISP_ROOM.get(this.env.WISP_ROOM.idFromName(`home:${key}`)).fetch("https://room/page", { headers: { upgrade: "websocket" } });
+			if (!res.webSocket) throw new Error("no home");
+			homeWs = res.webSocket;
+			homeWs.accept();
+			homeWs.binaryType = "arraybuffer";
+			homeWs.addEventListener("message", ({ data }) => {
+				if (!(data instanceof ArrayBuffer) || data.byteLength < 5) return;
+				const b = new Uint8Array(data), id = new DataView(data).getUint32(1, true);
+				if (!streams.get(id)?.home) return;
+				if (b[0] === CLOSE) streams.delete(id);
+				try { ws.send(data); } catch { /* it closed */ }
+			});
+			const gone = () => { homeOpen = undefined; for (const [id, s] of [...streams]) if (s.home) end(id, 0x03); };
+			homeWs.addEventListener("close", gone);
+			homeWs.addEventListener("error", gone);
+		})().catch((e) => { homeOpen = undefined; throw e; });
 		const open = (id, body) => {
 			const port = body[1] | (body[2] << 8), host = new TextDecoder().decode(body.subarray(3));
 			if (body[0] !== 1 || BLOCKED_PORTS.has(port)) return send(CLOSE, id, new Uint8Array([0x48]));
@@ -163,12 +254,23 @@ export class Wisp extends DurableObject {
 			if (streams.has(id) || streams.size >= MAX_STREAMS) return send(CLOSE, id, new Uint8Array([0x49]));
 			let socket;
 			try { socket = connect({ hostname: host, port }, { allowHalfOpen: true }); } catch { return send(CLOSE, id, new Uint8Array([0x42])); }
-			const s = { socket, writer: socket.writable.getWriter(), queue: Promise.resolve(), taken: 0 };
+			const s = { socket, writer: socket.writable.getWriter(), taken: 0, home: false };
+			s.writer.closed.catch(() => {});
+			// Refused from here (a site behind Cloudflare, mostly): once more, from the page's home
+			s.queue = socket.opened.then(() => {}, async (e) => {
+				if (!key) throw e;
+				await goHome();
+				if (streams.get(id) !== s) return;
+				s.home = true;
+				toHome(CONNECT, id, body);
+			});
+			const opened = s.queue;
 			streams.set(id, s);
 			socket.closed.catch(() => {});
 			(async () => {
 				try {
-					await socket.opened;
+					await opened;
+					if (s.home) return;
 					for await (const part of socket.readable) {
 						if (streams.get(id) !== s) return;
 						for (let i = 0; i < part.length; i += 65536) send(DATA, id, part.subarray(i, i + 65536));
@@ -188,11 +290,12 @@ export class Wisp extends DurableObject {
 			if (!s) return;
 			if (b[0] === CLOSE) return end(id);
 			if (b[0] !== DATA) return;
-			s.queue = s.queue.then(() => s.writer.write(body)).then(() => {
+			s.queue = s.queue.then(() => s.home ? toHome(DATA, id, body) : s.writer.write(body)).then(() => {
+				if (s.home) return; // home.mjs gives the credit
 				if (++s.taken >= CREDIT / 2 && streams.get(id) === s) { s.taken = 0; credit(id); }
 			}).catch(() => end(id, 0x03));
 		});
-		const stop = () => { for (const id of [...streams.keys()]) end(id); };
+		const stop = () => { for (const id of [...streams.keys()]) end(id); try { homeWs?.close(1000); } catch { /* closed */ } };
 		ws.addEventListener("close", () => { stop(); try { ws.close(); } catch { /* closed */ } });
 		ws.addEventListener("error", stop);
 		credit(0);

@@ -8,11 +8,34 @@ import { NetStack, fetchRoutes, wispBackend, type NetSpec, type TailscaleSpec } 
 /** The project's Wisp server. It accepts only the page's origins (unkernel.dev, and localhost for the dev server). */
 const PROJECT_WISP_SERVERS = ["wss://wisp.unkernel.dev:6680/"];
 
+/**
+ * The key of the user's own way out (public/home.mjs, which waits at the
+ * Worker of this page): /#home=KEY keeps it in this browser, /#home=off
+ * forgets it. In the fragment, so that opening the link sends it nowhere;
+ * and it leaves the address bar at once.
+ */
+function homeKey(): string | null {
+	if (typeof location === "undefined") return null;
+	try {
+		const m = /^#home=([A-Za-z0-9_-]+)$/.exec(location.hash);
+		if (m) {
+			if (m[1] === "off") localStorage.removeItem("kw-home");
+			else localStorage.setItem("kw-home", m[1]!);
+			history.replaceState(history.state, "", location.pathname + location.search);
+		}
+		return localStorage.getItem("kw-home");
+	} catch { return null; }
+}
+
+/** The key, or null: this browser has no way out of its own. */
+export const HOME = homeKey();
+
 /** A build's Wisp URL: a relative one (`/wisp/`) is on the page's own origin, over ws: or wss: as the page is http: or https:. */
 function wispUrl(u: string): string {
 	if (/^wss?:\/\//i.test(u) || typeof location === "undefined") return u;
 	const url = new URL(u, location.href);
 	if (url.protocol === "https:" || url.protocol === "http:") url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+	if (HOME) url.searchParams.set("home", HOME);
 	return url.href;
 }
 
