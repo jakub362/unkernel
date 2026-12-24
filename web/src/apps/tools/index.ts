@@ -11,6 +11,7 @@ import wine from "./wine.ts";
 import more from "./more.ts";
 import git from "./git.ts";
 import nvim from "./nvim.ts";
+import vscode from "./vscode.ts";
 import zed from "./zed.ts";
 import hex from "./hex.ts";
 import tmux from "./tmux.ts";
@@ -26,4 +27,4 @@ export default defineGroup({
 	// Code brackets and a slash.
 	icon: { svg: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></g>' },
 	colors: ["#6366f1", "#1e1b4b"],
-}, [git, nvim, zed, hex, tmux, go, rust, thonny, gtkterm, serialmon, bluetooth, wine, ...more]);
+}, [git, vscode, nvim, zed, hex, tmux, go, rust, thonny, gtkterm, serialmon, bluetooth, wine, ...more]);
