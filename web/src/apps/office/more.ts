@@ -12,4 +12,8 @@ export default [
 	gtk("abiword", "AbiWord", "A light word processor", "📝", "abiword"),
 	qt("okular", "Okular", "Read PDFs, e-books and comics", "📖", "okular"),
 	qt("kcalc", "KCalc", "A scientific calculator", "🧮", "kcalc"),
+	gtk("gnucash", "GnuCash", "Accounts and budgets", "💰", "gnucash"),
+	gtk("homebank", "HomeBank", "Home budget", "🏦", "homebank"),
+	gtk("zim", "Zim", "A wiki for your notes", "📓", "zim"),
+	qt("calibre", "calibre", "E-book library and reader", "📚", "calibre"),
 ];

@@ -32,4 +32,10 @@ export default [
 	sdl("burgerspace", "BurgerSpace", "Build burgers by walking over them", "🍔", "/usr/games/burgerspace"),
 	sdl("zaz", "Zaz", "Three in a row on a moving track", "🟡", "/usr/games/zaz"),
 	sdl("gweled", "Gweled", "Swap jewels to line up three", "💎", "/usr/games/gweled"),
+	sdl("simutrans", "Simutrans", "Trains, trucks and planes: run a transport company", "🚂", "/usr/games/simutrans -screensize 1024x640", "simutrans", "simutrans-pak64"),
+	sdl("lincity-ng", "LinCity NG", "Build a city and keep it going", "🏙️", "/usr/games/lincity-ng -w -S 1024x768"),
+	sdl("crawl", "Dungeon Crawl", "Stone Soup: a deep roguelike with tiles", "🗡️", "/usr/games/crawl-tiles", "crawl-tiles"),
+	x11("nethack", "NetHack", "The classic dungeon, in a window", "🐉", "/usr/games/nethack -windowtype:Qt", "nethack-qt"),
+	x11("angband", "Angband", "Down a hundred levels to Morgoth", "👹", "/usr/games/angband -mx11 -- -n1", "angband", "xfonts-base"),
+	gtk("pychess", "PyChess", "Chess with hints and analysis", "♚", "/usr/games/pychess"),
 ];
