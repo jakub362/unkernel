@@ -241,6 +241,8 @@ export interface KernelConfig {
 	 * kernel built without the tier ignores it.
 	 */
 	jit?: boolean;
+	/** Threads per CPU that compile kwemu's modules while the CPU runs on (JitHostOptions.background); default 0. */
+	jitThreads?: number;
 	/**
 	 * Resume this snapshot (snapshot()) instead of booting: same kernel
 	 * build, memory size and type, and as many CPUs (`cpus`, which an SMP
@@ -552,7 +554,7 @@ export class Kernel {
 		// Memory and its type are read at call time: boot() may retry with
 		// the other memory type. Another CPU's host has a JitHost of its own
 		// (cpu.ts), which mirrors its counters (jitMirrors).
-		this.jit = new JitHost({ enabled: opts.jit, memory: () => this.memory, memory64: () => this.memory64, log: this.log });
+		this.jit = new JitHost({ enabled: opts.jit, background: opts.jitThreads, memory: () => this.memory, memory64: () => this.memory64, log: this.log });
 		this.netRx = [];
 		this.display = new DisplayHost({ enabled: opts.display, memory: () => this.memory, onChange: opts.onDisplay, log: this.log });
 		this.evdev = new InputHost({ enabled: !!opts.display, memory: () => this.memory, raise: () => this.raiseIrq(IRQ_INPUT), onChange: opts.onInput });
@@ -723,7 +725,7 @@ export class Kernel {
 				epochMs: performance.timeOrigin - this.wasi.monoOffset, clock: this.sharedClock(),
 				// A restored kernel starts its CPUs only to resume them (__kw_resume).
 				resume: this.restored,
-				jit: this.jit.stats.enabled, memory64: this.memory64, jitMirror,
+				jit: this.jit.stats.enabled, jitThreads: this.jit.background, memory64: this.memory64, jitMirror,
 				console: this.conRing!.buffer, consoleFull: this.conReader ? "post" : "wait",
 				blocks: this.block.directDisks(), blockCounters,
 			});

@@ -943,6 +943,10 @@ parts that are easy to get wrong.
   that V8's lazy compile of it happens inside the import, in kwemu's
   compile window, where other CPUs do not wait for this one (kwemu.md,
   JIT on several CPUs).
+- `jitThreads` (`boot()`; default 0): compiles on a thread of its own per
+  CPU (`jit-compiler.ts`): the slot keeps kwemu's stub, so the guest runs
+  on in the interpreter, until the module arrives at a yield. The CPU's
+  thread spends 0.03 ms per module then, instead of the compile.
 - `JitHost.caps()` offers SIMD (bit 5, `CAP_SIMD`) when
   `WebAssembly.validate` accepts a small module with v128 code
   (`jitSimd()`, exported by the SDK, asked once per host). Every engine with JSPI has SIMD; V8
@@ -2230,6 +2234,14 @@ parts that are easy to get wrong.
   range that a read needs is asked again after a failure that may pass (no
   network, a stream cut off or silent for 30 s, HTTP 408, 429, 5xx), and the
   read waits; a refusal or another image fails at once (EIO).
+- `HttpBase` `warm` (default none): sets of byte ranges in the order a
+  program reads them, recorded before; at the guest's first read in one
+  the rest of it is fetched, 6 requests at once, at most 128 MiB ahead of
+  the guest. `release` (default false): a chunk is dropped once the guest
+  has read all of it. Both are for the Android image (web.md,
+  guest/android/README.md): its start asks for 400 MiB in 660 mostly
+  sequential requests, and took 280 s with 300 ms per request; 180 s with
+  its set (2026-12-24, 2 CPUs).
 - `HttpBase` `cacheTurns` (default false; on in js/web's `http` disks,
   `openHttpDisk()` and `openDistroDisk()`, `cacheTurns: false` there turns
   it off): each aligned block of `maxRequest` (4 MiB) has a URL of its

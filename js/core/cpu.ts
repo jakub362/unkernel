@@ -106,6 +106,8 @@ export interface CpuInit {
 	clock?: Float64Array;
 	/** Offer kwemu's JIT tier on this CPU (KernelConfig.jit). */
 	jit: boolean;
+	/** Threads that compile for it (KernelConfig.jitThreads). */
+	jitThreads?: number;
 	/** The memory is a memory64 one (the JIT's modules import it as such). */
 	memory64: boolean;
 	/** Where this CPU's JIT host mirrors its counters (JIT_MIRROR_WORDS on a SharedArrayBuffer), for CPU 0's stats(). */
@@ -324,7 +326,7 @@ export async function runCpu(init: CpuInit, port: CpuPort, hooks: CpuHooks = {})
 	// here) and its own modules: kwemu's state for this CPU is used only
 	// by this instance.
 	const jit = new JitHost({
-		enabled: init.jit, memory: () => memory, memory64: () => init.memory64, mirror: init.jitMirror,
+		enabled: init.jit, background: init.jitThreads, memory: () => memory, memory64: () => init.memory64, mirror: init.jitMirror,
 		log: (msg) => port.post({ t: "log", msg: `CPU ${cpu}: ${msg}` }),
 	});
 	const unkernel: Record<string, unknown> = {

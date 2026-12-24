@@ -1368,9 +1368,27 @@ export interface HttpBaseOptions {
 	 * js/web's HTTP disks: ten minutes.
 	 */
 	retry?: number;
+	/**
+	 * Sets of parts of the image, as byte ranges in the order they are
+	 * needed: what a program reads as it starts, recorded before. Once the
+	 * guest reads in one, the rest of it is fetched, WARM_REQUESTS at a time,
+	 * ahead of the guest, which else asks for one part after the other and
+	 * waits a round trip for each. Not for the first and last chunk, which
+	 * probes read.
+	 */
+	warm?: readonly (readonly (readonly [number, number])[])[];
+	/**
+	 * Drop a chunk once the guest has read as many bytes of it as it has
+	 * (its page cache has them; read again, it comes from the HTTP cache),
+	 * instead of keeping all: for large images on small devices. Default false.
+	 */
+	release?: boolean;
 	/** Host diagnostics (a failed prefetch); default console.warn. */
 	log?: (msg: string) => void;
 }
+
+/** HttpBaseOptions.warm: requests at once, and the bytes that may wait for the guest to read them. */
+const WARM_REQUESTS = 6, WARM_HELD = 128 << 20;
 
 /** What an HttpBase fetched (HttpBase.stats). */
 export interface HttpBaseStats {
@@ -1420,7 +1438,7 @@ export class HttpBase implements DiskBase {
 	 * prefetch, if any, starts (see HttpBaseOptions.prefetch), and the
 	 * background tier waits for its turn (HttpBaseOptions.background).
 	 */
-	static async open(url: string, { chunkSize = 256 * 1024, maxRequest = 4 * 1024 * 1024, readAhead = 4 * 1024 * 1024, strict = false, ignoreValidator = false, prefetch, background, cacheTurns = false, retry = 0, log }: HttpBaseOptions = {}): Promise<HttpBase> {
+	static async open(url: string, { chunkSize = 256 * 1024, maxRequest = 4 * 1024 * 1024, readAhead = 4 * 1024 * 1024, strict = false, ignoreValidator = false, prefetch, background, cacheTurns = false, retry = 0, warm, release = false, log }: HttpBaseOptions = {}): Promise<HttpBase> {
 		// The one request that asks the server (a cached copy is revalidated):
 		// its validator is what every later, cached response is held to.
 		const r = await fetch(url, { headers: { range: `bytes=0-${chunkSize - 1}` }, cache: "no-cache" });
@@ -1450,6 +1468,19 @@ export class HttpBase implements DiskBase {
 			b.#urlParts = [path, url.slice(path.length)];
 		}
 		b.#aheadMax = readAhead ? Math.max(1, Math.floor(readAhead / chunkSize)) : 0;
+		if (release) b.#left = new Map();
+		const end = Math.floor((size - 1) / chunkSize);
+		for (const set of warm ?? []) {
+			const runs: [number, number][] = [], chunks = new Set<number>();
+			for (const [from, to] of set) for (let c = Math.max(1, Math.floor(from / chunkSize)); c < Math.min(end, Math.ceil(to / chunkSize)); c++) {
+				if (chunks.has(c)) continue;
+				chunks.add(c);
+				const last = runs.at(-1);
+				if (last && last[1] === c && c - last[0] < b.maxChunks && c % b.#block !== 0) last[1]++;
+				else runs.push([c, c + 1]);
+			}
+			b.#sets.push({ runs, chunks });
+		}
 		b.stats.requests++;
 		b.stats.bytes += head.length;
 		// A body of another length than its Content-Range is not kept (read again lazily).
@@ -1470,6 +1501,13 @@ export class HttpBase implements DiskBase {
 		if (w && c1 >= w.c0 && c0 < w.c1) {
 			this.#warm = null;
 			w.go();
+		}
+		for (const set of this.#sets) {
+			let c = c0;
+			while (c <= c1 && !set.chunks.has(c)) c++;
+			if (c > c1) continue;
+			this.#sets = this.#sets.filter((o) => o !== set);
+			this.#warmUp(set.runs);
 		}
 		const waits: Promise<void>[] = [];
 		const runs: [number, number][] = [];
@@ -1499,13 +1537,15 @@ export class HttpBase implements DiskBase {
 		if (ahead && !fold) this.#fetchRun(ahead[0], ahead[1], ahead[0]);
 		const assemble = () => {
 			if (c0 === c1) {
-				const s = off - c0 * cs;
-				return this.chunks.get(c0)!.subarray(s, s + len);
+				const s = off - c0 * cs, part = this.chunks.get(c0)!.subarray(s, s + len);
+				this.#took(c0, len);
+				return part;
 			}
 			const out = new Uint8Array(len);
 			for (let c = c0; c <= c1; c++) {
 				const s = Math.max(off, c * cs), e = Math.min(off + len, (c + 1) * cs);
 				out.set(this.chunks.get(c)!.subarray(s - c * cs, e - c * cs), s - off);
+				this.#took(c, e - s);
 			}
 			return out;
 		};
@@ -1588,6 +1628,50 @@ export class HttpBase implements DiskBase {
 	#cacheTurns = false;
 	/** HttpBaseOptions.retry. */
 	#retry = 0;
+	/** HttpBaseOptions.warm: the sets not started yet, in chunks, and the chunks fetched for one that the guest has not read. */
+	#sets: { runs: [number, number][]; chunks: Set<number> }[] = [];
+	#unread = new Set<number>();
+	#room: (() => void)[] = [];
+	/** HttpBaseOptions.release: bytes of each chunk not read yet, and the chunks dropped; null: keep all. */
+	#left: Map<number, number> | null = null;
+	#gone = new Set<number>();
+
+	/** The guest read [s, e) of chunk c. */
+	#took(c: number, n: number): void {
+		if (this.#unread.delete(c) && this.#unread.size * this.chunkSize < WARM_HELD) for (const go of this.#room.splice(0)) go();
+		if (!this.#left) return;
+		const left = (this.#left.get(c) ?? this.chunkSize) - n;
+		if (left > 0) { this.#left.set(c, left); return; }
+		this.#left.delete(c);
+		this.chunks.delete(c);
+		this.#gone.add(c);
+	}
+
+	/** Fetch a set ahead of the guest (HttpBaseOptions.warm). */
+	#warmUp(runs: [number, number][]): void {
+		let next = 0;
+		const work = async () => {
+			while (next < runs.length) {
+				while (this.#unread.size * this.chunkSize >= WARM_HELD) await new Promise<void>((go) => this.#room.push(go));
+				const run = runs[next++];
+				if (!run) return;
+				const waits: Promise<void>[] = [];
+				for (let c = run[0]; c < run[1];) {
+					const here = (k: number) => this.chunks.has(k) || this.pending.has(k) || this.#gone.has(k);
+					if (here(c)) { c++; continue; }
+					let e = c + 1;
+					while (e < run[1] && !here(e)) e++;
+					this.#fetchRun(c, e, c);
+					for (; c < e; c++) {
+						const k = c;
+						waits.push(this.pending.get(k)!.then(() => { if (this.chunks.has(k) && !this.#left?.has(k)) this.#unread.add(k); }));
+					}
+				}
+				await Promise.all(waits);
+			}
+		};
+		for (let i = 0; i < WARM_REQUESTS; i++) void work();
+	}
 	#busy = new Map<string, (() => void)[]>();
 
 	/** cacheTurns: chunks per block with a URL of its own (Infinity: none), and the image's URL without and with its fragment. */
@@ -1628,7 +1712,7 @@ export class HttpBase implements DiskBase {
 	#readAhead(miss: number, last: number): [number, number] | null {
 		const max = this.#aheadMax;
 		let from: number, win: number;
-		if (miss > 0 && (this.chunks.has(miss - 1) || this.pending.has(miss - 1))) {
+		if (miss > 0 && (this.chunks.has(miss - 1) || this.pending.has(miss - 1) || this.#gone.has(miss - 1))) {
 			win = Math.min(max, miss === this.#aheadEnd ? this.#aheadWin * 2 : 4);
 			from = last + 1;
 		} else if (miss < 0 && last < this.#aheadEnd && last >= this.#aheadEnd - Math.ceil(this.#aheadLen / 2)) {
@@ -1747,6 +1831,7 @@ export class HttpBase implements DiskBase {
 			data = full;
 		}
 		this.chunks.set(c, data);
+		this.#gone.delete(c);
 	}
 
 	/**

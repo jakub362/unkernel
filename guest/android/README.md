@@ -10,6 +10,9 @@ the Debian image, its screen a Wayland window on the page
   (a minute and a half less, and F-Droid and Aurora Store installed). A page built with
   `KW_ANDROID=<URL>` attaches it as one more read-only disk, on machines with
   several CPUs. The images: ota.waydro.id (VANILLA system, MAINLINE vendor).
+- `reads.txt`: what a start reads of the image (by its name, hash included), which the page fetches
+  ahead of Android (`web/src/boot.ts`, `warm`). Made by `reads.py` from the chunks two starts read;
+  an image with another name goes without until it is recorded again.
 - `android.sh`: the start script (root). `/data` stays in
   `/data/android/data`, `/` is an overlay in memory.
 - `android-exec CMD`: a command in the running Android (`logcat -d`, `getprop`).

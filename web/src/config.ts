@@ -60,6 +60,9 @@
 //                                      their CORS mirrors, the SDK's fetchRoutes(); net.ts)
 //   ?jit=0                             kwemu interprets only (default: its JIT tier compiles hot
 //                                      guest code to WebAssembly; counters in KW.jitStats())
+//   ?jitthreads=N                      URL only: threads per CPU that compile that code while the
+//                                      CPU runs on (default: 1 with several CPUs and a host
+//                                      thread left for each, else 0: each CPU compiles its own)
 //   ?verbose=1                         write every kernel message to the terminal, in gray
 //                                      (default: kernel messages go to the Kernel log tab, and
 //                                      during boot the newest one shows on the transient line)
@@ -403,6 +406,8 @@ export interface Config {
 	tsHost: string;
 	/** kwemu's JIT tier (?jit=0 turns it off). */
 	jit: boolean;
+	/** Threads per CPU that compile for the JIT tier: one where the device has a thread left for each (?jitthreads=). */
+	jitThreads: number;
 	/** A display, /dev/fb0 (on unless ?display=0). */
 	display: boolean;
 	/** A sound card, played with Web Audio (on unless ?sound=0). */
@@ -834,6 +839,7 @@ export function readConfig(search: string = location.search, saved: Record<strin
 		tsServerKey,
 		tsHost,
 		jit: params.get("jit") !== "0",
+		jitThreads: url.has("jitthreads") ? Math.max(0, Math.min(4, Math.floor(Number(url.get("jitthreads"))) || 0)) : cpus > 1 && hc >= 2 * cpus ? 1 : 0,
 		display: params.get("display") !== "0",
 		sound: params.get("sound") !== "0",
 		mic: params.get("mic") !== "0" && params.get("sound") !== "0",

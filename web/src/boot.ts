@@ -25,6 +25,7 @@
 // With the Tailscale option (?tailscale=1) the network is a spec with the
 // node (tailscale.ts) in both modes; a node that cannot start leaves the boot
 // with the Wisp network only.
+import androidReadsText from "../../guest/android/reads.txt?raw";
 import "@wterm/dom/src/terminal.css";
 import { WTerm } from "@wterm/dom";
 import { prefetchApkIndexes } from "./apk.ts";
@@ -1830,7 +1831,7 @@ export function start(): void {
 			ui.hostLog(`[host] worker mode: the kernel runs in a Web Worker, with the data disk, the network, the display, input and sound${smp ? `; ${cfg.cpus} CPUs` : ""}`);
 			dataDisks = await dataSpec(await dataSize());
 			// Last, so the other disks keep their letters. It needs the kernel for several CPUs (binder's BPF and IPv6 friends).
-			if (ANDROID_URL && smp) dataDisks.push({ kind: "http", url: ANDROID_URL, readOnly: true, prefetch: false, optional: true });
+			if (ANDROID_URL && smp) dataDisks.push({ kind: "http", url: ANDROID_URL, readOnly: true, prefetch: false, optional: true, warm: androidReads(ANDROID_URL), release: true });
 		}
 		if (await offerResumeCpus(session)) return; // reloading to resume on the session's CPU count, or kept
 		if (smp) loading = load(kernelUrl);
@@ -1938,7 +1939,7 @@ export function start(): void {
 			}
 		};
 		const common = {
-			cmdline: cfg.cmdline, memoryMiB: cfg.memMiB, memoryFallbackMiB: cfg.memFallbackMiB, jit: cfg.jit,
+			cmdline: cfg.cmdline, memoryMiB: cfg.memMiB, memoryFallbackMiB: cfg.memFallbackMiB, jit: cfg.jit, jitThreads: cfg.jitThreads,
 			consoleSize: { cols: term.cols, rows: term.rows },
 			onOutput: consoleWrite, log, onProgress,
 			display: cfg.display ? display.size : false, onDisplay: display.onDisplay, onInput: display.onInput,
@@ -2240,4 +2241,11 @@ export function start(): void {
 			"Pick another distro under Options and Reboot, or boot with ?distro=none for the base shell." : undefined;
 		ui.fail(e.kind ?? "boot", e.message, (e.cause as Error | undefined)?.stack ?? e.stack, { title: titles[e.kind ?? ""] ?? "Boot failed", ...(hint ? { hint } : {}) });
 	});
+}
+
+/** What Android's start reads of its image, to fetch ahead (guest/android/reads.py), or undefined for another image. */
+function androidReads(url: string): [number, number][][] | undefined {
+	const [name, ...sets] = androidReadsText.trim().split("\n");
+	if (new URL(url).pathname.split("/").pop() !== name) return undefined;
+	return sets.map((set) => set.split(" ").map((run) => run.split("-").map((c) => Number(c) * 262144) as [number, number]));
 }

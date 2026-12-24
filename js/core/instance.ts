@@ -184,6 +184,8 @@ export interface CreateKernelOptions {
 	 * interpreter only.
 	 */
 	jit?: boolean;
+	/** Threads per CPU that compile kwemu's modules while the CPU runs on (JitHostOptions.background); default 0. */
+	jitThreads?: number;
 	/**
 	 * Guest address-space layout randomisation (ASLR): true appends
 	 * `kw.aslr=1` to the command line, which the bundled initramfs reads
@@ -1394,7 +1396,7 @@ export async function bootLocalKernel(
 			memoryMiB: opts.memoryMiB ?? platform.defaultMemoryMiB?.() ?? 2048,
 			memoryFallbackMiB: opts.memoryFallbackMiB ?? platform.defaultMemoryFallbackMiB,
 			memory64: opts.memory64,
-			jit: opts.jit,
+			jit: opts.jit, jitThreads: opts.jitThreads,
 			cpus: opts.cpus,
 			spawnCpu: platform.spawnCpu,
 			whyNoCpus: platform.whyNoCpus,

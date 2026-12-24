@@ -76,6 +76,8 @@
 // does not collect, compiles are refused (-1, kwemu interprets those
 // blocks) while RETAINED_LIMIT freed modules are uncollected.
 
+import { JitCompiler } from "./jit-compiler.ts";
+
 /** JIT counters of one kernel (Kernel.jit.stats). */
 export interface JitStats {
 	/** The host offers the JIT (KernelConfig.jit, and the engine can compile synchronously). */
@@ -156,6 +158,8 @@ export function sumJitStats(first: JitStats, rest: JitStats[]): JitStats {
 }
 
 export interface JitHostOptions {
+	/** Threads to compile on (jit-compiler.ts), with shared memory and where there are workers; default 0: the CPU's own. */
+	background?: number;
 	/** Offer the JIT (default true); false: kw_host_jit_caps() returns 0. */
 	enabled?: boolean;
 	/** The kernel's memory, read at call time (boot may switch memory types). */
@@ -355,9 +359,18 @@ export class JitHost {
 	#buf: number | undefined;
 	/** The compiles were judged slow (COST_SLOW_US_PER_KIB). */
 	#slow = false;
+	readonly background: number;
+	/** The threads that compile (JitHostOptions.background), once the first module needs one; null: none here. */
+	#others: JitCompiler[] | null | undefined;
+	/** Slots whose module is being compiled elsewhere, with the request each waits for. Meanwhile the slot holds kwemu's stub, which hands every entry back. */
+	#pending = new Map<number, number>();
+	/** The slot each open request is for. */
+	#asked = new Map<number, number>();
+	#requests = 0;
 
 	constructor(opts: JitHostOptions) {
 		this.#opts = opts;
+		this.background = opts.background ?? 0;
 		const enabled = opts.enabled !== false && typeof WebAssembly === "object" &&
 			typeof WebAssembly.Module === "function" && typeof WebAssembly.Instance === "function";
 		const tracked = typeof FinalizationRegistry === "function";
@@ -391,6 +404,8 @@ export class JitHost {
 		this.#debugStats = typeof ds === "function" ? (ds as (cpu: bigint, out: bigint) => void) : undefined;
 		this.#cpuOfBuf = typeof cb === "function" ? (cb as (buf: bigint) => bigint) : undefined;
 		this.#buf = undefined;
+		this.#pending.clear();
+		this.#asked.clear();
 	}
 
 	/**
@@ -468,6 +483,11 @@ export class JitHost {
 			// kernel's memory is enough, unless the memory is shared (the JS
 			// API takes no shared views; V8 accepts them, others need not).
 			const view = new Uint8Array(mem.buffer, p, n);
+			if (flags & WARM && this.#ask(slot, view, mem)) {
+				st.compiled++;
+				st.bytes += n;
+				return 1;
+			}
 			const module = new WebAssembly.Module(mem.buffer instanceof ArrayBuffer ? view : view.slice());
 			const instance = new WebAssembly.Instance(module, { env: { memory: mem, table: table as unknown as WebAssembly.Table } });
 			const f = instance.exports.f;
@@ -504,6 +524,58 @@ export class JitHost {
 		}
 	}
 
+	/** Have another thread compile this module, if one is there and not behind. */
+	#ask(slot: number, view: Uint8Array, mem: WebAssembly.Memory): boolean {
+		if (this.#others === null) return false;
+		const table = this.#table!;
+		if (this.#others === undefined) {
+			this.#others = null;
+			const n = this.background;
+			// Instances on two threads need shared memory; without a Worker (Node) there is nobody.
+			if (!n || mem.buffer instanceof ArrayBuffer || typeof (globalThis as { Worker?: unknown }).Worker !== "function") return false;
+			try {
+				const lost = (e: unknown) => { this.#warn(`the compiling thread failed: ${(e as Error)?.message ?? e}`); this.#others = null; };
+				this.#others = Array.from({ length: n }, () => new JitCompiler(mem, table.length, (id, module, error) => this.#arrived(id, module, error), lost));
+			} catch (e) {
+				this.#warn(`no compiling thread: ${(e as Error)?.message ?? e}`);
+				return false;
+			}
+		}
+		const id = ++this.#requests;
+		if (!this.#others![id % this.#others!.length]!.compile(id, view)) return false;
+		const idx = this.#big ? BigInt(slot) : slot;
+		if (this.#saved.has(slot)) {
+			// Compiled over what was there: back to the stub until the new code is here.
+			table.set(idx, this.#saved.get(slot));
+			if (this.#pending.has(slot)) this.#asked.delete(this.#pending.get(slot)!);
+			else this.#freed();
+		} else this.#saved.set(slot, table.get(idx));
+		this.#pending.set(slot, id);
+		this.#asked.set(id, slot);
+		return true;
+	}
+
+	/** A module is back: install it, unless its slot was freed or used again meanwhile. */
+	#arrived(id: number, module: WebAssembly.Module | null, error?: string): void {
+		const slot = this.#asked.get(id);
+		if (slot === undefined) return;
+		this.#asked.delete(id);
+		if (this.#pending.get(slot) !== id || !this.#table) return;
+		this.#pending.delete(slot);
+		const t0 = performance.now();
+		try {
+			if (!module) throw new Error(error);
+			const instance = new WebAssembly.Instance(module, { env: { memory: this.#opts.memory(), table: this.#table as unknown as WebAssembly.Table } });
+			this.#table.set(this.#big ? BigInt(slot) : slot, instance.exports.f);
+			this.#fin?.register(instance, 0);
+		} catch (e) {
+			// The stub stays: the block is interpreted.
+			this.stats.failed++;
+			this.#warn(`compile into slot ${slot} failed: ${(e as Error)?.message ?? e}`);
+		}
+		this.stats.compileMs += performance.now() - t0;
+	}
+
 	/**
 	 * kw_host_jit_compile's result for a compile that worked: 0 (no opinion)
 	 * for the first COST_MIN_COMPILES, then 2 while compiles are slow, else 1
@@ -527,7 +599,13 @@ export class JitHost {
 			if (!this.#saved.has(slot) || !this.#table) throw new Error(`free of slot ${slot}, which holds no compiled block`);
 			this.#table.set(this.#big ? BigInt(slot) : slot, orig);
 			this.#saved.delete(slot);
-			this.#freed();
+			// Still on its way: nothing was installed that the engine would collect.
+			if (this.#pending.has(slot)) {
+				this.#asked.delete(this.#pending.get(slot)!);
+				this.#pending.delete(slot);
+				this.stats.freed++;
+				if (this.stats.collected >= 0) this.stats.collected++;
+			} else this.#freed();
 		} catch (e) {
 			this.stats.failed++;
 			this.#warn((e as Error)?.message ?? String(e));

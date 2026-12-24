@@ -1738,3 +1738,30 @@ test("HttpBase retry: a read outlives a network that comes and goes, and not a r
 	const none = await HttpBase.open(url, { chunkSize: 65536, prefetch: false }).catch(() => null);
 	assert.equal(none, null);
 });
+
+test("HttpBase warm and release: a recorded set is fetched ahead once the guest reads in it, and read chunks are dropped", async (t) => {
+	const image = Buffer.from(Uint8Array.from({ length: 1 << 20 }, (_, i) => (i * 13 + (i >> 8)) & 255));
+	const asked: number[] = [];
+	const srv = http.createServer((q, res) => {
+		const [, a, b] = /bytes=(\d+)-(\d+)/.exec(q.headers.range!)!, from = Number(a), to = Math.min(Number(b), image.length - 1);
+		asked.push(from >> 12);
+		res.writeHead(206, { "content-range": `bytes ${from}-${to}/${image.length}`, "content-length": to - from + 1 });
+		res.end(image.subarray(from, to + 1));
+	});
+	await new Promise<void>((r) => srv.listen(0, "127.0.0.1", r));
+	t.after(() => { srv.closeAllConnections(); srv.close(); });
+	const url = `http://127.0.0.1:${(srv.address() as { port: number }).port}/a`;
+	const b = await HttpBase.open(url, { chunkSize: 4096, readAhead: 0, prefetch: false, release: true, warm: [[[0, 4096], [40960, 49152], [409600, 421888]], [[819200, 823296]]] });
+	const same = async (off: number, len: number) => assert.deepEqual(Buffer.from(await b.read(off, len)), image.subarray(off, off + len));
+	await same(0, 1024); // a probe starts nothing
+	assert.deepEqual(asked, [0]);
+	await same(409600, 512);
+	await new Promise((r) => setTimeout(r, 100));
+	assert.deepEqual([...asked].sort((x, y) => x - y), [0, 10, 100]);
+	assert.ok(b.chunks.has(10) && b.chunks.has(11) && b.chunks.has(102) && !b.chunks.has(200));
+	await same(40960, 4096); await same(45056, 2048);
+	assert.ok(!b.chunks.has(10), "read whole: dropped");
+	assert.ok(b.chunks.has(11), "half read: kept");
+	await same(40960, 100); // again: fetched again
+	assert.equal(asked.at(-1), 10);
+});
