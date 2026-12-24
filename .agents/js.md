@@ -2412,7 +2412,9 @@ parts that are easy to get wrong.
   CLOSE ends both directions, so
   `end()` sends nothing: closing on the guest's FIN would lose the replies
   of clients that read after `shutdown(SHUT_WR)`), and flow control in one
-  direction only.
+  direction only. For the other one the backend acknowledges what the guest
+  took to a server whose opening CONTINUE names a window (an extension of
+  this repository's `web/cloudflare/worker.js`; other servers ignore it).
 - `fetchRoutes(inner, routes)` (`net-fetch.ts`) wraps a backend: the host
   names in `routes` resolve to reserved addresses in 198.51.100.0/24, and
   port 80 on them is a minimal HTTP/1.1 server (GET and HEAD, keep-alive,

@@ -146,6 +146,13 @@ export default {
 
 const CONNECT = 1, DATA = 2, CONTINUE = 3, CLOSE = 4;
 const CREDIT = 128, MAX_STREAMS = 256;
+/**
+ * What may be on its way to a page that says what it took (js/core/net-wisp.ts):
+ * of one connection, and of all (then only what the page will confirm, which
+ * it does by the quarter of WINDOW). A WebSocket here takes whatever is sent and
+ * keeps it in memory, and past 128 MB the object is killed with every connection.
+ */
+const WINDOW = 4 << 20, WINDOW_ALL = 24 << 20;
 
 /** One page's connections (Wisp v1): one object per WebSocket, nothing stored. */
 export class Wisp extends DurableObject {
@@ -154,6 +161,8 @@ export class Wisp extends DurableObject {
 		ws.accept();
 		ws.binaryType = "arraybuffer";
 		const streams = new Map();
+		let counts = false, sent = 0, waiting = [];
+		const wake = () => { const w = waiting; waiting = []; for (const f of w) f(); };
 		const send = (type, id, body = new Uint8Array()) => {
 			const b = new Uint8Array(5 + body.length);
 			b[0] = type;
@@ -161,11 +170,13 @@ export class Wisp extends DurableObject {
 			b.set(body, 5);
 			try { ws.send(b); } catch { /* it closed */ }
 		};
-		const credit = (id) => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, CREDIT, true); send(CONTINUE, id, b); };
+		const credit = (id) => { const b = new Uint8Array(id ? 4 : 8), v = new DataView(b.buffer); v.setUint32(0, CREDIT, true); if (!id) v.setUint32(4, WINDOW, true); send(CONTINUE, id, b); };
 		const end = (id, reason) => {
 			const s = streams.get(id);
 			if (!s) return;
 			streams.delete(id);
+			sent -= s.sent;
+			wake();
 			if (reason !== undefined) send(CLOSE, id, new Uint8Array([reason]));
 			s.socket.close().catch(() => {});
 		};
@@ -176,7 +187,7 @@ export class Wisp extends DurableObject {
 			if (streams.has(id) || streams.size >= MAX_STREAMS) return send(CLOSE, id, new Uint8Array([0x49]));
 			let socket;
 			try { socket = connect({ hostname: host, port }, { allowHalfOpen: true }); } catch { return send(CLOSE, id, new Uint8Array([0x42])); }
-			const s = { socket, writer: socket.writable.getWriter(), queue: Promise.resolve(), taken: 0 };
+			const s = { socket, writer: socket.writable.getWriter(), queue: Promise.resolve(), taken: 0, sent: 0 };
 			streams.set(id, s);
 			socket.closed.catch(() => {});
 			(async () => {
@@ -185,6 +196,9 @@ export class Wisp extends DurableObject {
 					for await (const part of socket.readable) {
 						if (streams.get(id) !== s) return;
 						for (let i = 0; i < part.length; i += 65536) send(DATA, id, part.subarray(i, i + 65536));
+						s.sent += part.length;
+						sent += part.length;
+						while (counts && s.sent && (s.sent >= WINDOW || (sent >= WINDOW_ALL && s.sent >= WINDOW / 4)) && streams.get(id) === s) await new Promise((f) => waiting.push(f));
 					}
 					end(id, 0x02);
 				} catch {
@@ -197,8 +211,15 @@ export class Wisp extends DurableObject {
 			if (!(data instanceof ArrayBuffer) || data.byteLength < 5) return;
 			const b = new Uint8Array(data), id = new DataView(data).getUint32(1, true), body = b.subarray(5);
 			if (b[0] === CONNECT) return open(id, body);
+			if (b[0] === CONTINUE && !id) counts = true;
 			const s = streams.get(id);
 			if (!s) return;
+			if (b[0] === CONTINUE && body.length >= 4) {
+				const n = Math.min(new DataView(data).getUint32(5, true), s.sent);
+				s.sent -= n;
+				sent -= n;
+				return wake();
+			}
 			if (b[0] === CLOSE) return end(id);
 			if (b[0] !== DATA) return;
 			s.queue = s.queue.then(() => s.writer.write(body)).then(() => {

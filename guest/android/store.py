@@ -59,7 +59,7 @@ def get(app):
     if input("Install it? [Y/n] ").strip().lower() not in ("", "y", "yes", "t", "tak"): return
     down = os.path.expanduser("~/Downloads"); os.makedirs(down, exist_ok=True)
     part, to = f"{down}/.store.part", f"{down}/{app['package']}-{f['vercode']}.apk"
-    if subprocess.run(["curl", "-fL", "--progress-bar", "--retry", "4", "-C", "-", "-o", part, f["path"]]).returncode:
+    if subprocess.run(["curl", "-fL", "--progress-bar", "--retry", "20", "--retry-all-errors", "--retry-delay", "2", "-C", "-", "-o", part, f["path"]]).returncode:
         return print("The download broke off. Choose it again to go on from there")
     with open(part, "rb") as b: same = hashlib.file_digest(b, "md5").hexdigest() == f["md5sum"]
     if not same:

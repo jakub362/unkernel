@@ -23,8 +23,14 @@
 //     at once and a refused or unreachable host shows up as a reset.
 //   * There is no half-close: the guest's FIN is not forwarded (the stream
 //     stays open until the server closes it).
-//   * Only the client -> server direction is flow-controlled; pause() is
-//     a no-op and NetStack buffers what the server sends.
+//   * Wisp v1 flow-controls only the client -> server direction: elsewhere
+//     pause() is a no-op and NetStack buffers what the server sends. An
+//     extension covers the other one: a server whose opening CONTINUE has a
+//     second u32 (a window in bytes) waits, past that many bytes of a
+//     stream, for CONTINUE packets from the client that count the bytes it
+//     took (first one on stream 0: it will send them). pause() holds them
+//     back. web/cloudflare/worker.js has it: without, a slow page's download
+//     filled that server's memory.
 //   * A UDP flow is a stream to one host and port. A server without UDP
 //     closes it (reason 0x41 or 0x48), and the guest's datagrams are lost.
 
@@ -79,6 +85,12 @@ function packet(type: number, id: number, payload?: Uint8Array): Uint8Array<Arra
 	return b;
 }
 
+function u32(n: number): Uint8Array {
+	const b = new Uint8Array(4);
+	new DataView(b.buffer).setUint32(0, n, true);
+	return b;
+}
+
 const ip4 = (s: string) => s.split(".").reduce((a, b) => ((a << 8) | Number(b)) >>> 0, 0);
 const isIPv4 = (s: string) => /^\d{1,3}(\.\d{1,3}){3}$/.test(s);
 
@@ -92,6 +104,9 @@ interface Stream {
 	done: boolean;
 	scheduled: boolean;
 	open: boolean;
+	/** Bytes received and not yet acknowledged, and whether the guest holds them back (a server with a window). */
+	taken: number;
+	paused: boolean;
 	closed(err: Error | null): void;
 	pump(): void;
 }
@@ -110,6 +125,8 @@ export function wispBackend(url: string | readonly string[], opts: WispBackendOp
 	const wsInit = opts.headers && !isBrowser() ? ({ headers: opts.headers } as unknown as string[]) : undefined;
 	let ws: WebSocket | null = null, ready: Promise<WebSocket> | null = null, failedAt = -Infinity, warned = false;
 	let initialCredit = 0;
+	/** Bytes of a stream after which it is acknowledged; 0: the server does not count. */
+	let ackEvery = 0;
 	let nextId = 1;
 	const streams = new Map<number, Stream>();
 	const nameToIp = new Map<string, number>(), ipToName = new Map<number, string>();
@@ -160,6 +177,9 @@ export function wispBackend(url: string | readonly string[], opts: WispBackendOp
 					settled = true;
 					clearTimeout(timer);
 					initialCredit = new DataView(m.buffer).getUint32(5, true);
+					const window = m.length >= 13 ? new DataView(m.buffer).getUint32(9, true) : 0;
+					ackEvery = window >> 2;
+					if (ackEvery) s.send(packet(0x03, 0, u32(0)));
 					ws = s; warned = false;
 					for (const o of sockets) if (o !== s) o.close();
 					log(`[net] wisp connected: ${u} (handshake ${Math.round(performance.now() - t0)} ms, buffer ${initialCredit} packets)`);
@@ -177,7 +197,11 @@ export function wispBackend(url: string | readonly string[], opts: WispBackendOp
 		const st = streams.get(dv.getUint32(1, true));
 		if (!st) return;
 		switch (m[0]) {
-		case 0x02: st.ev.onData(m.subarray(5)); break;
+		case 0x02:
+			st.taken += m.length - 5;
+			st.ev.onData(m.subarray(5));
+			ack(dv.getUint32(1, true), st);
+			break;
 		case 0x03:
 			if (m.length >= 9) { st.credit = dv.getUint32(5, true); st.pump(); }
 			break;
@@ -196,6 +220,13 @@ export function wispBackend(url: string | readonly string[], opts: WispBackendOp
 		}
 	}
 
+	/** Tell a server with a window what the guest took of a stream. */
+	function ack(id: number, st: Stream): void {
+		if (!ackEvery || st.paused || st.done || st.taken < ackEvery || !ws) return;
+		ws.send(packet(0x03, id, u32(st.taken)));
+		st.taken = 0;
+	}
+
 	/** Open a stream (CONNECT once the WebSocket is up). */
 	function open(type: number, host: string, port: number, ev: NetConnectionEvents): { id: number; st: Stream } {
 		const id = nextId++;
@@ -203,7 +234,7 @@ export function wispBackend(url: string | readonly string[], opts: WispBackendOp
 		const name = isIPv4(host) ? ipToName.get(ip4(host)) ?? host : host;
 		if (name !== host) touch(name, ip4(host));
 		const st: Stream = {
-			ev, udp, credit: 0, out: [], outBytes: 0, done: false, scheduled: false, open: false,
+			ev, udp, credit: 0, out: [], outBytes: 0, done: false, scheduled: false, open: false, taken: 0, paused: false,
 			closed(err) {
 				if (st.done) return;
 				st.done = true;
@@ -269,8 +300,8 @@ export function wispBackend(url: string | readonly string[], opts: WispBackendOp
 				},
 				end() {},
 				destroy() { drop(id, st); },
-				pause() {},
-				resume() {},
+				pause() { st.paused = true; },
+				resume() { st.paused = false; ack(id, st); },
 				get buffered() { return st.outBytes; },
 			};
 		},
