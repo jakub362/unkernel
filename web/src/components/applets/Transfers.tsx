@@ -23,7 +23,7 @@
 //   Clipboard (ClipboardSection below); the footer: Clear
 //   (#tb-transfers-clear: the finished ones) and Send files…
 //   (#tb-transfers-send: the browser's file picker, opened from the click,
-//   then drop.ts uploadFiles() into ~/Downloads, as a drop on the page).
+//   drop.ts sendFiles(), into ~/Downloads, as a drop on the page).
 // - The clipboard: whether wland's bridge joins the guest's Wayland
 //   clipboard to the page's now (no Wayland app yet, the relay without the
 //   bridge, not known yet, bridged); what the guest's clipboard holds, read
@@ -40,7 +40,7 @@
 // File names and guest paths are text nodes.
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { fmtBytes, fmtPct, fmtRate, plural } from "../../format.ts";
-import { uploadFiles } from "../../drop.ts";
+import { sendFiles } from "../../drop.ts";
 import { cancelInstall, showInstaller, useInstalls, type Install } from "../../installer.ts";
 import { KW } from "../../kw.ts";
 import { isHeld, isRunning, useStore } from "../../store.ts";
@@ -261,27 +261,6 @@ function ClipboardSection({ pick, running }: { pick: (it: MenuItem) => void; run
 			</div>
 		</AppletSection>
 	);
-}
-
-/** The browser's file picker, from the click; the files go into ~/Downloads (drop.ts uploadFiles()). */
-function sendFiles(): void {
-	const input = document.createElement("input");
-	input.type = "file";
-	input.multiple = true;
-	input.hidden = true;
-	const done = () => input.remove();
-	input.addEventListener("cancel", done, { once: true });
-	input.addEventListener("change", () => {
-		const files = [...(input.files ?? [])];
-		done();
-		if (!files.length) return;
-		void uploadFiles(files).then((paths) => {
-			if (!paths.length) return;
-			KW.ui!.toast(`${paths.length === 1 ? paths[0]!.split("/").pop() : `${paths.length} files`} copied to ~/Downloads`);
-		});
-	}, { once: true });
-	document.body.append(input);
-	input.click();
 }
 
 export function TransfersPanel(props: PopoverProps) {

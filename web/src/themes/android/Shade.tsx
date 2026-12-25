@@ -20,12 +20,13 @@ import { useState, type ReactNode } from "react";
 import { useTick } from "../../hooks.ts";
 import { useStore } from "../../store.ts";
 import { openSection } from "../../sysapps.ts";
+import { TransferIcon } from "../../components/icons.tsx";
 import { PanelShell } from "../mobile/PanelShell.tsx";
 import { clock, type PanelProps } from "../mobile/StatusBar.tsx";
 import { APPLETS, useSystem, type Action, type Toggle } from "../mobile/system.tsx";
 import { Sym, type SymName } from "./icons.tsx";
 
-const TOGGLE: Record<Toggle["icon"], SymName> = { dark: "dark_mode", fullscreen: "fullscreen", wallpaper: "wallpaper", display: "desktop_windows" };
+const TOGGLE: Record<Exclude<Toggle["icon"], "send">, SymName> = { dark: "dark_mode", fullscreen: "fullscreen", wallpaper: "wallpaper", display: "desktop_windows" };
 const ACTION: Record<Action["icon"], SymName> = {
 	settings: "settings", system: "monitor_heart", log: "article", keys: "keyboard", about: "info",
 	suspend: "pause", resume: "play_arrow", reboot: "restart_alt", safe: "lock",
@@ -54,7 +55,7 @@ export function Shade({ onApplet, inside: _inside, ...props }: PanelProps) {
 				const tile = (t: Toggle): ReactNode => (
 					<button key={t.id} id={t.id} type="button" className="md-tile" aria-pressed={t.on} aria-busy={t.busy || undefined}
 						onClick={() => { if (t.busy) return; if (t.closes) pick(t); else t.run(); }}>
-						<span className="md-tile-icon"><Sym name={TOGGLE[t.icon]} /></span>
+						<span className="md-tile-icon">{t.icon === "send" ? <TransferIcon size={22} /> : <Sym name={TOGGLE[t.icon]} />}</span>
 						<span className="md-tile-text"><span className="md-tile-title">{TITLE[t.id] ?? t.title}</span><span className="md-tile-sub">{t.sub}</span></span>
 					</button>
 				);
@@ -71,6 +72,7 @@ export function Shade({ onApplet, inside: _inside, ...props }: PanelProps) {
 								{APPLETS.map(({ id, name, Item }) => (
 									<div key={id} className="md-qs-applet" title={name}>
 										<Item open={false} onToggle={(kb) => onApplet(id, kb)} />
+										<span className="md-qs-name" aria-hidden="true">{name}</span>
 									</div>
 								))}
 							</div>

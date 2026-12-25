@@ -25,7 +25,7 @@ Proton VPN is free and takes no card:
   2. OpenVPN configuration files: platform ${b}Linux${n}, protocol ${b}TCP${n},
      Free server configs, and download one (Poland or the Netherlands are near)
   3. If you did it in your own browser, drop the .ovpn file on this page. On a
-     phone: the arrow at the top right, the two arrows there, ${b}Send files...${n}
+     phone: the arrow at the top right, then ${b}Send files${n}
 
 Any other VPN's .ovpn file for TCP works too. Waiting for the file...
 T
@@ -35,7 +35,7 @@ while :; do
 	if [ -s $D/login ]; then cp $D/login $L
 	elif grep -qE '^[[:space:]]*auth-user-pass' $D/config.ovpn; then
 		echo; echo "The ${b}OpenVPN / IKEv2${n} user name and password: not your Proton password, but the"
-		echo "pair at account.protonvpn.com, Account. Paste with Ctrl+Shift+V."
+		echo "pair at account.protonvpn.com, Account. Paste with Ctrl+Shift+V, or with Paste under this window on a phone."
 		read -rp "User name: " u || exit; read -rsp "Password (it stays hidden): " p || exit; echo
 		read -rp "Remember them on this device? Not on a shared one [y/N] " r
 		printf '%s\n%s\n' "$u" "$p" > $L; unset u p; [[ $r != [yY]* ]] || cp $L $D/login

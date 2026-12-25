@@ -30,6 +30,7 @@ import { DISPLAY_WIN, offerFullscreen, toggleDisplay, toggleFullscreen, useFulls
 import { fmtUptime } from "../../format.ts";
 import { KW } from "../../kw.ts";
 import { useStats } from "../../stats.ts";
+import { sendFiles } from "../../drop.ts";
 import { isRunning, phase, useStore, type Phase } from "../../store.ts";
 import { openSection, openSettings } from "../../sysapps.ts";
 import { isVisible, useWm } from "../../wm.ts";
@@ -55,7 +56,7 @@ export interface Toggle {
 	title: string;
 	/** Its state in words ("On", "Random", "Shown"). */
 	sub?: string;
-	icon: "dark" | "fullscreen" | "wallpaper" | "display";
+	icon: "dark" | "send" | "fullscreen" | "wallpaper" | "display";
 	on: boolean;
 	busy?: boolean;
 	run: () => void;
@@ -104,6 +105,8 @@ export function useSystem(): SystemView {
 	const changed = ui.optionsChanged();
 	const toggles: Toggle[] = [
 		{ id: "m-cc-dark", title: "Dark Mode", sub: dark ? "On" : "Off", icon: "dark", on: dark, run: () => ui.setTheme(dark ? "light" : "dark") },
+		// A phone has nothing to drag files from: not only in the Transfers applet.
+		{ id: "m-cc-send", title: "Send files", sub: "Into Downloads", icon: "send", on: false, run: sendFiles, closes: true },
 	];
 	if (offerFullscreen())
 		toggles.push({ id: "tb-cc-fullscreen", title: "Full Screen", sub: fs ? "On" : "Off", icon: "fullscreen", on: fs, run: () => void toggleFullscreen().then((msg) => { if (msg) ui.toast(msg); }) });

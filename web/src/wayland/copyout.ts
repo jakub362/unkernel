@@ -13,7 +13,7 @@
 //   host's clipboard instead, by its own rules (it stays what the bridge last
 //   saw there). The apps' own pastes are unaffected.
 import { KW } from "../kw.ts";
-import { isHeld, isRunning, ui$ } from "../store.ts";
+import { whenReady } from "../running.ts";
 import { noteGuestSelection, startTransfer } from "../transfers.ts";
 import { readPaths, uriPaths } from "../upload.ts";
 import type { KernelHandle } from "../sdk.ts";
@@ -41,8 +41,8 @@ export function withholdPaths(engine: Engine, textMimes: readonly string[]): voi
 }
 
 async function save(vm: KernelHandle, paths: string[]): Promise<void> {
-	const ui = KW.ui!, s = ui$().get();
-	if (!isRunning(s) || isHeld(s)) { ui.toast("Files can be saved once the system is running"); return; }
+	const ui = KW.ui!;
+	if (!(await whenReady("The download starts as soon as the system goes on"))) { ui.toast("Files can be saved once the system is running"); return; }
 	const id = ui.toast("Reading from the guest…", { ms: 60_000 });
 	const one = paths.length === 1 ? paths[0]! : null;
 	const rec = startTransfer({ kind: "save", name: one ? one.split("/").pop() || "/" : `${paths.length} files`, path: one ?? (paths[0]!.slice(0, paths[0]!.lastIndexOf("/")) || "/") });

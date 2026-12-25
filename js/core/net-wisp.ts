@@ -64,6 +64,8 @@ export interface WispBackend extends NetBackend {
 }
 
 const RETRY_MS = 5000;
+/** A server that answered before is tried again for this long (a phone changing networks, a page just shown again): the guest's connections wait meanwhile instead of failing. */
+const RECONNECT_MS = 45_000, RECONNECT_EVERY_MS = 1500;
 const HANDSHAKE_TIMEOUT_MS = 10000;
 const MAX_PACKET = 64 * 1024;          // coalesce guest segments up to this size
 const UDP_WS_HIGH = 1 << 20;           // WebSocket bytes buffered past which UDP datagrams are dropped
@@ -134,6 +136,8 @@ export function wispBackend(url: string | readonly string[], opts: WispBackendOp
 	let udpWarned = false;
 	// nameToIp is kept in order of last use (lookup or connect), oldest first.
 	const touch = (name: string, ip: number) => { nameToIp.delete(name); nameToIp.set(name, ip); };
+	/** It has answered before; close() was called. */
+	let known = false, closed = false;
 	let connecting: WebSocket[] = [];   // sockets racing for the handshake
 
 	// With several URLs, all are tried at once and the first to complete the
@@ -141,7 +145,8 @@ export function wispBackend(url: string | readonly string[], opts: WispBackendOp
 	function connectWs(): Promise<WebSocket> {
 		if (ready) return ready;
 		if (performance.now() - failedAt < RETRY_MS) return Promise.reject(new Error("wisp server unavailable"));
-		ready = new Promise<WebSocket>((resolve, reject) => {
+		const began = performance.now();
+		const attempt = (resolve: (s: WebSocket) => void, reject: (e: Error) => void): void => {
 			const t0 = performance.now();
 			const sockets: WebSocket[] = (connecting = []);
 			let settled = false, pending = urls.length;
@@ -150,6 +155,7 @@ export function wispBackend(url: string | readonly string[], opts: WispBackendOp
 				settled = true;
 				clearTimeout(timer);
 				for (const s of sockets) s.close();
+				if (known && !closed && performance.now() - began < RECONNECT_MS) { setTimeout(() => attempt(resolve, reject), RECONNECT_EVERY_MS); return; }
 				ready = null; failedAt = performance.now();
 				if (!warned) log(`[net] wisp ${urls.length > 1 ? "servers" : "server"} ${urls.join(", ")} unavailable; guest network offline`);
 				warned = true;
@@ -180,13 +186,14 @@ export function wispBackend(url: string | readonly string[], opts: WispBackendOp
 					const window = m.length >= 13 ? new DataView(m.buffer).getUint32(9, true) : 0;
 					ackEvery = window >> 2;
 					if (ackEvery) s.send(packet(0x03, 0, u32(0)));
-					ws = s; warned = false;
+					ws = s; warned = false; known = true;
 					for (const o of sockets) if (o !== s) o.close();
 					log(`[net] wisp connected: ${u} (handshake ${Math.round(performance.now() - t0)} ms, buffer ${initialCredit} packets)`);
 					resolve(s);
 				};
 			}
-		});
+		};
+		ready = new Promise<WebSocket>(attempt);
 		ready.catch(() => {});
 		return ready;
 	}
@@ -341,6 +348,7 @@ export function wispBackend(url: string | readonly string[], opts: WispBackendOp
 		},
 		/** Drop the WebSocket (and with it every stream), or abandon a handshake in progress. */
 		close() {
+			closed = true;
 			ws?.close();
 			if (!ws) for (const s of connecting) s.close();
 		},

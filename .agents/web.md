@@ -1719,6 +1719,9 @@ answered at the kernel's next yield.
   Pointer Lock from wland. Fingers cannot be locked, and some browsers
   have none: `wayland/look.ts` (described at its top) stands in for it
   there and turns touches on that window into a mouse's moves and buttons.
+- What a phone brings back from its file picker or another app arrives
+  while the machine is still held (autosuspend.ts): `running.ts`
+  `whenReady()` makes it wait; do not refuse on `isHeld()`.
 - `play.ts` (described at its top): a gamepad plays the focused program as
   keys and a mouse, full screen locks the keyboard (Esc reaches the
   program), and the screen stays on while a program's window is open.

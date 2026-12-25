@@ -25,7 +25,7 @@
 //   whose container answers for the apps' surfaces instead.
 import { KW } from "./kw.ts";
 import type { KernelHandle } from "./sdk.ts";
-import { isHeld, isRunning, ui$ } from "./store.ts";
+import { ready, whenReady } from "./running.ts";
 import { termWindow } from "./termtabs.ts";
 import { promptDir, shellQuote, uploadFile } from "./upload.ts";
 import { startTransfer } from "./transfers.ts";
@@ -38,36 +38,13 @@ const FILES_TIMEOUT = 10 * 60_000;
 /** How often the progress toast changes. */
 const PROGRESS_MS = 400;
 
-/** Files can go into the guest now (a held machine runs nothing). */
-const ready = (): boolean => { const s = ui$().get(); return !!KW.vm && isRunning(s) && !isHeld(s); };
-
-/** How long files wait for a held machine to go on. */
-const READY_TIMEOUT = 3 * 60_000;
-
-/**
- * Resolves once files can go in, or false after READY_TIMEOUT or when it stopped. A
- * phone hides the page behind its file picker, which suspends the machine
- * (autosuspend.ts): the picked files come back before it goes on.
- */
-function whenReady(): Promise<boolean> {
-	if (ready()) return Promise.resolve(true);
-	const $ = ui$();
-	if (!isRunning($.get()) || !isHeld($.get())) return Promise.resolve(false);
-	const toast = KW.ui!.toast("The files go in as soon as the system goes on", { ms: READY_TIMEOUT });
-	return new Promise((resolve) => {
-		const end = (ok: boolean) => { off(); clearTimeout(timer); KW.ui!.toastHide(toast); resolve(ok); };
-		const off = $.subscribe(() => { if (ready()) end(true); else if (!isRunning($.get())) end(false); });
-		const timer = setTimeout(() => end(false), READY_TIMEOUT);
-	});
-}
-
 /**
  * Put `files` into `dir` in the guest (default ~/Downloads), with a toast while it takes
  * time; resolves the absolute paths of those that got there (a toast says
  * which did not).
  */
 export async function uploadFiles(files: readonly File[], dir?: string): Promise<string[]> {
-	const ui = KW.ui!, ok = await whenReady(), vm = KW.vm as KernelHandle | undefined;
+	const ui = KW.ui!, ok = await whenReady("The files go in as soon as the system goes on"), vm = KW.vm as KernelHandle | undefined;
 	if (!vm || !ok) { ui.toast("Files can be copied in once the system is running"); return []; }
 	const total = files.reduce((n, f) => n + f.size, 0);
 	const what = files.length === 1 ? files[0]!.name : `${files.length} files`;
@@ -180,4 +157,25 @@ export function initDrop(): void {
 	addEventListener("dragenter", onOver, true);
 	addEventListener("dragover", onOver, true);
 	addEventListener("drop", onDrop, true);
+}
+
+/** The browser's file picker, from a click; the files go into ~/Downloads. */
+export function sendFiles(): void {
+	const input = document.createElement("input");
+	input.type = "file";
+	input.multiple = true;
+	input.hidden = true;
+	const done = () => input.remove();
+	input.addEventListener("cancel", done, { once: true });
+	input.addEventListener("change", () => {
+		const files = [...(input.files ?? [])];
+		done();
+		if (!files.length) return;
+		void uploadFiles(files).then((paths) => {
+			if (!paths.length) return;
+			KW.ui!.toast(`${paths.length === 1 ? paths[0]!.split("/").pop() : `${paths.length} files`} copied to ~/Downloads`);
+		});
+	}, { once: true });
+	document.body.append(input);
+	input.click();
 }

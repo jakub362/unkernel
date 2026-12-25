@@ -84,6 +84,7 @@ import { fmtMiB } from "./format.ts";
 import { cancelInstall, cleanLine, InstallCancelled, packageParser, runInstall, showInstaller, type InstallCtl } from "./installer.ts";
 import { keyFor, PREFIX } from "./keys.ts";
 import { KW } from "./kw.ts";
+import { whenReady } from "./running.ts";
 import { isHeld, isRunning, ui$ } from "./store.ts";
 import { selectTerminal } from "./terminals.ts";
 import { webBluetoothBlocker, webSerialBlocker, type KernelHandle } from "./sdk.ts";
@@ -265,11 +266,13 @@ export function installScript(d: TerminalApp): string | null {
 		// when the install still fails, again with `apt-get install -f` (which
 		// mends half-installed dependencies) before the last try. The lock
 		// timeout makes two apps installed at once take turns rather than fail.
+		// Retries: a phone that changes networks drops every connection, and an update
+		// that lost some lists says 0 unless told not to (Error-Mode).
 		// Status-Fd=3, a copy of stdout: apt starts dpkg without the status
 		// descriptor, so with 1 the packages' scripts have no stdout and their
 		// echo fails ("I/O error"; under set -e the install too). Opened inside
 		// sudo, which closes the descriptors from 3 up.
-		const get = `get install -y -q -o DPkg::Lock::Timeout=600 --no-install-recommends ${pk} </dev/null`;
+		const get = `get install -y -q -o Acquire::Retries=5 -o DPkg::Lock::Timeout=600 --no-install-recommends ${pk} </dev/null`;
 		install = `get() {
 	if [ -n "$KW_STATUS" ]; then $SUDO sh -c 'exec apt-get -o APT::Status-Fd=3 "$@" 3>&1' sh "$@"
 	else $SUDO apt-get "$@"; fi
@@ -279,8 +282,8 @@ export function installScript(d: TerminalApp): string | null {
 			step("$SUDO dpkg --configure -a   # finish an interrupted install", "$SUDO dpkg --configure -a </dev/null || true") +
 			`}\n` +
 			step(`$SUDO apt-get install ${pkgs.join(" ")}`, `${get} ||\n` +
-				`{ $SUDO apt-get update -q </dev/null && ${get}; } ||\n` +
-				`{ $SUDO dpkg --configure -a </dev/null && $SUDO apt-get install -f -y -q -o DPkg::Lock::Timeout=600 </dev/null && ${get}; }`);
+				`{ for i in 1 2 3 4; do $SUDO apt-get update -q -o APT::Update::Error-Mode=any -o Acquire::Retries=5 </dev/null && break; sleep 5; done; ${get}; } ||\n` +
+				`{ $SUDO dpkg --configure -a </dev/null && $SUDO apt-get install -f -y -q -o Acquire::Retries=5 -o DPkg::Lock::Timeout=600 </dev/null && ${get}; }`);
 	}
 	return `#!/bin/sh
 # What the ${d.title} app needs on ${KW.config.guest}, written by the unkernel launcher:
@@ -673,7 +676,11 @@ export async function launch(d: AppDef): Promise<void> {
 	}
 	if (showInstaller(d.id)) return;
 	// Held (paused, suspended in the background), the guest answers nothing until it goes on.
-	if (isHeld(ui$().get())) { ui.toast(`${d.title}: the system is paused; it opens once the system goes on`); return; }
+	if (isHeld(ui$().get())) {
+		starting.add(d.id);
+		const ok = await whenReady(`${d.title}: the system is paused; it opens once the system goes on`).finally(() => starting.delete(d.id));
+		if (!ok) { ui.toast(`${d.title}: the system did not go on`); return; }
+	}
 	const dir = d.dir ?? `~/.apps/${d.id}`;
 	noteRecent(d.id);
 	starting.add(d.id);
