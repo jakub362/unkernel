@@ -54,7 +54,7 @@ function OpenAppsIn() {
 	const title = APPS.find((a) => a.id === id)?.title;
 	return (
 		<fieldset className="mt-5 flex max-w-sm flex-col gap-1.5" aria-describedby="opt-session-note">
-			<legend className="mb-1.5 text-[11.5px] text-faint">Default desktop</legend>
+			<legend className="mb-1.5 text-[11.5px] text-faint">Desktop opened at the start</legend>
 			<div className="flex flex-wrap gap-x-5 gap-y-1" role="radiogroup" id="opt-session">
 				<Radio id="opt-session-page" value="" current={id} label="This page (none)" onPick={() => setSession("")} />
 				{sessionApps(APPS).map((a) => <Radio key={a.id} id={`opt-session-${a.id}`} value={a.id} current={id} label={a.title} onPick={() => setSession(a.id)} />)}

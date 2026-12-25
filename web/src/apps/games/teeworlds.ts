@@ -28,7 +28,7 @@ ${SDL_WL} /usr/games/teeworlds "gfx_fullscreen 0" "gfx_screen_width 1280" "gfx_s
 export default {
 	id: "teeworlds",
 	title: "Teeworlds",
-	desc: "The 2D platform shooter (OpenGL, SDL2) on a local server, in a window on the page",
+	desc: "A 2D shooter with a grappling hook, on a server of your own",
 	// A round tee with its eyes and feet (crafted).
 	icon: { svg: '<path fill-rule="evenodd" d="M12 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm-1.5 5a1.5 2 0 1 0 0 4 1.5 2 0 0 0 0-4Zm4.5 0a1.5 2 0 1 0 0 4 1.5 2 0 0 0 0-4Z"/><ellipse cx="8" cy="20.5" rx="3.2" ry="1.6"/><ellipse cx="16" cy="20.5" rx="3.2" ry="1.6"/>' },
 	colors: ["#65a30d", "#164e63"],

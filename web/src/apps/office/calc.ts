@@ -9,7 +9,7 @@ import { KDE_GAME_PACKAGES } from "../kdegame.ts";
 export default {
 	id: "calc",
 	title: "LibreOffice Calc",
-	desc: "Spreadsheets, in a window on the page",
+	desc: "Spreadsheets",
 	// A page with cells.
 	icon: { svg: '<path fill-rule="evenodd" d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM7 10h3.200v3H7Zm4.800 0H15v3h-3.200ZM7 14.600h3.200v3H7Zm4.800 0H15v3h-3.200Z"/>' },
 	colors: ["#4ade80", "#166534"],

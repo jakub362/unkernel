@@ -102,7 +102,7 @@ done
 export default {
 	id: "radio",
 	title: "Radio",
-	desc: "SomaFM internet radio (Groove Salad, Drone Zone, DEF CON Radio...) played by mpg123 on the guest's sound card",
+	desc: "SomaFM internet radio: Groove Salad, Drone Zone, DEF CON Radio and more",
 	// A transistor radio: antenna, speaker and dial.
 	icon: { svg: '<path d="M6.5 8 17.8 2.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path fill-rule="evenodd" d="M4.5 8h15A2.5 2.5 0 0 1 22 10.5v8a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5v-8A2.5 2.5 0 0 1 4.5 8Zm3.8 2.6a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8Zm0 2.4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm5.4-1.6h5.8v1.5h-5.8Zm0 3h5.8v1.5h-5.8Z"/>' },
 	colors: ["#f59e0b", "#9f1239"],

@@ -49,7 +49,7 @@ import { DEFAULT_WISP_SERVERS } from "../net.ts";
 import type { KernelHandle } from "../sdk.ts";
 import { INTERVAL, RING, useStats, type DfRow, type NetDev, type Point, type StatsState, type TopProc } from "../stats.ts";
 import { isRunning, isStarting, phase, useStore } from "../store.ts";
-import { capitalize, fmtBytes, fmtCount, fmtPct, fmtRate, fmtT, fmtUptime, plural } from "../format.ts";
+import { capitalize, distroTitle, fmtBytes, fmtCount, fmtPct, fmtRate, fmtT, fmtUptime, plural } from "../format.ts";
 import { H3 } from "./AppShell.tsx";
 import { Bars, Key, Meter, SECOND, Spark, TONE, fullness } from "./Charts.tsx";
 import { diskUse, GPU_STATE, gpuSeries, latest, VK_STATE, vkPath, vkSeries, vkTrouble } from "./Glance.tsx";
@@ -159,7 +159,7 @@ function StateLine({ st }: { st: StatsState }) {
 	const tone = p === "held" || p === "suspending" ? "bg-warn" : STATE_TONE[state] ?? "bg-warn";
 	const user = KW.ui!.stages().find((s) => s.id === "userspace");
 	const release = st.guest?.raw.release || B.linux;
-	const name = distro ? capitalize(distro.name) : "Base shell";
+	const name = distro ? distroTitle(distro.name) : "Base shell";
 	const cpus = st.guest?.raw.stat?.cpus.length || KW.config.cpus;
 	return (
 		<div className="flex flex-col gap-2">

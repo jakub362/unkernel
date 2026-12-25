@@ -189,7 +189,7 @@ if __name__ == "__main__":
 export default {
 	id: "thonny",
 	title: "Thonny",
-	desc: "MicroPython on an ESP32 or a Raspberry Pi Pico over this browser's serial ports: the board's REPL and files, and MicroPython flashed onto ESP32s",
+	desc: "Program an ESP32 or a Raspberry Pi Pico in MicroPython",
 	// A microcontroller: a chip with pins on its four sides and its pin 1 mark (crafted).
 	icon: { svg: '<path d="M8 2h1.5v4H8zM11.25 2h1.5v4h-1.5zM14.5 2H16v4h-1.5zM8 18h1.5v4H8zM11.25 18h1.5v4h-1.5zM14.5 18H16v4h-1.5zM2 8h4v1.5H2zM2 11.25h4v1.5H2zM2 14.5h4V16H2zM18 8h4v1.5h-4zM18 11.25h4v1.5h-4zM18 14.5h4V16h-4z"/><path fill-rule="evenodd" d="M8 5h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Zm1.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/>' },
 	colors: ["#0ea5e9", "#0c4a6e"],

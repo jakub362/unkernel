@@ -11,7 +11,7 @@ import { VKD3D_DOWNLOADS, VKD3D_PACKAGES, VKD3D_README } from "./d3d12gears.ts";
 export default {
 	id: "d3d12triangle",
 	title: "D3D12 triangle",
-	desc: "Direct3D 12's coloured triangle in a window on the page, no Wine: vkd3d's Vulkan rendered on this browser's WebGPU (guest Vulkan)",
+	desc: "Direct3D 12's coloured triangle, without Wine",
 	// A triangle, its three vertices marked (crafted).
 	icon: { svg: '<path opacity=".55" d="M12 5 19.8 18.5H4.2Z"/><circle cx="12" cy="5" r="2.3"/><circle cx="19.8" cy="18.5" r="2.3"/><circle cx="4.2" cy="18.5" r="2.3"/>' },
 	colors: ["#ac162c", "#134e4a"],

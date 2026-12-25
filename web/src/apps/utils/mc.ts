@@ -103,7 +103,7 @@ echo
 export default {
 	id: "mc",
 	title: "Midnight Commander",
-	desc: "The two-panel file manager, on a demo tree and the guest's /proc",
+	desc: "A two-pane file manager for the terminal",
 	// Two file panels, a selected row and the key bar.
 	icon: { svg: '<path fill-rule="evenodd" d="M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm.4 2.4v11.2h6.4V5.4Zm8.8 0v11.2h6.4V5.4Z"/><path opacity=".7" d="M5.8 7h3.6v1.4H5.8Zm0 2.8h3.6v1.4H5.8Zm8.8-2.8h3.6v1.4h-3.6Zm0 5.6h3.6V14h-3.6Zm0-2.8h3.6v1.4h-3.6Z"/><path d="M4.4 12.6h6.4V14H4.4Z"/>' },
 	colors: ["#00a8a8", "#0000a8"],

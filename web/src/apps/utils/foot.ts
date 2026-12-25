@@ -9,7 +9,7 @@ import type { TerminalApp } from "../types.ts";
 export default {
 	id: "foot",
 	title: "foot",
-	desc: "A Wayland terminal in a window on the page: wland's compositor runs here, the app's pixels stay in guest memory (kwshm)",
+	desc: "A quick, small terminal",
 	// A window with a prompt (crafted).
 	icon: { svg: '<path d="M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 4v12h16V7Zm2.3 3.3 1.4-1.4 3.6 3.6-3.6 3.6-1.4-1.4 2.2-2.2ZM12 15h6v2h-6Z"/>' },
 	colors: ["#22c55e", "#0f766e"],

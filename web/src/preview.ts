@@ -136,7 +136,7 @@ async function serve(r: RelayRequest, port: MessagePort) {
 		try {
 			res = await handle.fetch(guest + r.path, { method: r.method, headers, body: r.body, redirect: "manual", signal: abort.signal });
 		} catch (e) {
-			if (!cancelled) port.postMessage({ t: "error", status: 502, message: `Nothing answered on the guest's port ${r.port} (${(e as Error)?.message ?? e}). Is a server listening there?` });
+			if (!cancelled) port.postMessage({ t: "error", status: 502, message: `No web server runs on port ${r.port} yet. This window shows web servers that run inside the system: start one (Servers, in the launcher), or type its port above. To browse the internet, open Chromium or Firefox.\n\n(${(e as Error)?.message ?? e})` });
 			return;
 		}
 		port.postMessage({ t: "head", status: res.status, statusText: res.statusText, headers: [...res.headers] });
@@ -197,7 +197,7 @@ export const PREVIEW_WIN = "preview";
 /** Its Dock tile's element id. */
 const PREVIEW_DOCK = "dock-preview";
 /** The Browser windows' descriptor (wm.ts meta), and the Browser page app's (apps/system/browser.ts); a window's title is its page's, else this one's. */
-export const BROWSER: AppMeta = { id: "browser", title: "Browser", glyph: PreviewIcon, cmd: "preview" };
+export const BROWSER: AppMeta = { id: "browser", title: "Web Preview", glyph: PreviewIcon, cmd: "preview" };
 
 /** A guest port and a path on it (with the query and fragment). */
 export interface GuestPlace { port: number; path: string }

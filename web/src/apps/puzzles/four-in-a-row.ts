@@ -10,7 +10,7 @@ import type { TerminalApp } from "../types.ts";
 export default {
 	id: "four-in-a-row",
 	title: "Four in a Row",
-	desc: "Connect four against the computer, in a window on the page",
+	desc: "Connect four against the computer",
 	// The board, a few discs dropped in.
 	icon: { svg: '<path fill-rule="evenodd" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm.4 4a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Zm4 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Zm4 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Zm4 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Zm-12 4a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Zm4 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Zm4 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Zm4 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Zm-12 4a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Zm4 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Zm4 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Zm4 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Z"/><path opacity=".6" d="M8.8 16a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0Zm4 0a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0Zm0-4a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0Zm4 4a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0Z"/>' },
 	colors: ["#3b82f6", "#1e3a8a"],

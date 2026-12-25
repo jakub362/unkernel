@@ -54,7 +54,7 @@ function size(): string {
 export default {
 	id: "plasma-mobile",
 	title: "Plasma Mobile",
-	desc: "KDE's phone interface in a window on the page",
+	desc: "KDE's phone interface",
 	// A phone with a navigation bar (crafted).
 	icon: { svg: '<path fill-rule="evenodd" d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm0 2.5v13h8v-13Z"/><rect x="10" y="19" width="4" height="1.4" rx=".7" fill="#1e293b"/><circle cx="12" cy="10" r="2"/>' },
 	colors: ["#22d3ee", "#1d4ed8"],

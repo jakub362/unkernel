@@ -15,7 +15,7 @@ import kde, { KDE_SH, PANEL_SH, SETUP_SH } from "./kde.ts";
 export default {
 	id: "kde-screen",
 	title: "KDE (keeps running)",
-	desc: "KDE Plasma on the system's own screen: Suspend saves it with every open program, and the next visit goes on from there in seconds",
+	desc: "KDE Plasma that is saved with every open program when you leave, and goes on in seconds",
 	icon: kde.icon,
 	colors: ["#34d399", "#064e3b"],
 	needs: { net: true, display: true },

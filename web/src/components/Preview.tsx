@@ -131,7 +131,7 @@ export function Browser({ id }: { id: string }) {
 	};
 
 	return (
-		<div id={id} ref={root} tabIndex={-1} aria-label={`Browser: the guest's port ${here.port}`} className="absolute inset-0 flex flex-col outline-none">
+		<div id={id} ref={root} tabIndex={-1} aria-label={`Web Preview: the guest's port ${here.port}`} className="absolute inset-0 flex flex-col outline-none">
 			<div className="relative flex flex-none items-center gap-1 border-b border-line bg-surface px-1.5 py-1 pointer-coarse:gap-1.5 pointer-coarse:py-1.5">
 				<button id={ids.reload} type="button" className={tool} title="Reload" aria-label="Reload the page" disabled={!src} onClick={reload}>
 					<RebootIcon size={14} />

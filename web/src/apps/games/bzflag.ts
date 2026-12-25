@@ -26,7 +26,7 @@ sleep 2
 export default {
 	id: "bzflag",
 	title: "BZFlag",
-	desc: "3D tank battles against robots (OpenGL), on X in the Display window",
+	desc: "3D tank battles against robots",
 	// A tank under a flag (crafted).
 	icon: { svg: '<path d="M3 15h18l-2 4H5Z"/><path d="M7 11h8l1 3H6Z"/><path d="M14.5 11.5H21V13h-6.5Z"/><path d="M5 3h1.5v8H5Z"/><path opacity=".8" d="M6.5 3H12l-1.5 2L12 7H6.5Z"/>' },
 	colors: ["#2563eb", "#14532d"],

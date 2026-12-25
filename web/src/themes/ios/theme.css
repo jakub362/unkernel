@@ -649,6 +649,12 @@
 :root[data-desktop="ios"] .kw-app section[data-pane] h3 + * {
 	padding: 0 16px; border-radius: 10px; background: var(--ios-cell);
 }
+/* Sliders: a 4 pt track, a round white handle. */
+:root[data-desktop="ios"] .slider { height: 30px; --thumb: 24px; --tone: var(--ios-blue); }
+:root[data-desktop="ios"] .slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--tone) var(--fill), var(--ios-fill) var(--fill)); }
+:root[data-desktop="ios"] .slider::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--tone) var(--fill), var(--ios-fill) var(--fill)); }
+:root[data-desktop="ios"] .slider::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 25%); }
+:root[data-desktop="ios"] .slider::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 25%); }
 :root[data-desktop="ios"] .kw-app :is(pre, code, kbd, [data-log]) { font-family: var(--font-mono); }
 /* Checkboxes as switches (51 x 31 pt), at the row's end; radios as a checkmark. */
 :root[data-desktop="ios"] label:has(> input[type="checkbox"].peer) { align-items: center; min-height: 44px; gap: 12px; color: var(--ios-label); font-family: var(--font-sans); }

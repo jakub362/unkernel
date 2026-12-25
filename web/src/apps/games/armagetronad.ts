@@ -19,7 +19,7 @@ import { SDL_WL, SDL_WL_PACKAGES } from "../sdlwl.ts";
 export default {
 	id: "armagetronad",
 	title: "Armagetron",
-	desc: "Light cycles in 3D against the computer (OpenGL), in a window on the page",
+	desc: "Light cycles in 3D against the computer",
 	// A light cycle and the wall behind it.
 	icon: { svg: '<path d="M2 9h9v2H2Zm0 4h7v2H2Z" opacity=".6"/><path fill-rule="evenodd" d="M11 9h6l4 4v2h-1.200a3 3 0 0 1-5.600 0H14a3 3 0 0 1-3-3Z"/><circle cx="17" cy="15.500" r="2"/>' },
 	colors: ["#f97316", "#0f172a"],

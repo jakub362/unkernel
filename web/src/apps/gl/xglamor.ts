@@ -10,7 +10,7 @@ import { X_KMS_PACKAGES, X_KMS_SH } from "../xkms.ts";
 export default {
 	id: "xglamor",
 	title: "X + glamor",
-	desc: "X.Org with the modesetting driver and glamor on /dev/dri, and glxgears on the GPU",
+	desc: "An X server on the graphics chip, with turning gears",
 	icon: "X",
 	colors: ["#475569", "#0f172a"],
 	needs: { display: true, net: true },

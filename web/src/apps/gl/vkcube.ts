@@ -10,7 +10,7 @@ import type { TerminalApp } from "../types.ts";
 export default {
 	id: "vkcube",
 	title: "vkcube",
-	desc: "Vulkan's spinning cube in a window on the page: the guest's Vulkan rendered on this browser's WebGPU (guest Vulkan)",
+	desc: "Vulkan's spinning cube",
 	// A solid cube, its three faces apart (crafted).
 	icon: { svg: '<path fill-rule="evenodd" d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7Zm0 2.3L6.2 7.9 12 11l5.8-3.1Zm-6.5 4.8v6.2l5.5 3V12.6Zm13 0-5.5 3v6.2l5.5-3Z"/>' },
 	colors: ["#ac162c", "#2e1065"],

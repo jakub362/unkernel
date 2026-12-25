@@ -17,7 +17,7 @@ import { SDL_WL, SDL_WL_PACKAGES } from "../sdlwl.ts";
 export default {
 	id: "blobby",
 	title: "Blobby Volley",
-	desc: "Beach volleyball between two blobs (OpenGL, SDL2), in a window on the page",
+	desc: "Beach volleyball between two blobs",
 	// A blob with its eyes, and the ball (crafted).
 	icon: { svg: '<path fill-rule="evenodd" d="M6 21c-1.5 0-2-1-2-2.5C4 13 7.5 9 12 9s8 4 8 9.5c0 1.5-.5 2.5-2 2.5Zm2.9-7a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0Zm4 0a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0Z"/><circle opacity=".8" cx="17.5" cy="4.5" r="2.5"/>' },
 	colors: ["#fbbf24", "#0369a1"],

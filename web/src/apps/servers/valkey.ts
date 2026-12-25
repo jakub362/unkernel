@@ -206,7 +206,7 @@ quit leaves the server running; ./run.sh connects again; valkey-cli SHUTDOWN sto
 export default {
 	id: "valkey",
 	title: "Valkey",
-	desc: "A Valkey (Redis-compatible) server with a seeded leaderboard, geo set and stream, then valkey-cli",
+	desc: "A Valkey (Redis) database with sample data",
 	// A key (Simple Icons has no Valkey logo).
 	icon: { svg: '<g transform="rotate(-45 12 12)"><path fill-rule="evenodd" d="M6.5 6.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm-2 5.5a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z"/><path d="M11 10.7h12v2.6H11Zm6.5 2.6h2.2v3.2h-2.2Zm3.3 0H23v2.4h-2.2Z"/></g>' },
 	colors: ["#ff4f64", "#5b2a86"],

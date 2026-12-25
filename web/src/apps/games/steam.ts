@@ -238,7 +238,7 @@ exec "$@"
 export default {
 	id: "steam",
 	title: "Steam",
-	desc: "Valve's native arm64 Steam client (experimental, unsupported by Valve), as windows on the page through Xwayland",
+	desc: "Valve's game store and library (experimental)",
 	// Rising steam, three wisps (crafted).
 	icon: { svg: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 20c-2-2.5 2-4 0-6.5s2-4 0-6.5"/><path d="M12 21c-2-2.5 2-4.5 0-7s2-4.5 0-7 1-3 0-4"/><path d="M17 20c-2-2.5 2-4 0-6.5s2-4 0-6.5"/></g>' },
 	colors: ["#1b2838", "#0b1220"],

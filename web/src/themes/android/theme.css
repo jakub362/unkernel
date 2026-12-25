@@ -598,8 +598,16 @@
 :root[data-desktop="android"] .kw-app section[data-pane] { font-size: 14px; line-height: 20px; color: var(--md-on-surface); }
 :root[data-desktop="android"] .kw-app section[data-pane] > h2 { font: 400 32px/40px var(--font-sans); }
 :root[data-desktop="android"] .kw-app section[data-pane] > p { font-size: 14px; color: var(--md-on-surface-variant); }
-:root[data-desktop="android"] .kw-app section[data-pane] h3 { margin: 24px 0 8px; padding: 0 4px; font: 500 14px/20px var(--font-sans); letter-spacing: .01em; color: var(--md-primary); }
+:root[data-desktop="android"] .kw-app section[data-pane] h3 { margin: 24px 0 8px; padding: 0; font: 500 14px/20px var(--font-sans); letter-spacing: .01em; color: var(--md-primary); }
 :root[data-desktop="android"] .kw-app section[data-pane] h3 > span { display: none; }
+/* In a row with an icon or a value: the row has the space. */
+:root[data-desktop="android"] .kw-app section[data-pane] .flex > h3 { margin: 0; }
+/* Sliders (SliderTokens: a 16 dp active track, a 4 x 44 dp bar as the handle; here 8 and 24). */
+:root[data-desktop="android"] .slider { height: 28px; --tone: var(--md-primary); }
+:root[data-desktop="android"] .slider::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--tone) var(--fill), var(--md-secondary-container) var(--fill)); }
+:root[data-desktop="android"] .slider::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--tone) var(--fill), var(--md-secondary-container) var(--fill)); }
+:root[data-desktop="android"] .slider::-webkit-slider-thumb { height: 20px; margin-top: -8px; border-color: var(--md-surface); border-radius: 8px; }
+:root[data-desktop="android"] .slider::-moz-range-thumb { height: 20px; border-color: var(--md-surface); border-radius: 8px; }
 :root[data-desktop="android"] .kw-app :is(pre, code, kbd, [data-log]) { font-family: var(--font-mono); }
 /* Checkboxes as switches (SwitchTokens: track 52 x 32, the handle 16 dp off, 24 dp on, 28 dp pressed). */
 :root[data-desktop="android"] label:has(> input[type="checkbox"].peer) { align-items: center; min-height: 56px; gap: 16px; color: var(--md-on-surface); font-family: var(--font-sans); }

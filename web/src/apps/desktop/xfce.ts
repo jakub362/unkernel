@@ -19,7 +19,7 @@ const XFCONF = "~/.config/xfce4/xfconf/xfce-perchannel-xml";
 export default {
 	id: "xfce",
 	title: "Xfce",
-	desc: "The Xfce desktop in a window on the page, through Xwayland",
+	desc: "A light, classic desktop",
 	// A screen with a panel along its bottom, on a stand (crafted).
 	icon: { svg: '<path fill-rule="evenodd" d="M3 3h18a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 2v9h16V5Z"/><path d="M9 19.5h6V21H9Z"/>' },
 	colors: ["#3b82f6", "#1e3a8a"],

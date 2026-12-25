@@ -11,9 +11,9 @@ const icon = { svg: '<path fill="none" stroke="currentColor" stroke-width="2" st
 export default {
 	kind: "page",
 	id: "private",
-	title: "Private mode",
+	title: "Private Tab",
 	glyph: "🕶",
-	desc: "A fresh system in a new tab that saves nothing: files, programs, sign-ins and settings are gone when the tab closes",
+	desc: "A fresh system in a new tab that saves nothing",
 	icon,
 	colors: ["#7c3aed", "#1e1b4b"],
 	open() {

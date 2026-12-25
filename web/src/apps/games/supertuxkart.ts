@@ -42,7 +42,7 @@ const CONFIG = "~/.config/supertuxkart/config-0.10/config.xml";
 export default {
 	id: "supertuxkart",
 	title: "SuperTuxKart",
-	desc: "Kart racing against the computer (OpenGL ES, SDL2), in a window on the page; a 680 MiB download",
+	desc: "Kart racing against the computer (a 680 MB download)",
 	// A kart, its driver's head above the seat (crafted).
 	icon: { svg: '<path opacity=".7" d="M2 15l1.5-3H9l1-2.5h4l1 2.5h5.5L22 15Z"/><circle opacity=".6" cx="12" cy="6" r="2.5"/><circle cx="6.5" cy="17.5" r="3"/><circle cx="17.5" cy="17.5" r="3"/>' },
 	colors: ["#f59e0b", "#1e40af"],

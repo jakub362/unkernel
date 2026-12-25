@@ -297,7 +297,7 @@ const README = "fx, the coding agent, talking to a model that runs in this brows
 export default {
 	id: "fx-local",
 	title: "fx (local model)",
-	desc: "fx on a model in this browser's GPU: Ollama on guest Vulkan as fx's local connection; asks which model (Qwen3 1.7B, 1296 MiB, guest memory 3 GiB or more; or smaller ones), fetched with Ollama and llama.cpp on first run",
+	desc: "The fx coding agent on a model that runs on this device (up to 1.3 GB)",
 	icon: "𝒇x",
 	// fx's tile in the Ollama app's teal.
 	colors: ["#0f766e", "#09090b"],

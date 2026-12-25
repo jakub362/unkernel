@@ -15,7 +15,7 @@ import { X_KMS_PACKAGES, X_KMS_SH } from "../xkms.ts";
 export default {
 	id: "extremetuxracer",
 	title: "Extreme Tux Racer",
-	desc: "Slide Tux down snowy slopes (OpenGL), on X in the Display window",
+	desc: "Slide Tux down snowy slopes",
 	// Snowy peaks (crafted).
 	icon: { svg: '<path opacity=".65" d="M1 21 9 6l4.2 7.6L16 9l7 12Z"/><path d="M9 6l2.6 4.8-1.4-.9-1.2 1.6-1.3-1.6-1.3.9Zm7 3 1.9 3.1-1-.6-.9 1.1-.8-1Z"/>' },
 	colors: ["#38bdf8", "#1e3a8a"],

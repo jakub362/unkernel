@@ -137,7 +137,7 @@ const PAGE: Command[] = [
 		else KW.ui!.toast("No Wayland app runs: wland CMD in a terminal starts one (the launcher's foot)");
 	} },
 	{ id: "launcher", group: "app", keys: ["o"], combos: APPLE ? ["Meta+KeyK", "Ctrl+Shift+KeyO"] : ["Ctrl+Shift+KeyO"], label: "Apps: the launcher (again closes it)", brief: "apps", run: () => toggleLauncher() },
-	{ id: "preview", group: "app", keys: ["p"], label: "Browser: a web server in the guest (the last port, or 8000; in front, minimizes it)", brief: "browser", run: () => togglePreview() },
+	{ id: "preview", group: "app", keys: ["p"], label: "Web Preview: a web server in the guest (the last port, or 8000; in front, minimizes it)", brief: "browser", run: () => togglePreview() },
 	{ id: "copy", group: "app", keys: ["y"], label: "Copy diagnostics", brief: "copy", run: () => KW.ui!.copyDiagnostics() },
 	{ id: "reboot", group: "machine", keys: ["r"], label: "Reboot (asks first)", brief: "reboot", run: () => KW.ui!.confirmReboot() },
 	{ id: "suspend", group: "machine", keys: ["z"], label: "Suspend: save the system in this browser and stop (Resume, or the next load, resumes it)", brief: "suspend", run: () => KW.ui!.suspend() },

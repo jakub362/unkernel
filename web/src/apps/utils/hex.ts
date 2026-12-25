@@ -219,7 +219,7 @@ echo
 export default {
 	id: "hex",
 	title: "Hex",
-	desc: "Hex, local voice dictation, in a window on the page: speech to text on this browser's WebGPU (guest Vulkan) or the CPU, dictated or from audio files; Hex and its model (47 + 698 MiB) are fetched on first run; dictation needs the microphone",
+	desc: "Speak and it types: runs on this device (a 750 MB download)",
 	// Hex's mark: two nested hexagon outlines around a solid hexagonal core
 	// (resources/linux/tray-symbolic.svg in github.com/anomalyco/hex).
 	icon: { viewBox: "0 0 32 32", svg: '<path fill-rule="evenodd" d="M16 0.319L29.58 8.159L29.58 23.841L16 31.681L2.42 23.841L2.42 8.159ZM16 2.282L27.88 9.141L27.88 22.859L16 29.718L4.12 22.859L4.12 9.141Z"/><path fill-rule="evenodd" d="M16 5.619L24.99 10.809L24.99 21.191L16 26.381L7.01 21.191L7.01 10.809ZM16 7.582L23.29 11.791L23.29 20.209L16 24.418L8.71 20.209L8.71 11.791Z"/><path d="M16 11.3L20.07 13.65L20.07 18.35L16 20.7L11.93 18.35L11.93 13.65Z"/>' },

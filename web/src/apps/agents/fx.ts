@@ -10,7 +10,7 @@ import type { TerminalApp } from "../types.ts";
 export default {
 	id: "fx",
 	title: "fx",
-	desc: "The fx coding agent, installed into ~/.local/bin on first use",
+	desc: "The fx coding agent",
 	icon: "𝒇x",
 	colors: ["#3f3f46", "#09090b"],
 	needs: { net: true },

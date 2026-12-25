@@ -7,7 +7,7 @@ import type { TerminalApp } from "../types.ts";
 export default {
 	id: "kmscube",
 	title: "kmscube",
-	desc: "A spinning cube on the GPU: Mesa on /dev/dri, rendered through the browser's WebGL2",
+	desc: "A spinning cube, drawn with OpenGL",
 	// A cube.
 	icon: { svg: '<path d="M12 2 3 7v10l9 5 9-5V7Zm0 2.3 6.5 3.6L12 11.5 5.5 7.9ZM5 9.6l6 3.3v6.5l-6-3.3Zm14 0v6.5l-6 3.3v-6.5Z"/>' },
 	colors: ["#0ea5e9", "#6366f1"],

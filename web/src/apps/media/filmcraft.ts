@@ -70,7 +70,7 @@ exec "$APP/AppRun" --graphics default "$@"
 export default {
 	id: "filmcraft",
 	title: "FilmCraft",
-	desc: "The FilmCraft video editor in a window on the page, its effects on this browser's WebGPU (guest Vulkan); its AppImage (98 MiB) is fetched on first run",
+	desc: "The FilmCraft video editor (a 98 MB download)",
 	// Crafted: a clapperboard.
 	icon: { svg: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 10h17v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1Z"/><path d="m3.2 9.6-.5-2.9a1 1 0 0 1 .8-1.2l14.8-2.6a1 1 0 0 1 1.2.8l.5 2.9Z"/><path d="m8 4.8 2.6 3.6M13.4 3.9l2.6 3.6" stroke-linecap="round"/></g>' },
 	colors: ["#f97316", "#431407"],

@@ -10,7 +10,7 @@ import { KDE_GAME_PACKAGES } from "../kdegame.ts";
 export default {
 	id: "kblocks",
 	title: "KBlocks",
-	desc: "Falling blocks, in a window on the page",
+	desc: "Falling blocks",
 	// Falling blocks.
 	icon: { svg: '<path d="M4 15h5v5H4Zm5.500 0h5v5h-5Zm5.500 0h5v5h-5Zm-5.500-5.500h5v5h-5Z"/><path d="M4 3h5v5H4Z" opacity=".6"/>' },
 	colors: ["#a855f7", "#3b0764"],

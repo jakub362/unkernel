@@ -318,7 +318,7 @@ note "Still connected. ./bt.sh shell is bluetoothctl (disconnect $addr ends the 
 const app = {
 	id: "bluetooth",
 	title: "Bluetooth",
-	desc: "Try the guest's Bluetooth on a BLE device: scan, connect, its GATT services, values and notifications, with BlueZ's bluetoothctl and btmon",
+	desc: "Look for Bluetooth devices and talk to them",
 	// The Bluetooth rune (crafted).
 	icon: { svg: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m7 7.5 10 9-5 4.5V3l5 4.5-10 9"/>' },
 	colors: ["#3b82f6", "#1e3a8a"],

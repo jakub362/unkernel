@@ -351,7 +351,7 @@ int main(void)
 export default {
 	id: "nvim",
 	title: "Neovim",
-	desc: "Neovim with a start screen, fuzzy finder, terminal and tree-sitter, from one plugin-free config",
+	desc: "A text editor for the terminal, set up and ready",
 	// A stylised N (not Neovim's logo).
 	icon: { svg: '<path d="M4 3.5h3.6l8.8 11.7V3.5H20v17h-3.6L7.6 8.8v11.7H4Z"/><path opacity=".55" d="M4 3.5h3.6v17H4Z"/>' },
 	colors: ["#45d483", "#0b3a5c"],

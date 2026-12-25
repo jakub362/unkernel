@@ -94,7 +94,7 @@ export function Check({ id, name, on, off, value, label, note, forced, blocked }
 			</span>
 			<span>
 				<span className={checked ? "text-fg" : ""}>{label}</span>
-				{note && <small className="block text-[11.5px] text-faint">{note}</small>}
+				{note && <small className="block text-[11.5px] text-faint first-letter:uppercase">{note}</small>}
 			</span>
 		</label>
 	);
@@ -322,10 +322,11 @@ export function StorageOptions() {
 	const [live, setLive] = useState<number | null>(null); // the whole GiB the slider is dragged to
 	return (
 		<OptionsForm>
-			{PRIVATE ? <p className="text-[12.5px] text-fg">Private mode: nothing is saved. What you install and make is in memory, and gone when this tab closes.</p> : (
-				<p className="text-[12.5px] text-muted">
-					<button type="button" className="btn btn-sm" onClick={openPrivate}>Open a private tab</button> A fresh system that saves nothing.
-				</p>
+			{PRIVATE ? <p className="text-[12.5px] text-fg">This is a private tab: nothing is saved. What you install and make is in memory, and gone when this tab closes.</p> : (
+				<div className="flex flex-col items-start gap-1.5">
+					<button type="button" className="btn btn-sm" onClick={openPrivate}>Open a private tab</button>
+					<small className="text-[11.5px] text-faint">A fresh system that saves nothing.</small>
+				</div>
 			)}
 			<Checks>
 				<Check id="opt-data" name="data" on="on" off="off" value={o.data} label="Data disk" note="your files and programs, saved in this browser" />
@@ -450,11 +451,11 @@ export function DisplayOptions() {
 	// Guest GL: Debian only, and only where the page has the renderer and WebGL2.
 	const glOff = cfg.glBlocked ?? (GL_DISTROS.includes(distroFamily(o.distro)) ? null : `${GL_DISTROS.join(", ")} only (its Mesa has the virgl driver)`);
 	const glNote = glOff ? `Off: ${glOff}` : cfg.glWhy ? `This boot runs without it: ${cfg.glWhy}`
-		: "on this computer's graphics card, through the browser's WebGL";
+		: "on this device's graphics chip, through the browser's WebGL";
 	// Guest Vulkan: Debian only, and only where the page has the translator and WebGPU.
 	const vkOff = cfg.vkBlocked ?? (VK_DISTROS.includes(distroFamily(o.distro)) ? null : `${VK_DISTROS.join(", ")} only`);
 	const vkNote = vkOff ? `Off: ${vkOff}` : cfg.vkWhy ? `This boot runs without it: ${cfg.vkWhy}`
-		: "on this computer's graphics card, through the browser's WebGPU";
+		: "on this device's graphics chip, through the browser's WebGPU";
 	return (
 		<OptionsForm>
 			<Checks>
@@ -519,7 +520,7 @@ export function DesktopTheme() {
 	const { id } = useTheme();
 	return (
 		<fieldset className="flex max-w-sm flex-col gap-1.5">
-			<legend className="mb-1.5 text-[11.5px] text-faint">Desktop</legend>
+			<legend className="mb-1.5 text-[11.5px] text-faint">Look of this page</legend>
 			<div className="flex flex-wrap gap-x-5 gap-y-1" role="radiogroup" id="opt-desktop">
 				{THEMES.map((t) => <Radio key={t.id} id={`opt-desktop-${t.id}`} value={t.id} current={id} label={t.name} onPick={() => void setTheme(t.id)} />)}
 			</div>
@@ -533,13 +534,13 @@ export function Theme() {
 	const { scheme } = useTheme();
 	return (
 		<fieldset className="flex max-w-sm flex-col gap-1.5" aria-describedby={scheme ? "opt-theme-note" : undefined}>
-			<legend className="mb-1.5 text-[11.5px] text-faint">Theme</legend>
+			<legend className="mb-1.5 text-[11.5px] text-faint">Light or dark</legend>
 			<div className={`flex flex-wrap gap-x-5 gap-y-1 ${scheme ? "opacity-60" : ""}`} role="radiogroup" id="opt-theme">
 				<Radio id="opt-theme-auto" name="theme" value="auto" current={theme} label="Auto" />
 				<Radio id="opt-theme-dark" name="theme" value="dark" current={theme} label="Dark" />
 				<Radio id="opt-theme-light" name="theme" value="light" current={theme} label="Light" />
 			</div>
-			{scheme && <p id="opt-theme-note" className="text-[11.5px] text-faint">This desktop has a {scheme} look only; the setting applies to the other desktops.</p>}
+			{scheme && <p id="opt-theme-note" className="text-[11.5px] text-faint">This look is {scheme} only; the setting applies to the others.</p>}
 		</fieldset>
 	);
 }

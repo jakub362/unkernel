@@ -10,7 +10,7 @@ import type { TerminalApp } from "../types.ts";
 export default {
 	id: "puzzles",
 	title: "Puzzles",
-	desc: "Simon Tatham's 40 small logic puzzles, in windows on the page",
+	desc: "Simon Tatham's 40 small logic puzzles",
 	// A puzzle grid with three cells filled.
 	icon: { svg: '<path fill-rule="evenodd" d="M3 3h18v18H3Zm2 2v4h4V5Zm5 0v4h4V5Zm5 0v4h4V5ZM5 10v4h4v-4Zm5 0v4h4v-4Zm5 0v4h4v-4ZM5 15v4h4v-4Zm5 0v4h4v-4Zm5 0v4h4v-4Z"/><path opacity=".7" d="M5 5h4v4H5Zm10 5h4v4h-4Zm-5 5h4v4h-4Z"/>' },
 	colors: ["#06b6d4", "#164e63"],

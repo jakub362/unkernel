@@ -68,7 +68,7 @@ const owner = (p: GuestPort): string => p.comm ?? (p.uid === 0 ? "A root process
 /** Where it listens, and whether the Browser (the guest's 127.0.0.1) or the tailnet reaches it. */
 function where(p: GuestPort, tailnet: boolean): string {
 	const on = p.addrs.join(", ");
-	if (!p.reachable) return `Only on ${on}: the Browser connects to 127.0.0.1`;
+	if (!p.reachable) return `Only on ${on}: Web Preview connects to 127.0.0.1`;
 	if (p.scope === "all") return tailnet ? "All interfaces, the tailnet too" : "All interfaces";
 	return p.scope === "loopback" ? "Loopback only" : `Only on ${on}`;
 }
@@ -94,11 +94,11 @@ function PortRow({ p, mark, tailnet, pick }: { p: GuestPort; mark: string; tailn
 	const web = !p.proto && p.reachable, sw = previewSupported();
 	return (
 		<DeviceRow id={`tb-ports-port-${p.port}`} tone={p.reachable ? "ok" : "idle"} label={owner(p)} where={`:${p.port}`} detail={[mark, where(p, tailnet)].filter(Boolean).join(" · ")}>
-			{p.proto && <span className="flex-none px-2 font-mono text-[11px] text-faint" title={`${p.proto}: not HTTP, not for the Browser`}>{p.proto}</span>}
+			{p.proto && <span className="flex-none px-2 font-mono text-[11px] text-faint" title={`${p.proto}: not HTTP, not for Web Preview`}>{p.proto}</span>}
 			{web && sw && <CopyUrl port={p.port} />}
 			{web && (
-				<RowButton id={`tb-ports-open-${p.port}`} title={sw ? `Open port ${p.port} in the Browser window` : "The Browser needs a secure context (https or localhost)"} disabled={!sw}
-					onClick={() => pick({ label: "Open in Browser", run: () => void openPreview(p.port) })}>Open</RowButton>
+				<RowButton id={`tb-ports-open-${p.port}`} title={sw ? `Open port ${p.port} in Web Preview` : "Web Preview needs a secure context (https or localhost)"} disabled={!sw}
+					onClick={() => pick({ label: "Open in Web Preview", run: () => void openPreview(p.port) })}>Open</RowButton>
 			)}
 		</DeviceRow>
 	);
@@ -118,7 +118,7 @@ export function PortsPanel(props: PopoverProps) {
 				<DeviceList id="tb-ports-list" label="Listening servers">
 					{ports.map((p) => (
 						<PortRow key={p.port} p={p} tailnet={tailnet} pick={pick}
-							mark={p.port !== marked ? "" : shown != null ? "In the Browser" : "Opened last"} />
+							mark={p.port !== marked ? "" : shown != null ? "In Web Preview" : "Opened last"} />
 					))}
 				</DeviceList>
 			)}

@@ -2207,7 +2207,7 @@ deletes it: the fresh boot changes the disk; autosuspend.ts
   other older version, unawaited): `meta` (time, the page's kernel URL, UP
   or SMP, the CPU count, the banner, the device
   options, the disks' snapshot state, the console's last 64 KiB, the
-  Browser window (port, path, shown), the terminals 1-9 whose sessions
+  Web Preview window (port, path, shown), the terminals 1-9 whose sessions
   the snapshot lists (number, name, session id, the Terminal window they
   were tabs of and whether shown there) and the current terminal) and
   `bytes` (the `encodeSnapshot()` Blob, made before the
@@ -2250,7 +2250,7 @@ deletes it: the fresh boot changes the disk; autosuspend.ts
   connections do not survive (their TCP ends are reset), nor do
   `vm.exec()` pipes. A guest server keeps running and listening, but
   its connections from the old page (the preview's requests) are reset. The
-  Browser window open at the suspend (port, path, shown) opens again
+  Web Preview window open at the suspend (port, path, shown) opens again
   once its port answers (`reopenPreview()`, `waitPort()` from launcher.ts,
   at most 15 s; else a toast says Ctrl-A p opens it), on the new kernel's
   vmId: the old iframe could not have been kept, since the resume is a

@@ -16,7 +16,7 @@ import { X_KMS_PACKAGES, X_KMS_SH } from "../xkms.ts";
 export default {
 	id: "trigger-rally",
 	title: "Trigger Rally",
-	desc: "Rally driving against the clock (OpenGL), on X in the Display window",
+	desc: "Rally driving against the clock",
 	// A rally car (crafted).
 	icon: { svg: '<path fill-rule="evenodd" d="M3 15l2-5c.3-.6.8-1 1.5-1h9c.7 0 1.2.4 1.5 1l2 5v3h-2a2 2 0 0 1-4 0H9.5a2 2 0 0 1-4 0H3Zm4-4.5h4.5v3H6Zm6 0h4l1 3h-5Z"/>' },
 	colors: ["#dc2626", "#78350f"],

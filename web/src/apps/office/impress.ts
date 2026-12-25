@@ -9,7 +9,7 @@ import { KDE_GAME_PACKAGES } from "../kdegame.ts";
 export default {
 	id: "impress",
 	title: "LibreOffice Impress",
-	desc: "Presentations, in a window on the page",
+	desc: "Presentations",
 	// A page with a chart.
 	icon: { svg: '<path fill-rule="evenodd" d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM7 14h2v4H7Zm3-3h2v7h-2Zm3 1.500h2V18h-2Z"/>' },
 	colors: ["#fb923c", "#9a3412"],

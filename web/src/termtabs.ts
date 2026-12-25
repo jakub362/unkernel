@@ -65,7 +65,7 @@ export type TermState = "opening" | "open" | "ended";
  * foreground of a tty N one, when it is not the shell, else "".
  */
 export interface Term { n: number; name: string; state: TermState; note: string; fg: string }
-/** What a tab shows: its title (console, tty N, the foreground program, an app's name) and state; note: why it ended. */
+/** What a tab shows: its title (Console, Terminal N, the foreground program, an app's name) and state; note: why it ended. */
 export interface TabLabel { title: string; state: TermState; note: string }
 
 export interface TermTabsState {
@@ -85,7 +85,7 @@ export interface TermTabsState {
 
 /** The console's Terminal window. */
 export const CONSOLE_WIN = "terminal-1";
-const CONSOLE_LABEL: TabLabel = { title: "console", state: "open", note: "" };
+const CONSOLE_LABEL: TabLabel = { title: "Console", state: "open", note: "" };
 
 const $ = createStore<TermTabsState>({ windows: [], last: CONSOLE_WIN, terms: [], current: 0 });
 export const termTabs$ = $;
@@ -106,11 +106,13 @@ export const targetWindow = (): TermWindow | undefined => termWindow($.get().las
 
 /** Terminal n besides the console, if it is open. */
 export const findTerm = (n: number, terms = $.get().terms): Term | undefined => terms.find((t) => t.n === n);
+/** A terminal's name as shown: its app's title (it is named by the app's id), and "Terminal N" for "tty N". */
+const termName = (name: string): string => cfg.appMeta?.(name)?.title ?? name.replace(/^tty (?=\d+$)/, "Terminal ");
 /** Terminal n's tab label (see the top of this file); `terms`: a render's own copy of the state's. */
 export function tabLabel(n: number, terms = $.get().terms): TabLabel {
 	if (n === 0) return CONSOLE_LABEL;
 	const t = findTerm(n, terms);
-	return t ? { title: t.fg || t.name, state: t.state, note: t.note } : { title: `tty ${n}`, state: "opening", note: "" };
+	return t ? { title: t.fg || termName(t.name), state: t.state, note: t.note } : { title: `Terminal ${n}`, state: "opening", note: "" };
 }
 /** The current terminal (see TermTabsState.current). */
 export const currentTerminal = (): number => $.get().current;

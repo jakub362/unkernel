@@ -20,7 +20,7 @@ import { SDL_WL, SDL_WL_PACKAGES } from "../sdlwl.ts";
 export default {
 	id: "openarena",
 	title: "OpenArena",
-	desc: "The Quake III-style arena shooter against bots (OpenGL, ioquake3), in a window on the page; a 449 MiB download",
+	desc: "An arena shooter against bots, like Quake III (a 449 MB download)",
 	// A crosshair (crafted).
 	icon: { svg: '<path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 2a7 7 0 1 1 0 14 7 7 0 0 1 0-14Z"/><path d="M11 1h2v6h-2Zm0 16h2v6h-2ZM1 11h6v2H1Zm16 0h6v2h-6Z"/><circle cx="12" cy="12" r="1.5"/>' },
 	colors: ["#ea580c", "#1c1917"],

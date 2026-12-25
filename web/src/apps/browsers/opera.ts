@@ -89,7 +89,7 @@ Signed-By: /etc/apt/keyrings/opera.asc
 export default {
 	id: "opera",
 	title: "Opera",
-	desc: "The Chromium-based browser, from Opera's apt repository, in a window on the page (a large install)",
+	desc: "Opera, from its makers (a large download)",
 	// Opera's mark: a ring round a tall oval (crafted).
 	icon: { svg: '<path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2.7c-2.1 0-3.8 3.3-3.8 7.3s1.7 7.3 3.8 7.3 3.8-3.3 3.8-7.3-1.7-7.3-3.8-7.3Z"/>' },
 	colors: ["#f87171", "#7f1d1d"],

@@ -16,7 +16,7 @@ import { SDL_WL, SDL_WL_PACKAGES } from "../sdlwl.ts";
 export default {
 	id: "xmoto",
 	title: "X-Moto",
-	desc: "Motocross with real physics (OpenGL, SDL2), in a window on the page",
+	desc: "Motocross with real physics",
 	// A motorbike (crafted).
 	icon: { svg: '<g fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/></g><path d="M5 16l5-6h5l3.5 6.5-1.6.8-3.1-5.3H11l-4.4 5.2Z"/><path d="M13 6.5h3l1 3h-2Z"/>' },
 	colors: ["#eab308", "#7c2d12"],

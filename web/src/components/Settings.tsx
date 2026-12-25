@@ -56,14 +56,14 @@ import { TailscaleSettings } from "./TailscaleSettings.tsx";
 
 const SECTIONS: SectionDef[] = [
 	{ id: "boot", name: "Machine", icon: <MemIcon size={14} />, desc: "The virtual machine and the kernel. Applied when you reboot." },
-	{ id: "distro", name: "Distro", icon: <LayersIcon />, desc: "The root file system the guest boots. Applied when you reboot." },
+	{ id: "distro", name: "Distro", icon: <LayersIcon />, desc: "The Linux that starts here. Applied when you reboot." },
 	{ id: "storage", name: "Storage", icon: <DiskIcon size={14} />, desc: "The data disk: /data and your changes to the root, kept in this browser." },
-	{ id: "network", name: "Network", icon: <PreviewIcon size={14} />, desc: "The guest's internet, and its web servers in a browser window." },
-	{ id: "display", name: "Display and sound", icon: <DisplayIcon size={14} />, desc: "The guest's devices (applied when you reboot), and the terminal's font and colours (at once)." },
-	{ id: "serial", name: "Serial ports", icon: <PlugIcon />, desc: "This browser's serial devices as the guest's /dev/ttyACM ports. Applied at once." },
-	{ id: "bluetooth", name: "Bluetooth", icon: <BluetoothIcon />, desc: "The guest's Bluetooth adapter, and the devices it can find. Applied at once." },
-	{ id: "usb", name: "USB devices", icon: <UsbIcon />, desc: "This browser's USB devices on the guest's USB ports. Applied at once." },
-	{ id: "desktop", name: "Desktop", icon: <WallpaperIcon size={14} />, desc: "The desktop, the theme and the wallpaper. Applied at once." },
+	{ id: "network", name: "Network", icon: <PreviewIcon size={14} />, desc: "The system's internet, and the web servers that run in it." },
+	{ id: "display", name: "Display and sound", icon: <DisplayIcon size={14} />, desc: "The system's devices (applied when you reboot), and the terminal's font and colours (at once)." },
+	{ id: "serial", name: "Serial ports", icon: <PlugIcon />, desc: "This browser's serial devices as the system's /dev/ttyACM ports. Applied at once." },
+	{ id: "bluetooth", name: "Bluetooth", icon: <BluetoothIcon />, desc: "The system's Bluetooth adapter, and the devices it can find. Applied at once." },
+	{ id: "usb", name: "USB devices", icon: <UsbIcon />, desc: "This browser's USB devices on the system's USB ports. Applied at once." },
+	{ id: "desktop", name: "Look and desktop", icon: <WallpaperIcon size={14} />, desc: "How this page looks, and the desktop that opens at the start. Applied at once." },
 	{ id: "session", name: "Session", icon: <PauseIcon size={14} />, desc: "Saving the running system when the tab is hidden or closed." },
 	{ id: "keys", name: "Keyboard", icon: <KeysIcon />, desc: <>Shortcuts work anywhere: {PREFIX}, then a key.</> },
 	{ id: "about", name: "About", icon: <Triangle size={12} /> },
@@ -139,7 +139,7 @@ function Network() {
 			<NetworkOptions />
 			<H3>Tailscale</H3>
 			<TailscaleSettings />
-			<H3>Guest web servers</H3>
+			<H3>Web servers</H3>
 			<PreviewOpen />
 		</>
 	);
@@ -187,7 +187,7 @@ function SerialPorts() {
 	return (
 		<>
 			<p id="serial-status" className="text-muted">
-				A USB serial device (an ESP32, an Arduino) for the guest: Connect, pick it, then use its <code className="text-fg">/dev/ttyACM</code> port in the guest
+				A USB serial device (an ESP32, an Arduino) for the system: Connect, pick it, then use its <code className="text-fg">/dev/ttyACM</code> port in the system
 				(<code className="text-fg">picocom -b 115200 /dev/ttyACM0</code>, esptool, arduino-cli). Ports allowed here before come back at the next boot.
 			</p>
 			{attached.length > 0 && (
@@ -242,7 +242,7 @@ function BluetoothSettings() {
 				then scan and connect in the guest (<code className="text-fg">bluetoothctl</code>, Python's bleak). Only devices added here can be found.
 			</p>
 			<p id="bt-status" className={`mt-2 text-[11.5px] ${v.state?.error && !v.state.attached ? "text-warn" : "text-faint"}`}>{btStatus(v)}</p>
-			{browser && v.unavailable && <p className="mt-1 text-[11.5px] text-warn">The browser sees no Bluetooth adapter on this computer, or it is turned off.</p>}
+			{browser && v.unavailable && <p className="mt-1 text-[11.5px] text-warn">The browser sees no Bluetooth adapter on this device, or it is turned off.</p>}
 			<div className="mt-3 flex flex-col gap-1.5">
 				<div className="flex items-baseline justify-between gap-3 text-[11.5px] text-faint">
 					<label htmlFor="bt-adapter">Adapter</label>
@@ -318,7 +318,7 @@ function UsbDevices() {
 	return (
 		<>
 			<p id="usb-status" className="text-muted">
-				A USB device for the guest (a phone for adb or fastboot, a board in DFU mode, a debug probe, an FTDI, CP210x or CH340 adapter, an SDR): Connect, pick it, and
+				A USB device for the system (a phone for adb or fastboot, a board in DFU mode, a debug probe, an FTDI, CP210x or CH340 adapter, an SDR): Connect, pick it, and
 				the guest sees it as its own (<code className="text-fg">lsusb</code>, libusb programs, <code className="text-fg">/dev/ttyUSB0</code> for serial adapters).
 				Keyboards, drives, cameras and sound devices stay with the browser. Devices allowed here before come back at the next boot.
 			</p>
@@ -352,7 +352,7 @@ function PreviewOpen() {
 	const open = () => { if (!openPreview(port)) ui.toast(`Not a port: ${port}`); };
 	return (
 		<>
-			<p className="text-muted">A web server running in the guest (e.g. <code className="text-fg">python3 -m http.server 8000</code>), in a window over the terminal or a tab of its own while this page stays open. {PREFIX} {keyFor("preview")} opens it too.</p>
+			<p className="text-muted">A web server running in the system (e.g. <code className="text-fg">python3 -m http.server 8000</code>), in a window over the terminal or a tab of its own while this page stays open. {PREFIX} {keyFor("preview")} opens it too.</p>
 			<div className="mt-3 flex flex-wrap items-center gap-2">
 				<label className="flex items-center gap-1.5 text-[11.5px] text-faint">Port
 					<input id="preview-open-port" type="text" inputMode="numeric" value={port} size={5} autoComplete="off" spellCheck={false}
@@ -384,7 +384,7 @@ function KeyboardLayout() {
 				{names.map((n) => <option key={n} value={n}>{layoutName(n)}</option>)}
 			</select>
 			<small id="kb-layout-note" className="text-[11.5px] text-faint">
-				What each key types in the apps' windows (foot, Firefox, GTK apps): set it to this computer's layout. Auto follows the browser's where it tells (Chrome, Edge), else English (US).
+				What each key types in the apps' windows (foot, Firefox, GTK apps): set it to this device's layout. Auto follows the browser's where it tells (Chrome, Edge), else English (US).
 				Terminals type what the browser gives them.
 			</small>
 		</div>

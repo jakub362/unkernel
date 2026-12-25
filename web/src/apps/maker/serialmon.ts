@@ -64,7 +64,7 @@ exec picocom -q -b "$speed" -e b "$port"
 const app = {
 	id: "serialmon",
 	title: "Serial Monitor",
-	desc: "A board on this browser's serial ports, in the terminal: its output and typing to it with picocom",
+	desc: "See what a board writes, and answer it, in a terminal",
 	// A plug's two pins over a prompt line (crafted).
 	icon: { svg: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v4M15 3v4M6.5 7h11v3a5.5 5.5 0 0 1-11 0V7ZM12 15.5v2.5M5 21h14"/></g>' },
 	colors: ["#14b8a6", "#134e4a"],

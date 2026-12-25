@@ -12,7 +12,7 @@ import { XWL_DOWNLOAD, XWL_PACKAGES, XWL_PREP, XWL_SH } from "../xwl.ts";
 export default {
 	id: "x11",
 	title: "X11",
-	desc: "X apps (xterm, xclock, xeyes) as windows on the page, through Xwayland and xwayland-satellite",
+	desc: "Three small X11 programs: xterm, xclock and xeyes",
 	// The X: a thick stroke and a thin one (crafted).
 	icon: { svg: '<path d="M4 3h4l12 18h-4Z"/><path d="M18.6 3H20L5.4 21H4Z"/>' },
 	colors: ["#f97316", "#7c2d12"],

@@ -147,7 +147,7 @@ export default {
 	// Hidden: too slow for the launcher, even stripped (status.md).
 	hidden: true,
 	title: "FreeDOS",
-	desc: "FreeDOS 1.2 booting on a PC emulated by qemu-system-i386, inside the aarch64 Linux in your browser",
+	desc: "A DOS PC with FreeDOS 1.2",
 	// A floppy disk.
 	icon: { svg: '<path fill-rule="evenodd" d="M4 2h13l5 5v13a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm3 1.5v5.5h9V3.5Zm5.5 1h2v3.5h-2ZM5.5 13v7.5h13V13Z"/><path opacity=".55" d="M7.5 15h9v1.2h-9Zm0 2.5h6.5v1.2H7.5Z"/>' },
 	colors: ["#2563eb", "#0b1d4d"],

@@ -9,7 +9,7 @@ import type { TerminalApp } from "../types.ts";
 export default {
 	id: "vkmark",
 	title: "vkmark",
-	desc: "The Vulkan benchmark in a window on the page: its scenes rendered on this browser's WebGPU (guest Vulkan), with FPS per scene",
+	desc: "A Vulkan benchmark, with frames per second for each scene",
 	// A gauge (crafted).
 	icon: { svg: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4.2 17a9 9 0 1 1 15.6 0M12 14l4-5"/><circle cx="12" cy="14" r="1.6"/>' },
 	colors: ["#ac162c", "#7c2d12"],

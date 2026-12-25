@@ -77,5 +77,7 @@ export const fmtFps = (n: number): string => `${n < 10 ? n.toFixed(1) : Math.rou
 /** A count and its noun: 1 CPU, 2 CPUs, 0 CPUs. */
 export const plural = (n: number, w: string): string => `${n} ${w}${n === 1 ? "" : "s"}`;
 
-/** The first letter in upper case: a distro's name (debian: Debian), a sentence. */
+/** A distro's name as shown: debian is Debian, kde is KDE. */
+export const distroTitle = (name: string): string => (name === "kde" ? "KDE" : capitalize(name));
+/** The first letter in upper case: a sentence. */
 export const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);

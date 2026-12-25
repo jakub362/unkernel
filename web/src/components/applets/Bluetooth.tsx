@@ -62,7 +62,7 @@ function summary(v: BluetoothView): { word: string; tone: AppletTone; line: stri
 	if (v.adapter === "off") return { word: "Off", tone: "off", line: "Bluetooth: off" };
 	if (!adapterOn(v)) return { word: "Unavailable", tone: "warn", line: "Bluetooth: the adapter chosen cannot be used here" };
 	if (!v.running || !v.state) return { word: "Not running", tone: "pending", line: "Bluetooth: once the system runs" };
-	if (v.unavailable) return { word: "No adapter", tone: "warn", line: "Bluetooth: the browser sees no Bluetooth adapter on this computer, or it is off" };
+	if (v.unavailable) return { word: "No adapter", tone: "warn", line: "Bluetooth: the browser sees no Bluetooth adapter on this device, or it is off" };
 	if (!v.state.attached) return v.state.error ? { word: "Error", tone: "err", line: `Bluetooth: ${v.state.error}` } : { word: "Attaching", tone: "pending", line: "Bluetooth: attaching" };
 	const n = v.connected.length;
 	if (n) return { word: `${n} connected`, tone: "ok", line: `Bluetooth: on, ${n} device${n === 1 ? "" : "s"} connected` };
@@ -75,7 +75,7 @@ function status(v: BluetoothView): { text: string; warn: boolean } {
 	const a = v.adapters.find((x) => x.id === v.adapter);
 	if (a?.why) return { text: `Not available here: ${a.why}`, warn: true };
 	if (!v.running || !v.state) return { text: "hci0 comes once the system runs", warn: false };
-	if (v.unavailable) return { text: "The browser sees no Bluetooth adapter on this computer, or it is off", warn: true };
+	if (v.unavailable) return { text: "The browser sees no Bluetooth adapter on this device, or it is off", warn: true };
 	const s = v.state;
 	if (!s.attached) return s.error ? { text: `Not attached: ${s.error}`, warn: true } : { text: "Attaching hci0…", warn: false };
 	return { text: `hci0${v.address ? ` ${v.address}` : ""}, ${s.open ? "powered on" : "powered off"}${v.scanning ? ", scanning" : ""}`, warn: false };

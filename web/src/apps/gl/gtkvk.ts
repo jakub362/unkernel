@@ -9,7 +9,7 @@ import type { TerminalApp } from "../types.ts";
 export default {
 	id: "gtkvk",
 	title: "GTK on Vulkan",
-	desc: "GTK 4's demo with its Vulkan renderer in a window on the page, rendered on this browser's WebGPU (guest Vulkan)",
+	desc: "GTK 4's demo, drawn with Vulkan",
 	// A window with a cube in it (crafted).
 	icon: { svg: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 5h18v14H3zM3 9h18"/><path d="M12 11l3.5 2v3.6L12 18.6l-3.5-2V13Z"/>' },
 	colors: ["#ac162c", "#1e3a8a"],

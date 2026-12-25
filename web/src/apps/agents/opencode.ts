@@ -21,7 +21,7 @@ import type { TerminalApp } from "../types.ts";
 export default {
 	id: "opencode",
 	title: "opencode",
-	desc: "The opencode coding agent, installed into ~/.opencode/bin on first use",
+	desc: "The opencode coding agent",
 	// The OpenCode logo, from Simple Icons (CC0 1.0), slug opencode.
 	icon: { svg: '<path d="M22 24H2V0h20zM17 4.8H7v14.4h10z"/>', viewBox: "-3 -3 30 30" },
 	colors: ["#4b4646", "#131010"],

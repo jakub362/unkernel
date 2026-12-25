@@ -15,7 +15,7 @@ import { SDL_WL, SDL_WL_PACKAGES } from "../sdlwl.ts";
 export default {
 	id: "pinball",
 	title: "Pinball",
-	desc: "Emilia Pinball, a 3D table (OpenGL, SDL2), in a window on the page",
+	desc: "A 3D pinball table",
 	// A ball above two flippers (crafted).
 	icon: { svg: '<circle cx="12" cy="7" r="3.5"/><path d="M2.5 15.2l1.1-1.6 7.6 4.8-.9 1.6Zm19 0-1.1-1.6-7.6 4.8.9 1.6Z"/>' },
 	colors: ["#db2777", "#3b0764"],

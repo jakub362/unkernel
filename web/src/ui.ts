@@ -395,7 +395,7 @@ export function createUi(cfg: Config) {
 		 */
 		suspend() {
 			const s = $.get();
-			if (PRIVATE) { ui.toast("Private mode saves nothing, so it cannot suspend"); return; }
+			if (PRIVATE) { ui.toast("A private tab saves nothing, so it cannot suspend"); return; }
 			if (!KW.suspend || !isRunning(s)) { ui.toast("Suspend works once the system runs"); return; }
 			if (phase(s) === "suspending") return; // pressed twice
 			// The Resume card says the rest (the size included), so this toast goes once it is saved.

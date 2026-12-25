@@ -151,7 +151,7 @@ exec chroot "$R" /usr/bin/env -i HOME=/root TERM="$TERM" LANG=C.UTF-8 \
 export default {
 	id: "ubuntu",
 	title: "Ubuntu",
-	desc: "Ubuntu 26.10, fetched from cdimage.ubuntu.com and run in a chroot: glibc, bash, dpkg and apt",
+	desc: "Ubuntu 26.10 in a terminal",
 	// Crafted: a ring with three dots, after Ubuntu's Circle of Friends.
 	icon: { svg: '<circle cx="12" cy="12" r="6.2" fill="none" stroke="currentColor" stroke-width="2.4"/><g stroke="#c34113" stroke-width="1.6"><circle cx="20.6" cy="12" r="2.6"/><circle cx="7.7" cy="19.45" r="2.6"/><circle cx="7.7" cy="4.55" r="2.6"/></g>' },
 	colors: ["#e95420", "#5e2750"],

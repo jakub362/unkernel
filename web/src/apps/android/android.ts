@@ -115,7 +115,7 @@ function size(): string {
 export default {
 	id: "android",
 	title: "Android",
-	desc: "Android 13 in a window: LineageOS, from the Waydroid project, on this Linux",
+	desc: "Android 13, with its own apps",
 	// A robot's head (crafted).
 	icon: { svg: '<path d="M4 16a8 8 0 0 1 16 0Z"/><path fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" d="m7 8-2-3M17 8l2-3"/><circle cx="9" cy="12.500" r="1" fill="#14532d"/><circle cx="15" cy="12.500" r="1" fill="#14532d"/>' },
 	colors: ["#4ade80", "#14532d"],

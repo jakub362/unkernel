@@ -60,7 +60,7 @@ exec mpv $conf --loop-file=inf "$@" "$sample"
 export default {
 	id: "mpv",
 	title: "mpv",
-	desc: "The mpv media player with hardware video decode (VA-API on the browser's WebCodecs), in a window on the page",
+	desc: "A quick, simple video player",
 	// A play triangle in a ring.
 	icon: { svg: '<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2.2a7.8 7.8 0 1 0 0 15.6 7.8 7.8 0 0 0 0-15.6ZM10 8l6.5 4-6.5 4Z"/>' },
 	colors: ["#8b5cf6", "#2e1065"],

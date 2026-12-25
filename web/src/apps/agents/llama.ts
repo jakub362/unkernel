@@ -172,7 +172,7 @@ esac
 export default {
 	id: "llama",
 	title: "llama.cpp",
-	desc: "A language model on the GPU: llama.cpp's Vulkan backend on this browser's WebGPU (guest Vulkan); a tiny story model (1.1 MiB) and llama.cpp (29 MiB) on first run",
+	desc: "A tiny language model on the graphics chip (30 MB)",
 	// A llama's head and neck in profile, its ears up (crafted).
 	icon: { svg: '<path d="M8.6 6.4 8.4 2.6Q8.5 1.6 9.3 2.2l1.3 3.4h1l.6-3.3q.4-.8 1 .1l.1 3.8q1.1.7 1.9 1.8l2.2 1.1q1 .5.6 1.6l-.4 1q-.4.7-1.2.5l-3-.6v9.9H8.2v-9.7q-1-1.2-.9-2.9.1-1.6 1.3-2.5Z"/><circle cx="12.2" cy="8.4" r=".8" fill="#ac162c"/>' },
 	colors: ["#ac162c", "#14532d"],

@@ -54,7 +54,7 @@ exec env LIBGL_ALWAYS_SOFTWARE=1 dbus-run-session -- obs
 export default {
 	id: "obs",
 	title: "OBS Studio",
-	desc: "Record and stream; recordings go to ~/Videos",
+	desc: "Record the screen and stream; recordings go to Videos",
 	// A lens with three blades.
 	icon: { svg: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10.500 6-3.500v10l-6-3.500"/><circle cx="9" cy="12" r="2"/></g>' },
 	colors: ["#94a3b8", "#1e293b"],

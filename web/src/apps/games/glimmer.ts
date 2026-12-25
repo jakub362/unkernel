@@ -6,7 +6,7 @@ import type { TerminalApp } from "../types.ts";
 export default {
 	id: "glimmer",
 	title: "glimmer",
-	desc: "A small game on the guest's framebuffer, keyboard, mouse and sound",
+	desc: "A small game with light, for keyboard and mouse",
 	// A sparkle.
 	icon: { svg: '<path d="M10 2c.6 6.1 3 8.4 9 9-6 .6-8.4 2.9-9 9-.6-6.1-3-8.4-9-9 6-.6 8.4-2.9 9-9Z"/><path opacity=".8" d="M19 13.5c.3 3 1.5 4.2 4 4.5-2.5.3-3.7 1.5-4 4.5-.3-3-1.5-4.2-4-4.5 2.5-.3 3.7-1.5 4-4.5Z"/><path opacity=".6" d="M19 1.5c.2 2 1 2.8 2.5 3-1.5.2-2.3 1-2.5 3-.2-2-1-2.8-2.5-3 1.5-.2 2.3-1 2.5-3Z"/>' },
 	colors: ["#7c3aed", "#ec4899"],

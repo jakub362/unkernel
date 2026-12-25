@@ -242,7 +242,7 @@ if not os.path.exists(mark):
 export default {
 	id: "minecraft",
 	title: "Minecraft",
-	desc: "Minecraft: Java Edition 1.16.5 through the portablemc launcher (OpenGL, OpenJDK), on X in the Display window",
+	desc: "Minecraft: Java Edition 1.16.5",
 	// A block, three faces shaded (crafted).
 	icon: { svg: '<path d="M12 2 21 7l-9 5-9-5Z"/><path opacity=".75" d="M3 7l9 5v10l-9-5Z"/><path opacity=".5" d="M21 7v10l-9 5V12Z"/>' },
 	colors: ["#65a30d", "#422006"],

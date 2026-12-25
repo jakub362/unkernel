@@ -19,7 +19,7 @@ import { SDL_WL, SDL_WL_PACKAGES } from "../sdlwl.ts";
 export default {
 	id: "neverball",
 	title: "Neverball",
-	desc: "Tilt the floor, roll the ball to the goal (OpenGL, SDL2), in a window on the page",
+	desc: "Tilt the floor, roll the ball to the goal",
 	// A ball on a tilted floor (crafted).
 	icon: { svg: '<circle cx="11" cy="8" r="4.5"/><path opacity=".7" d="M2.5 17.5 19.5 12.5 21.5 15 4.5 20Z"/>' },
 	colors: ["#38bdf8", "#312e81"],

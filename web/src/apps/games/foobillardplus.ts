@@ -17,7 +17,7 @@ import { SDL_WL, SDL_WL_PACKAGES } from "../sdlwl.ts";
 export default {
 	id: "foobillardplus",
 	title: "FooBillard++",
-	desc: "3D billiards: 8-ball, 9-ball, snooker, carom (OpenGL), in a window on the page",
+	desc: "3D billiards: 8-ball, 9-ball, snooker, carom",
 	// The 8-ball (crafted).
 	icon: { svg: '<path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path fill-rule="evenodd" d="M12 8.1a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Zm0 .8a.6.6 0 1 1 0 1.2.6.6 0 0 1 0-1.2Zm0 2.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Zm0 .8a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6Z"/>' },
 	colors: ["#15803d", "#052e16"],

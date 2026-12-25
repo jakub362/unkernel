@@ -81,7 +81,7 @@ exec startplasma-x11
 export default {
 	id: "kde",
 	title: "KDE Plasma",
-	desc: "The KDE Plasma 6 desktop in a window on the page, through Xwayland (361 MB to download, 1.4 GB on the disk)",
+	desc: "The full KDE Plasma 6 desktop (361 MB to download)",
 	// A screen with a floating panel (crafted).
 	icon: { svg: '<path fill-rule="evenodd" d="M3 3h18a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 2v11h16V5Z"/><rect x="6" y="12.5" width="12" height="2" rx="1"/><circle cx="12" cy="8.5" r="2"/><path d="M9 19.5h6V21H9Z"/>' },
 	colors: ["#38bdf8", "#4c1d95"],

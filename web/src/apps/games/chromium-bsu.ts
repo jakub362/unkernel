@@ -17,7 +17,7 @@ import { SDL_WL, SDL_WL_PACKAGES } from "../sdlwl.ts";
 export default {
 	id: "chromium-bsu",
 	title: "Chromium B.S.U.",
-	desc: "The top-down arcade space shooter (OpenGL, SDL2), in a window on the page",
+	desc: "The top-down arcade space shooter",
 	// A fighter ship (crafted).
 	icon: { svg: '<path d="M12 2l2.5 8 6.5 5.5V18l-6.5-2.2L13.5 20h-3l-1-4.2L3 18v-2.5L9.5 10Z"/><path opacity=".6" d="M5.5 9h1.5v4H5.5Zm11.5 0h1.5v4H17Z"/>' },
 	colors: ["#0ea5e9", "#1e1b4b"],

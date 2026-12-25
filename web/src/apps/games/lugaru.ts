@@ -17,7 +17,7 @@ import { SDL_WL, SDL_WL_PACKAGES } from "../sdlwl.ts";
 export default {
 	id: "lugaru",
 	title: "Lugaru",
-	desc: "3D fighting as a rabbit warrior (OpenGL, SDL2), in a window on the page",
+	desc: "3D fighting as a rabbit warrior",
 	// A rabbit's head, its long ears up (crafted).
 	icon: { svg: '<path d="M8.5 2C10 2 11 4.5 11 8v1.6a5.6 5.6 0 0 1 2 0V8c0-3.5 1-6 2.5-6S18 5 17 9l-.7 2.4A6.5 6.5 0 1 1 7.7 11.4L7 9C6 5 7 2 8.5 2Z"/>' },
 	colors: ["#a16207", "#1c1917"],

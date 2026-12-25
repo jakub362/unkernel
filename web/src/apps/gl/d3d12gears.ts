@@ -36,7 +36,7 @@ export const VKD3D_README = "A native Linux program written against Direct3D 12,
 export default {
 	id: "d3d12gears",
 	title: "D3D12 gears",
-	desc: "Direct3D 12's gears in a window on the page, no Wine: vkd3d's Vulkan rendered on this browser's WebGPU (guest Vulkan)",
+	desc: "Direct3D 12's turning gears, without Wine",
 	// A gear (crafted).
 	icon: { svg: '<g fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9.2" stroke-width="3" stroke-dasharray="2.41 2.41"/><circle cx="12" cy="12" r="5.5" stroke-width="4.8"/></g>' },
 	colors: ["#ac162c", "#14532d"],

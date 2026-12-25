@@ -7,7 +7,7 @@ import type { TerminalApp } from "../types.ts";
 export default {
 	id: "glmark2",
 	title: "glmark2",
-	desc: "The OpenGL ES benchmark on the GPU (KMS on /dev/dri); frames above 60 a second are drawn but not shown",
+	desc: "An OpenGL ES benchmark on the graphics chip",
 	// A gauge.
 	icon: { svg: '<path d="M12 4a10 10 0 0 0-8.7 14.9l1.8-1A8 8 0 1 1 18.9 17.9l1.8 1A10 10 0 0 0 12 4Zm4.6 4.3-5.7 4a2 2 0 1 0 2.3 2.3Z"/>' },
 	colors: ["#f59e0b", "#dc2626"],

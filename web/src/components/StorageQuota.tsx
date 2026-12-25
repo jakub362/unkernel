@@ -76,7 +76,7 @@ function Status({ persisted }: { persisted?: boolean }) {
 		<p className="text-[12.5px]">
 			<span id="data-status" title={detail} className={tone ? TONES[tone] : "text-muted"}>{text}</span>
 			{persisted !== undefined && (
-				<span className="text-faint"> · <span title={keepTitle} className={persisted ? "" : "text-warn"}>{persisted ? "persistent" : "best effort"}</span></span>
+				<span className="text-faint"> · <span title={keepTitle} className={persisted ? "" : "text-warn"}>{persisted ? "kept by the browser" : "the browser may clear it"}</span></span>
 			)}
 		</p>
 	);

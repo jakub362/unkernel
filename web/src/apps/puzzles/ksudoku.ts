@@ -10,7 +10,7 @@ import { KDE_GAME_PACKAGES } from "../kdegame.ts";
 export default {
 	id: "ksudoku",
 	title: "KSudoku",
-	desc: "Sudoku and its variants, in a window on the page",
+	desc: "Sudoku and its variants",
 	// A three by three grid.
 	icon: { svg: '<path fill-rule="evenodd" d="M3 3h18v18H3Zm2 2v3.700h3.700V5Zm5.200 0v3.700h3.600V5Zm5.100 0v3.700H19V5ZM5 10.200v3.600h3.700v-3.600Zm10.300 0v3.600H19v-3.600ZM5 15.300V19h3.700v-3.700Zm5.200 0V19h3.600v-3.700Zm5.100 0V19H19v-3.700Z"/>' },
 	colors: ["#fb923c", "#7c2d12"],

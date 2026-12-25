@@ -36,7 +36,7 @@ exec wine winefile
 export default {
 	id: "wine",
 	title: "Wine (Windows programs)",
-	desc: "Run Windows programs with Hangover: Wine for arm64 with x86 emulation (experimental, slow)",
+	desc: "Run Windows programs (experimental, slow)",
 	icon: "🍷",
 	colors: ["#be123c", "#4c0519"],
 	needs: { net: true, wayland: true },

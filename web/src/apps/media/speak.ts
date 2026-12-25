@@ -173,7 +173,7 @@ done
 export default {
 	id: "speak",
 	title: "Speak",
-	desc: "The guest talks: eSpeak introduces this Linux, tells the time and says what you type, on the sound card",
+	desc: "Linux talks: tells the time and says what you type",
 	// A loudspeaker and its sound waves.
 	icon: { svg: '<path d="M3 9.2h3.6L12 4.8v14.4l-5.4-4.4H3z"/><path d="M15.4 9a4.2 4.2 0 0 1 0 6M18.2 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' },
 	colors: ["#8b5cf6", "#1e1b4b"],

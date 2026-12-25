@@ -45,7 +45,7 @@ exec dbus-run-session -- code --wait --ozone-platform=wayland --password-store=b
 export default {
 	id: "vscode",
 	title: "VS Code",
-	desc: "Microsoft's code editor (a large install, slow to start)",
+	desc: "Microsoft's code editor (a large download, slow to start)",
 	// Angle brackets round a slash.
 	icon: { svg: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m8 7-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/>' },
 	colors: ["#38bdf8", "#1e3a8a"],

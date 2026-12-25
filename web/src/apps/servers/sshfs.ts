@@ -104,7 +104,7 @@ EOF
 export default {
 	id: "sshfs",
 	title: "sshfs (FUSE)",
-	desc: "Mount a public SFTP server as a file system with FUSE and browse it",
+	desc: "Open a server's files over SSH as a folder",
 	// A folder on a network.
 	icon: { svg: '<path d="M2 5.5A2.5 2.5 0 0 1 4.5 3h4.2l2.3 2.3h8.5A2.5 2.5 0 0 1 22 7.8V13a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 13Z"/><path d="M11.1 15.5h1.8v2.6h-1.8ZM2 19.3h7.5v1.6H2Zm12.5 0H22v1.6h-7.5Z"/><rect x="9.6" y="17.6" width="4.8" height="4.4" rx="1"/>' },
 	colors: ["#2dd4bf", "#3730a3"],

@@ -289,7 +289,7 @@ export function start(): void {
 		if (storageFailed) return; // keep the failure visible
 		const usage = st.usage !== undefined ? `${fmtSize(st.usage)} used${st.quota ? ` of ${fmtSize(st.quota)}` : ""}` : "usage unknown";
 		const kept = data?.backend === "opfs" ? "; the data disk is in OPFS" + (oldRemoval ? ", its old IndexedDB copy being removed" : "") : "";
-		ui.check("storage", "Storage", st.persisted ? "pass" : "info", `${st.persisted === undefined ? "persistence unknown" : st.persisted ? "persistent" : "best effort"}, ${usage}`,
+		ui.check("storage", "Storage", st.persisted ? "pass" : "info", `${st.persisted === undefined ? "persistence unknown" : st.persisted ? "kept by the browser" : "the browser may clear it"}, ${usage}`,
 			(st.persisted ? "not evicted under storage pressure" : st.persisted === false ? "the browser may evict the saved disks under storage pressure (it did not grant navigator.storage.persist())" : "") + kept);
 	}
 	/** Worker mode: the worker's latest snapshot of the data disk (spec 0), if it was built. */
@@ -680,7 +680,7 @@ export function start(): void {
 	KW.windows = terminals; // "windows": the name the browser tests use
 	KW.ready = () => guestReady;
 	// ?showcase: the scripted tour of the demos (launcher.ts).
-	if (PRIVATE) void guestReady.then(() => ui.toast("Private mode: nothing is saved. Close the tab and it is all gone"), () => {});
+	if (PRIVATE) void guestReady.then(() => ui.toast("Private tab: nothing is saved. Close the tab and it is all gone"), () => {});
 	void guestReady.then(showcaseFromUrl, () => {});
 	// The default desktop, where it is set to start with the system (launcher.ts).
 	void guestReady.then(startDesktop, () => {}).catch(() => {});

@@ -63,7 +63,7 @@ exec mpv ${COMMON} --vo=gpu --force-window=yes --title=Microphone \
 export default {
 	id: "camera",
 	title: "Camera",
-	desc: "The browser's camera and microphone in windows on the page: the camera's H.264 decoded on VA-API in mpv, the microphone as a waveform and level meter",
+	desc: "Your camera's picture and your microphone's level",
 	// A camera body with its lens.
 	icon: { svg: '<path fill-rule="evenodd" d="M9 4h6l1.6 2.2H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.2a2 2 0 0 1 2-2h3.4Zm3 4.3a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Zm0 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z"/>' },
 	colors: ["#14b8a6", "#042f2e"],

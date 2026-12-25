@@ -32,6 +32,8 @@ const ACTION: Record<Action["icon"], SymName> = {
 	suspend: "pause", resume: "play_arrow", reboot: "restart_alt", safe: "lock",
 };
 const TITLE: Record<string, string> = { "m-cc-dark": "Dark theme" };
+/** Material's sentence case: "Reboot to Apply" is "Reboot to apply" (USB stays). */
+const sentence = (s: string): string => s.replace(/ [A-Z](?=[a-z])/g, (m) => m.toLowerCase());
 
 function IconButton({ id, label, icon, keys, on, onClick }: { id?: string; label: string; icon: SymName; keys?: string; on?: boolean; onClick: () => void }) {
 	return (
@@ -56,7 +58,7 @@ export function Shade({ onApplet, inside: _inside, ...props }: PanelProps) {
 					<button key={t.id} id={t.id} type="button" className="md-tile" aria-pressed={t.on} aria-busy={t.busy || undefined}
 						onClick={() => { if (t.busy) return; if (t.closes) pick(t); else t.run(); }}>
 						<span className="md-tile-icon">{t.icon === "send" ? <TransferIcon size={22} /> : <Sym name={TOGGLE[t.icon]} />}</span>
-						<span className="md-tile-text"><span className="md-tile-title">{TITLE[t.id] ?? t.title}</span><span className="md-tile-sub">{t.sub}</span></span>
+						<span className="md-tile-text"><span className="md-tile-title">{TITLE[t.id] ?? sentence(t.title)}</span><span className="md-tile-sub">{t.sub}</span></span>
 					</button>
 				);
 				return (
@@ -72,7 +74,7 @@ export function Shade({ onApplet, inside: _inside, ...props }: PanelProps) {
 								{APPLETS.map(({ id, name, Item }) => (
 									<div key={id} className="md-qs-applet" title={name}>
 										<Item open={false} onToggle={(kb) => onApplet(id, kb)} />
-										<span className="md-qs-name" aria-hidden="true">{name}</span>
+										<span className="md-qs-name" aria-hidden="true">{sentence(name)}</span>
 									</div>
 								))}
 							</div>
@@ -81,7 +83,7 @@ export function Shade({ onApplet, inside: _inside, ...props }: PanelProps) {
 									{sys.power.map((a) => (
 										<button key={a.id} id={a.id} type="button" className="md-power-item" data-danger={a.danger || undefined} onClick={() => pick(a)}>
 											<span className="md-power-icon"><Sym name={ACTION[a.icon]} /></span>
-											<span>{a.label}</span>
+											<span>{sentence(a.label)}</span>
 											{a.keys && <span className="md-power-keys">{a.keys}</span>}
 										</button>
 									))}
