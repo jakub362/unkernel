@@ -28,7 +28,5 @@ export default defineGroup({
 	qt("wxmaxima", "wxMaxima", "Algebra and calculus, step by step", "∫", "wxmaxima"),
 	qt("octave", "GNU Octave", "Numbers and plots, like MATLAB", "📉", "octave --gui"),
 	qt("labplot", "LabPlot", "Plot and analyse data", "📊", "labplot"),
-	{ ...qt("qgis", "QGIS", "Make maps", "🗺️", "qgis"), slow: 2 },
-	gtk("gpredict", "Gpredict", "Track satellites", "🛰️", "gpredict"),
 	sdl("openuniverse", "OpenUniverse", "Fly through the solar system", "🪐", "openuniverse"),
 ]);

@@ -43,7 +43,6 @@ export default [
 	qt("krusader", "Krusader", "A two-pane file manager", "🗂️", "krusader"),
 	gtk("nautilus", "Files", "GNOME's file manager", "📁", "nautilus"),
 	qt("cutecom", "CuteCom", "A serial terminal", "🔌", "cutecom"),
-	x11("logisim", "Logisim", "Build and simulate logic circuits", "🔲", "logisim"),
 	qt("librepcb", "LibrePCB", "Schematics and circuit boards", "🟩", "librepcb"),
 	qt("qelectrotech", "QElectroTech", "Electrical diagrams", "⚡", "qelectrotech"),
 	{ ...x11("cura", "Cura", "Slice models for a 3D printer", "🧵", "cura"), slow: 2 },

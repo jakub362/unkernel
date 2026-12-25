@@ -27,11 +27,8 @@ export default [
 	gtk("pdfarranger", "PDF Arranger", "Merge, split and turn PDF pages", "📑", "pdfarranger"),
 	gtk("dia", "Dia", "Draw diagrams", "🔷", "dia"),
 	gtk("planner", "Planner", "Plan a project's tasks", "📆", "planner"),
-	gtk("rednotebook", "RedNotebook", "A diary", "📔", "rednotebook"),
 	gtk("minder", "Minder", "Mind maps", "🧠", "com.github.phase1geo.minder"),
 	gtk("endeavour", "Endeavour", "To-do lists", "✅", "endeavour"),
-	gtk("gtg", "Getting Things GNOME", "Tasks with subtasks and tags", "📋", "gtg"),
 	qt("kmymoney", "KMyMoney", "Your money, account by account", "💶", "kmymoney"),
-	qt("korganizer", "KOrganizer", "KDE's calendar", "📅", "korganizer"),
 	gtk("gedit", "gedit", "A simple text editor", "📄", "gedit"),
 ];
