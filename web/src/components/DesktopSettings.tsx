@@ -25,7 +25,7 @@ import { useAppVisible } from "../sysapps.ts";
 import { sessionApps, setSession, setSessionAuto, useSession, useSessionAuto } from "../session-apps.ts";
 import { H3, useSection } from "./AppShell.tsx";
 import { PinIcon, ShuffleIcon } from "./icons.tsx";
-import { DesktopTheme, Radio, Theme } from "./Options.tsx";
+import { DesktopTheme, Language, Radio, Theme } from "./Options.tsx";
 
 /** The default wallpaper in a thumbnail: style.css's #app gradient and #desktop mark. */
 const DEFAULT_THUMB = {
@@ -38,6 +38,7 @@ export function DesktopSettings() {
 		<>
 			<DesktopTheme />
 			<Theme />
+			<Language />
 			<OpenAppsIn />
 			<H3>Wallpaper</H3>
 			<Builtins />

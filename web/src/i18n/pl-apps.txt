@@ -1,0 +1,478 @@
+terminal|Nowa karta terminala
+browser|Podgląd serwera WWW, który działa w tym Linuksie
+settings|Komputer, sieć, dźwięk, wygląd i więcej
+system|Co robi komputer, jego dziennik i błędy
+docs|Dokumentacja unkernel (po angielsku)
+private|Świeży system w nowej karcie, który niczego nie zapisuje
+android|Android 13 z własnymi aplikacjami
+android-store|Znajdź i zainstaluj aplikacje na Androida, bez konta
+chromium|Przeglądarka, z której powstaje Chrome (duże pobieranie)
+firefox|Przeglądarka Mozilli (duże pobieranie)
+ladybird|Nowa, niezależna przeglądarka, wciąż w budowie (duże pobieranie)
+opera|Opera prosto od twórców (duże pobieranie)
+netsurf|Mała i szybka, do prostych stron
+dillo|Najlżejsza: startuje od razu, bez skryptów
+falkon|Przeglądarka KDE
+qutebrowser|Przeglądarka obsługiwana klawiaturą
+epiphany|Przeglądarka GNOME
+youtube|Filmy
+discord|Rozmowy, czaty i serwery
+whatsapp|Wiadomości, połączone z telefonem
+messenger|Wiadomości Facebooka
+instagram|Zdjęcia i rolki
+tiktok|Krótkie filmy
+facebook|Znajomi i grupy
+snapchat|Czaty i snapy
+telegram-web|Wiadomości
+google|Szukaj w internecie
+gmail|Poczta Google
+canva|Plakaty, prezentacje i grafiki bez wysiłku
+photopea|Edytor zdjęć jak Photoshop
+x|Krótkie wpisy
+linkedin|Praca i kontakty
+notion|Notatki i bazy danych
+zoom|Rozmowy wideo
+deepl|Dobry tłumacz
+stack-overflow|Pytania programistów
+youtube-music|Muzyka i playlisty
+google-docs|Dokumenty pisane razem
+google-sheets|Arkusze razem
+google-slides|Prezentacje razem
+google-drive|Twoje pliki w Google
+google-photos|Twoje zdjęcia w Google
+google-maps|Mapy, trasy i miejsca
+google-translate|Tłumacz tekstu i stron
+google-calendar|Twój kalendarz
+google-keep|Notatki i listy
+google-meet|Rozmowy wideo
+reddit|Społeczności o wszystkim
+bluesky|Krótkie wpisy
+pinterest|Pomysły w obrazkach
+twitch|Transmisje na żywo
+soundcloud|Muzyka i podcasty
+outlook|Poczta Microsoftu
+teams|Szkoła i praca: czaty, lekcje, rozmowy
+microsoft365|Word, Excel i PowerPoint online
+onedrive|Twoje pliki w Microsofcie
+dropbox|Twoje pliki w Dropboxie
+trello|Tablice z kartami do planowania
+tinkercad|Projekty 3D i układy, po prostu
+excalidraw|Tablica do szkiców
+figma|Projektowanie interfejsów
+squoosh|Zmniejsza obrazki
+github|Kod i projekty
+windy|Mapy wiatru, deszczu i pogody
+openstreetmap|Wolna mapa świata
+archive-org|Stare strony, książki, filmy i programy
+filmweb|Filmy i seriale z ocenami
+tvp-vod|Polska telewizja
+vpn|Darmowy Proton VPN lub inny: otwiera Discorda, ChatGPT i inne strony za Cloudflare
+vpn-all|Cały ruch tego komputera przez VPN; wolniej
+thunderbird|Poczta, kalendarz i kontakty
+evolution|Poczta, kalendarz i kontakty
+hexchat|Czat IRC
+neochat|Czat w sieci Matrix
+pidgin|Czat w wielu sieciach
+dino|Czat XMPP
+mumble|Rozmowy głosowe do gier
+qbittorrent|Pobieraj i udostępniaj torrenty (np. obrazy Linuksa)
+transmission|Pobieraj i udostępniaj torrenty (np. obrazy Linuksa)
+filezilla|Kopiowanie plików przez FTP i SFTP
+remmina|Używaj innego komputera na odległość
+newsreader|Czytnik kanałów z wiadomościami
+doom|Klasyczna strzelanka z darmowymi poziomami (Freedoom)
+minecraft|Minecraft: Java Edition 1.16.5
+luanti|Darmowa gra w budowanie z bloków
+supertux|Platformówka z Tuxem
+openttd|Buduj koleje, drogi i lotniska
+hedgewars|Jeże z bazookami: strzelanie na tury
+steam|Sklep i biblioteka gier Valve (eksperyment)
+openarena|Strzelanka na arenie z botami, jak Quake III (449 MB do pobrania)
+bzflag|Bitwy czołgów 3D z robotami
+teeworlds|Strzelanka 2D z hakiem, na własnym serwerze
+chromium-bsu|Kosmiczna strzelanka widziana z góry
+glimmer|Mała gra ze światłem, na klawiaturę i mysz
+neverball|Przechylaj podłogę, doturlaj kulę do celu
+armagetronad|Świetlne motory w 3D przeciw komputerowi
+lugaru|Walka 3D jako królik wojownik
+supertuxkart|Gokarty przeciw komputerowi (680 MB do pobrania)
+extremetuxracer|Zjeżdżaj Tuxem po śniegu
+xmoto|Motocross z prawdziwą fizyką
+trigger-rally|Rajdy na czas
+pinball|Flipper 3D
+foobillardplus|Bilard 3D: ósemka, dziewiątka, snooker, karambol
+blobby|Siatkówka plażowa dwóch glutów
+kapman|Zjadaj kulki w labiryncie i uciekaj duchom
+kbounce|Odgradzaj skaczące piłki
+wesnoth|Turowa strategia fantasy z długimi kampaniami
+freeciv|Buduj cywilizację, tura po turze
+kbreakout|Rozbijaj cegły piłką i paletką
+granatier|Bomby w labiryncie, dla dwóch lub więcej osób
+kolf|Minigolf z edytorem pól
+ksnakeduel|Świetlne motory i wąż
+frozen-bubble|Pingwiny strzelają bąbelkami
+pingus|Zaprowadź pingwiny do domu, jak w Lemmings
+numptyphysics|Rysuj kształty, które spadają i się toczą
+burgerspace|Rób burgery, chodząc po nich
+simutrans|Pociągi, ciężarówki i samoloty: własna firma transportowa
+lincity-ng|Zbuduj miasto i utrzymaj je przy życiu
+crawl|Stone Soup: głęboki roguelike z grafiką
+nethack|Klasyczne lochy w oknie
+angband|Sto poziomów w dół, do Morgotha
+torcs|Wyścigi samochodowe z prawdziwą fizyką
+colobot|Programuj roboty w grze strategicznej
+ddnet|Teeworlds razem: mapy we współpracy, online
+tennix|Tenis z komputerem albo kolegą
+neverputt|Minigolf 3D
+penguin-command|Ratuj pingwiny przed spadającym lodem
+planetblupi|Pomóż Blupiemu budować, sadzić i bronić domu
+rafkill|Kosmiczna strzelanka z góry na dół
+ri-li|Prowadź zabawkowy pociąg, który rośnie
+singularity|Jesteś sztuczną inteligencją: rośnij w ukryciu
+slimevolley|Siatkówka glutów
+sopwith|Klasyk z dwupłatowcami z 1984 roku
+vectoroids|Strzelaj do asteroid w grafice wektorowej
+funnyboat|Parowiec, armata i cylinder
+parsec47|Abstrakcyjna burza pocisków
+torus-trooper|Wyścig tunelem z szaloną prędkością
+rrootage|Boss za bossem i masa pocisków
+barrage|Strzelnica: traf, ile się da
+btanks|Czołgi, ciężka broń i gra we dwóch
+heroes|Tron i wąż w jednym
+meritous|Zręcznościowe lochy
+ceferino|Przebijaj skaczące piłki harpunem
+briquolo|Rozbijanie cegieł w 3D
+holotz-castle|Platformówka w nawiedzonym zamku
+marsshooter|Kosmiczne bitwy z grawitacją
+mrrescue|Wynoś ludzi z płonących domów
+7kaa|Strategia czasu rzeczywistego: handel, szpiedzy i wojna
+warmux|Pingwiny i gnu walczą jak robaki w Worms
+bomberclone|Podkładaj bomby, wysadzaj ściany, pokonaj kolegów
+kball|Przechylaj podłogę i turlaj kulę
+liquidwar|Twoja armia jest cieczą
+mu-cade|Wąż z fizyką i pociskami
+kollision|Unikaj czerwonych kulek
+konquest|Podbijaj planety
+bomber|Zbombarduj miasto, żeby wylądować
+kspaceduel|Dwa satelity strzelają do siebie wokół słońca
+poki|Gry w przeglądarce
+crazygames|Gry w przeglądarce
+agar|Jedz i rośnij, przeciw wszystkim
+geoguessr|Gdzie na świecie to jest?
+kpat|Pasjanse: Klondike, FreeCell, Pająk i inne
+kmines|Saper
+ksudoku|Sudoku i jego odmiany
+kblocks|Spadające klocki
+four-in-a-row|Cztery w rzędzie przeciw komputerowi
+tali|Kości z układami pokera
+puzzles|40 małych łamigłówek Simona Tathama
+gnome-chess|Szachy przeciw silnikowi
+pychess|Szachy z podpowiedziami i analizą
+xboard|Szachownica dla silników
+knights|Szachy z komputerem
+kigo|Gra w go
+iagno|Reversi od GNOME
+kreversi|Reversi przeciw komputerowi
+bovo|Pięć w rzędzie
+gnome-2048|Dodawaj kafelki do 2048
+gnome-mines|Saper od GNOME
+gnome-sudoku|Sudoku z podpowiedziami
+picmi|Obrazki logiczne z liczb
+quadrapassel|Spadające klocki od GNOME
+blockout2|Spadające klocki w 3D
+klines|Ułóż pięć kulek jednego koloru w linii
+gweled|Zamieniaj klejnoty, żeby ułożyć trzy
+zaz|Trzy w rzędzie na ruchomym torze
+swell-foop|Oczyść planszę z kolorowych kafelków
+klickety|Usuwaj grupy klocków
+wizznic|Łącz cegły, zanim skończy się czas
+angrydd|Spadające klejnoty dla dwóch osób
+aisleriot|Osiemdziesiąt pasjansów
+lskat|Gra w karty dla dwóch osób
+kiriki|Gra w kości jak Yahtzee
+kmahjongg|Zdejmuj pasujące kamienie
+kshisen|Łącz pasujące kamienie linią
+xmahjongg|Pasjans mahjong
+palapeli|Puzzle z własnych zdjęć
+kubrick|Kostka 3D do układania
+tanglet|Szukaj słów w siatce liter
+einstein|Kto ma rybki? Logika na obrazkach
+pioneers|Zasiedl wyspę, handluj drewnem i zbożem
+gtkatlantic|Handluj nieruchomościami online
+ksirk|Podbij świat, jak w Ryzyku
+knavalbattle|Statki
+ksquares|Kropki i kwadraty
+kjumpingcube|Zdobądź planszę kropka po kropce
+katomic|Przesuwaj atomy i składaj cząsteczki
+knetwalk|Obracaj kable, aż każdy komputer będzie online
+pipewalker|Obracaj rury, żeby połączyć komputery
+vodovod|Ułóż rury, zanim popłynie woda
+mirrormagic|Kieruj laser lustrami
+fillets-ng|Dwie ryby wypychają się z łamigłówek
+berusky|Przesuwaj skrzynie pięcioma robakami
+enigma|Prowadź kulkę między pułapkami i zagadkami
+hex-a-hop|Skocz na każdy zielony sześciokąt jeden raz
+icebreaker|Ogradzaj pingwiny
+pathological|Sortuj toczące się kulki według kolorów
+chess-com|Szachy ze wszystkimi
+lichess|Darmowe szachy
+writer|Dokumenty i listy
+calc|Arkusze kalkulacyjne
+impress|Prezentacje
+xournalpp|Notatki odręczne, także na PDF-ach
+gnumeric|Lekki arkusz kalkulacyjny
+abiword|Lekki edytor tekstu z formatowaniem
+okular|Czytaj PDF-y, e-booki i komiksy
+gnucash|Konta i budżety
+homebank|Budżet domowy
+zim|Wiki na Twoje notatki
+calibre|Biblioteka i czytnik e-booków
+gnome-calendar|Prosty kalendarz
+scribus|Skład plakatów, ulotek i czasopism
+focuswriter|Pisz bez niczego innego na ekranie
+ghostwriter|Pisanie w Markdown
+cherrytree|Notatki w drzewku
+foliate|Czytaj e-booki
+evince|Czytaj pliki PDF
+pdfarranger|Łącz, dziel i obracaj strony PDF
+dia|Rysuj diagramy
+planner|Planuj zadania projektu
+minder|Mapy myśli
+endeavour|Listy zadań
+kmymoney|Twoje pieniądze, konto po koncie
+gimp|Rysuj i poprawiaj zdjęcia
+inkscape|Grafika wektorowa (SVG)
+krita|Maluj jak artysta, pędzlami i na warstwach
+kolourpaint|Paint od KDE
+drawing|Rysuj i przycinaj obrazki, jak w Paincie
+mypaint|Maluj naturalnymi pędzlami
+pencil2d|Rysuj animacje 2D
+gwenview|Oglądaj obrazki
+gthumb|Oglądaj i poprawiaj obrazki
+nomacs|Szybka przeglądarka obrazków
+shotwell|Porządkuj zdjęcia
+digikam|Zarządzaj dużą kolekcją zdjęć
+rawtherapee|Wywołuj zdjęcia RAW
+darktable|Wywołuj zdjęcia, jak w Lightroomie
+gpick|Pobieraj i mieszaj kolory
+xpaint|Klasyczny program do rysowania z lat 90.
+vlc|Odtwarza każdy film i piosenkę (duże pobieranie)
+mpv|Szybki, prosty odtwarzacz filmów
+obs|Nagrywaj ekran i transmituj; nagrania trafiają do Videos
+camera|Obraz z kamery i poziom mikrofonu
+filmcraft|Edytor wideo FilmCraft (98 MB do pobrania)
+radio|Radio internetowe SomaFM: Groove Salad, Drone Zone, DEF CON Radio i inne
+speak|Linux mówi: podaje godzinę i czyta, co wpiszesz
+audacity|Nagrywaj i edytuj dźwięk
+strawberry|Odtwarzacz i biblioteka muzyki
+audacious|Lekki odtwarzacz muzyki ze skórkami Winampa
+elisa|Odtwarzacz muzyki KDE
+haruna|Odtwarzacz filmów oparty na mpv
+cheese|Zdjęcia i filmy z kamery
+lmms|Twórz muzykę: bity, syntezatory, piosenki
+hydrogen|Automat perkusyjny
+musescore|Pisz i odtwarzaj nuty
+kdenlive|Tnij i montuj filmy
+shotcut|Montaż filmów
+openshot|Prosty montaż filmów
+handbrake|Konwersja filmów
+rhythmbox|Biblioteka muzyki i radio
+clementine|Odtwarzacz i biblioteka muzyki
+picard|Nazywaj i opisuj pliki z muzyką
+easytag|Edytuj opisy plików z muzyką
+mixxx|DJ z dwoma deckami
+tuxguitar|Tabulatury gitarowe: pisz, otwieraj i graj
+flowblade|Edytor wideo
+pitivi|Prosty edytor wideo
+smplayer|Odtwarzacz filmów, który pamięta miejsce
+celluloid|Mały odtwarzacz filmów
+amberol|Po prostu gra muzykę
+lollypop|Biblioteka muzyki
+gpodder|Podcasty
+kid3|Edytuj opisy plików z muzyką
+soundconverter|Konwersja plików z muzyką
+stellarium|Nocne niebo z dowolnego miejsca, w dowolną noc
+kstars|Planetarium i mapy nieba
+gcompris|Ponad sto zabaw dla dzieci od 2 do 10 lat
+tuxpaint|Rysowanie dla dzieci, ze stemplami i dźwiękami
+tuxmath|Licz, żeby uratować miasta
+tuxtype|Ucz się pisać z pingwinem
+ktouch|Kurs pisania bezwzrokowego
+kturtle|Zaprogramuj żółwia, który rysuje
+kgeography|Poznaj kraje, stolice i flagi
+marble|Globus i atlas
+kalzium|Układ okresowy
+kig|Geometria z linijką i cyrklem
+khangman|Wisielec
+kanagram|Ułóż słowo z liter
+blinken|Powtarzaj kolory
+klettres|Poznaj alfabet w wielu językach
+idle|Pisz i uruchamiaj Pythona
+wxmaxima|Algebra i analiza, krok po kroku
+octave|Liczby i wykresy, jak w MATLAB-ie
+labplot|Wykresy i analiza danych
+openuniverse|Lot przez Układ Słoneczny
+librus|Dziennik szkolny
+eduvulcan|Dziennik szkolny
+mobidziennik|Dziennik szkolny
+duolingo|Ucz się języka
+khan-academy|Lekcje i ćwiczenia
+kahoot|Dołącz do quizu
+quizlet|Fiszki
+wikipedia|Wolna encyklopedia
+geogebra|Wykresy i geometria
+desmos|Kalkulator graficzny
+wolframalpha|Oblicza odpowiedzi
+scratch|Rób gry z klocków
+turbowarp|Scratch, ale szybki
+penguinmod|Scratch z wieloma dodatkami
+allegro|Zakupy
+olx|Ogłoszenia lokalne
+vinted|Ubrania z drugiej ręki
+amazon|Zakupy
+aliexpress|Zakupy
+x-kom|Komputery i elektronika
+media-expert|Elektronika
+pyszne|Zamów jedzenie
+booking|Hotele
+google-news|Wiadomości
+onet|Wiadomości
+wp|Wiadomości
+thunar|Menedżer plików Xfce
+dolphin|Menedżer plików KDE
+nautilus|Menedżer plików GNOME
+krusader|Menedżer plików z dwoma panelami
+ark|Otwieraj i twórz archiwa zip, tar i 7z
+gedit|Prosty edytor tekstu
+kcalc|Kalkulator naukowy
+qalculate|Kalkulator do wszystkiego, także jednostek
+gnome-clocks|Zegary świata, minutnik i stoper
+gnome-weather|Prognoza dla Twoich miejsc
+gucharmap|Każda litera i znak, jakie istnieją
+keepassxc|Hasła w zaszyfrowanym pliku
+sysmon|Procesy i wykresy od KDE
+baobab|Zobacz, co zajmuje dysk
+bleachbit|Posprzątaj dysk
+cool-retro-term|Terminal jak stary monitor kineskopowy
+mc|Menedżer plików z dwoma panelami w terminalu
+l3afpad|Mały edytor tekstu
+galculator|Kalkulator naukowy
+htop|Zobacz działające programy
+foot|Szybki, mały terminal
+hex|Mówisz, a on pisze: działa na tym urządzeniu (750 MB do pobrania)
+dosboxx|Komputer z DOS-em: stare programy i gry
+retroarch|Jeden program do wielu konsol
+mgba|Game Boy, Game Boy Color i Advance
+nestopia|Konsola NES
+stella|Atari 2600
+fs-uae|Commodore Amiga
+scummvm|Stare przygodówki
+sky|Cyberpunkowa przygodówka z 1994, za darmo
+queen|Przygoda w dżungli z 1995, za darmo
+drascula|Komedia o wampirze z 1996, za darmo
+lure|Średniowieczna przygodówka z 1992, za darmo
+xgalaga|Kosmiczna strzelanka z uniksowych pulpitów lat 90.
+xbill|Nie daj Billowi zainstalować jego systemu wszędzie
+xdemineur|Saper z 1993 roku
+lbreakout2|Rozbijaj cegły, z bonusami
+ltris|Spadające klocki, samemu lub z innymi
+kobodeluxe|Zniszcz bazy w kosmosie
+powermanga|Kosmiczna strzelanka z 41 poziomami
+solarwolf|Zbieraj pudełka, unikaj strzałów
+toppler|Wejdź na obracającą się wieżę
+tecnoballz|Rozbijanie cegieł w stylu Amigi
+open-invaders|Space Invaders za darmo
+abe|Skacz i zbieraj klucze w piramidzie
+airstrike|Dwupłatowce dla dwóch osób
+viruskiller|Strzelaj do wirusów w swoich plikach
+jumpnbump|Króliki skaczą po sobie
+supertransball2|Wynieś kulę rakietą
+ninvaders|Space Invaders w tekście
+moon-buggy|Jedź przez kratery: spacja skacze
+bastet|Spadające klocki, które Cię nie lubią
+nudoku|Sudoku w tekście
+greed|Zjadaj liczby i nie utknij
+tetris-bsd|Spadające klocki z BSD Unix
+adventure|Pierwsza gra przygodowa, 1977
+cmatrix|Zielony deszcz: q kończy
+sl|Kara za wpisanie ls z literówką
+fastfetch|Ten komputer w skrócie
+cowsay|Krowa coś Ci powie
+chatgpt|Asystent OpenAI
+claude-web|Asystent Anthropic
+gemini|Asystent AI od Google
+perplexity|Odpowiedzi ze źródłami
+fx|Agent do kodowania fx
+fx-local|Agent fx na modelu działającym na tym urządzeniu (do 1,3 GB)
+claude|Agent do kodowania od Anthropic, w terminalu
+opencode|Agent do kodowania opencode
+llama|Malutki model językowy na układzie graficznym (30 MB)
+ollama|Modele językowe na tym urządzeniu: Ty wybierasz (od 100 MB)
+vscode|Edytor kodu Microsoftu (duże pobieranie, wolno startuje)
+git|Wycieczka po Gicie na prawdziwym projekcie
+nvim|Edytor tekstu do terminala, gotowy do użycia
+zed|Edytor kodu Zed (82 MB do pobrania)
+tmux|Kilka terminali obok siebie
+python|Uruchom Pythona
+node|Uruchom JavaScript w Node.js
+bun|Uruchom JavaScript w Bunie
+go|Kompilator Go i mały program do zbudowania
+rust|Kompilator Rusta i mały program do zbudowania
+kate|Edytor kodu z wtyczkami
+geany|Mały, szybki edytor kodu
+godot3|Rób gry 2D i 3D
+kdiff3|Porównuj i scalaj pliki
+qtcreator|Programowanie w C++ i Qt
+codeblocks|Małe środowisko do C i C++
+wireshark|Podglądaj ruch w sieci
+meld|Porównuj pliki i foldery
+sqlitebrowser|Otwieraj i edytuj bazy SQLite
+arduino|Pisz i kompiluj szkice Arduino (1.8; płytki: porty szeregowe w Ustawieniach)
+fritzing|Układy z Arduino na płytce stykowej
+kicad|Schematy i płytki drukowane
+librepcb|Schematy i płytki drukowane
+qelectrotech|Schematy elektryczne
+freecad|Części 3D według wymiarów
+openscad|Części 3D ze skryptu
+librecad|Rysunki 2D według wymiarów
+sweethome3d|Planuj pokoje i meble
+cura|Przygotuj modele do druku 3D
+cutecom|Terminal szeregowy
+thonny|Programuj ESP32 lub Raspberry Pi Pico w MicroPythonie
+serialmon|Zobacz, co pisze płytka, i odpowiedz jej w terminalu
+gtkterm|Zobacz, co pisze płytka, i odpowiedz jej w oknie
+bluetooth|Szukaj urządzeń Bluetooth i rozmawiaj z nimi
+kde|Pełny pulpit KDE Plasma 6 (361 MB do pobrania)
+kde-screen|KDE Plasma, która zapisuje się z otwartymi programami i wraca w kilka sekund
+plasma-mobile|KDE na telefon
+gnome|GNOME Shell (bardzo wolny: startuje kilka minut)
+xfce|Lekki, klasyczny pulpit
+cinnamon|Pulpit Linux Minta (wolny)
+mate|Klasyczny pulpit GNOME 2
+lxqt|Lekki pulpit Qt
+budgie|Pulpit Budgie (wolny)
+icewm|Maleńki pulpit podobny do Windows 95
+wmaker|Wygląd NeXTSTEP
+fvwm|Pulpit uniksowych stacji z lat 90.
+i3|Okna w kafelkach: Alt+Enter otwiera terminal
+wine|Uruchamiaj programy z Windows (eksperyment, wolno)
+ubuntu|Ubuntu 26.10 w terminalu
+dos|Komputer z FreeDOS 1.2
+postgres|Baza PostgreSQL z przykładowymi danymi
+nginx|Serwer WWW ze stroną
+nitro|Serwer WWW w JavaScripcie, na Bunie
+valkey|Baza Valkey (Redis) z przykładowymi danymi
+sqlite|Zapytaj bazę o ten Linux w SQL
+docker|Docker z pierwszym kontenerem
+k3s|Mały klaster Kubernetes z przykładową stroną (2 lub więcej procesorów)
+sshfs|Otwórz pliki z serwera przez SSH jak folder
+glmark2|Test szybkości OpenGL ES
+vkmark|Test szybkości Vulkana, scena po scenie
+vkcube|Obracająca się kostka Vulkana
+kmscube|Obracająca się kostka w OpenGL
+wlgl|Małe programy OpenGL w oknach
+xglamor|Serwer X na układzie graficznym, z zębatkami
+gtkvk|Demo GTK 4 rysowane Vulkanem
+d3d12gears|Zębatki Direct3D 12, bez Wine
+d3d12triangle|Kolorowy trójkąt Direct3D 12, bez Wine
+x11|Trzy małe programy X11: xterm, xclock i xeyes

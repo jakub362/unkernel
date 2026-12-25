@@ -17,6 +17,7 @@
 // minimized or hidden one keeps its page loaded. previewState() ({port,
 // path, shown}: shown is "open and not minimized") is what the session
 // record keeps of it (boot.ts).
+import { lang } from "./i18n/lang.ts";
 import { createElement, useSyncExternalStore } from "react";
 import type { AppMeta } from "./apps/types.ts";
 import { PreviewIcon } from "./components/icons.tsx";
@@ -136,7 +137,7 @@ async function serve(r: RelayRequest, port: MessagePort) {
 		try {
 			res = await handle.fetch(guest + r.path, { method: r.method, headers, body: r.body, redirect: "manual", signal: abort.signal });
 		} catch (e) {
-			if (!cancelled) port.postMessage({ t: "error", status: 502, message: `No web server runs on port ${r.port} yet. This window shows web servers that run inside the system: start one (Servers, in the launcher), or type its port above. To browse the internet, open Chromium or Firefox.\n\n(${(e as Error)?.message ?? e})` });
+			if (!cancelled) port.postMessage({ t: "error", status: 502, message: noServer(r.port, (e as Error)?.message ?? String(e)) });
 			return;
 		}
 		port.postMessage({ t: "head", status: res.status, statusText: res.statusText, headers: [...res.headers] });
@@ -183,6 +184,11 @@ export function previewEscape(): string | null {
 	const m = /^\/vm\/[\w-]+\/\d+(?=\/)/.exec(from);
 	return m ? m[0] + location.pathname + location.search + location.hash : null;
 }
+
+/** What Web Preview shows where nothing answers (a page of its own: i18n/ does not reach it). */
+const noServer = (port: number | string, why: string): string => (lang() === "pl"
+	? `Na porcie ${port} nie działa jeszcze żaden serwer WWW. To okno pokazuje serwery działające wewnątrz systemu: uruchom jakiś (Serwery, w aplikacjach) albo wpisz jego port wyżej. Do przeglądania internetu otwórz Chromium lub Firefoksa.`
+	: `No web server runs on port ${port} yet. This window shows web servers that run inside the system: start one (Servers, in the launcher), or type its port above. To browse the internet, open Chromium or Firefox.`) + `\n\n(${why})`;
 
 // ---- the Browser window (Ctrl-A p, the Guest tab, the Dock, open, KW.preview) ----
 // The preview is a desktop window (wm.ts) whose body is components/Preview.tsx

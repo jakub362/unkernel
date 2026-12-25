@@ -1722,6 +1722,10 @@ answered at the kernel's next yield.
 - What a phone brings back from its file picker or another app arrives
   while the machine is still held (autosuspend.ts): `running.ts`
   `whenReady()` makes it wait; do not refuse on `isHeld()`.
+- `i18n/index.ts` (described at its top): the page in Polish, by the
+  browser's language or the option in Look and desktop. Texts are written
+  in English where they are used; a new or changed one needs its line in
+  `i18n/pl.ts`, a new app its in `i18n/pl-apps.txt` (else it stays English).
 - `play.ts` (described at its top): a gamepad plays the focused program as
   keys and a mouse, full screen locks the keyboard (Esc reaches the
   program), and the screen stays on while a program's window is open.

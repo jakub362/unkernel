@@ -407,7 +407,7 @@
 :root[data-desktop="android"] .md-qs-state:is([data-phase="suspended"], [data-phase="halted"]) > i { background: var(--md-outline); }
 :root[data-desktop="android"] .md-qs-state[data-phase="error"] > i { background: var(--md-error); }
 /* Large tiles: 80 dp, the icon in its own shape, title and state. */
-:root[data-desktop="android"] .md-qs-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+:root[data-desktop="android"] .md-qs-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 :root[data-desktop="android"] .md-tile {
 	display: flex; align-items: center; gap: 12px; height: 72px; padding: 0 12px; border-radius: 36px; text-align: left;
 	background: var(--md-surface-container-highest); color: var(--md-on-surface);
@@ -422,8 +422,10 @@
 :root[data-desktop="android"] .md-tile-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 14px/20px var(--font-sans); }
 :root[data-desktop="android"] .md-tile-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/16px var(--font-sans); opacity: .8; }
 :root[data-desktop="android"] .md-tile:focus-visible, :root[data-desktop="android"] .md-qs-applet > .tb-btn:focus-visible, :root[data-desktop="android"] .md-qs-btn:focus-visible { outline: 3px solid var(--md-primary); outline-offset: 2px; }
+:root[data-desktop="android"] .md-tile-text { min-width: 0; }
+:root[data-desktop="android"] .md-tile-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 /* Small tiles: the applets' own items (60 dp, round). */
-:root[data-desktop="android"] .md-qs-small { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+:root[data-desktop="android"] .md-qs-small { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 :root[data-desktop="android"] .md-qs-applet { display: grid; gap: 4px; min-width: 0; }
 :root[data-desktop="android"] .md-qs-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; color: var(--md-on-surface-variant); font: 500 11px/14px var(--font-sans); }
 :root[data-desktop="android"] .md-qs-applet:not(:has(button)) { display: none; }

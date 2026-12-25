@@ -54,6 +54,7 @@
 //   (launcher.ts unavailable()) is dimmed, with why in its tooltip and under
 //   the grid while it is selected (on touch, once it is tapped); a folder
 //   whose apps all are is dimmed too, and still opens.
+import { searchWords } from "../i18n/index.ts";
 import {
 	useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent,
 	type ReactNode, type RefObject,
@@ -111,7 +112,7 @@ type Entry = { tile: Tile; folder?: undefined } | { folder: Folder; tile?: undef
 
 const GRAY: [string, string] = ["#52525b", "#18181b"];
 const GROUP_TITLE = new Map(GROUPS.map((g) => [g.id, g.title]));
-const matches = (t: Tile, q: string) => `${t.title} ${t.id} ${t.desc} ${t.group}`.toLowerCase().includes(q);
+const matches = (t: Tile, q: string) => `${t.title} ${t.id} ${t.desc} ${t.group} ${searchWords(t.id)}`.toLowerCase().includes(q);
 const gradient = (c: [string, string]): CSSProperties => ({ backgroundImage: `linear-gradient(135deg, ${c[0]}, ${c[1]})` });
 const optId = (e: Entry) => (e.folder ? `launcher-folder-${e.folder.id}` : `launcher-app-${e.tile.id}`);
 

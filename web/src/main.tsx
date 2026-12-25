@@ -17,6 +17,7 @@ import { initPlay } from "./play.ts";
 import { KW } from "./kw.ts";
 import { previewEscape } from "./preview.ts";
 import { checkSupport } from "./sdk.ts";
+import { initLang } from "./i18n/index.ts";
 import { initTheme } from "./themes/index.ts";
 import { browser, createUi } from "./ui.ts";
 
@@ -44,7 +45,7 @@ const cfg = (KW.config = readConfig());
 const ui = createUi(cfg);
 KW.ui = ui;
 // The desktop theme first (themes/index.ts: a saved one other than the page's own is a chunk to fetch), so the first render is its.
-await initTheme();
+await Promise.all([initTheme(), initLang()]);
 // Rendered at once (it replaces index.html's splash), so boot.ts finds the terminal's element.
 flushSync(() => createRoot(document.getElementById("root")!).render(<App />));
 initDrop();

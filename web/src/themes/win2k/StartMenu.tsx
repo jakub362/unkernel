@@ -29,6 +29,7 @@
 // click on an app opens its menu (Open, Add to or Remove from Quick Launch:
 // pins.ts); on a folder (Add to or Remove from Quick Launch). A press
 // outside closes it, as does the Start button.
+import { searchWords } from "../../i18n/index.ts";
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent as RKeyboardEvent, type ReactNode } from "react";
 import { GROUPS } from "../../apps/index.ts";
 import { ownGroups } from "../../own-groups.ts";
@@ -158,7 +159,7 @@ function Panels({ onRun }: { onRun: () => void }) {
 	const results = (): Entry[] => {
 		if (!q) return [];
 		const title = new Map(GROUPS.map((g) => [g.id, g.title]));
-		return all.filter((a) => `${a.title} ${a.id} ${a.desc} ${title.get(a.group) ?? ""}`.toLowerCase().includes(q)).map(appEntry);
+		return all.filter((a) => `${a.title} ${a.id} ${a.desc} ${title.get(a.group) ?? ""} ${searchWords(a.id)}`.toLowerCase().includes(q)).map(appEntry);
 	};
 	const ui = KW.ui;
 	const cfg = KW.config;

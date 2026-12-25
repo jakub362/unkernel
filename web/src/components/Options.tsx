@@ -27,6 +27,8 @@
 // from script (autofill, the browser tests), and the store would miss it. A
 // check box stores its data-on or data-off value, so the options keep the
 // values nextSettings() reads.
+import { langPref, type LangPref } from "../i18n/lang.ts";
+import { store } from "../prefs.ts";
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from "react";
 import { PRIVATE, openPrivate } from "../private.ts";
 import { AUTO_SUSPEND_CHOICES, autoSuspendLabel } from "../autosuspend.ts";
@@ -541,6 +543,23 @@ export function Theme() {
 				<Radio id="opt-theme-light" name="theme" value="light" current={theme} label="Light" />
 			</div>
 			{scheme && <p id="opt-theme-note" className="text-[11.5px] text-faint">This look is {scheme} only; the setting applies to the others.</p>}
+		</fieldset>
+	);
+}
+
+/** The page's language (i18n/index.ts): it shows once the page loads again, so a reboot is offered. */
+export function Language() {
+	const [now, setNow] = useState(langPref);
+	const pick = (v: LangPref) => { store("lang", v); setNow(v); void KW.ui!.confirmReboot(); };
+	return (
+		<fieldset className="mt-5 flex max-w-sm flex-col gap-1.5">
+			<legend className="mb-1.5 text-[11.5px] text-faint">Language</legend>
+			<div className="flex flex-wrap gap-x-5 gap-y-1" role="radiogroup" id="opt-lang" data-notranslate="">
+				<Radio id="opt-lang-auto" value="auto" current={now} label="Auto" onPick={() => pick("auto")} />
+				<Radio id="opt-lang-en" value="en" current={now} label="English" onPick={() => pick("en")} />
+				<Radio id="opt-lang-pl" value="pl" current={now} label="Polski" onPick={() => pick("pl")} />
+			</div>
+			<small className="text-[11.5px] text-faint">The page's own texts; the programs keep theirs. Applied when you reboot.</small>
 		</fieldset>
 	);
 }

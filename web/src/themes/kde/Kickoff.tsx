@@ -27,6 +27,7 @@
 // in the grid), Enter runs it, Esc clears the search, else closes; Tab and
 // Shift-Tab move through the controls. A press outside closes it (not while
 // pinned), as does the panel's button.
+import { searchWords } from "../../i18n/index.ts";
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent as RKeyboardEvent, type ReactNode } from "react";
 import { GROUPS } from "../../apps/index.ts";
 import { isPageApp, type App, type Group } from "../../apps/types.ts";
@@ -113,7 +114,7 @@ function Popup() {
 	const entries: Entry[] = useMemo(() => {
 		if (q) {
 			const title = new Map(GROUPS.map((g) => [g.id, g.title]));
-			return all.filter((a) => `${a.title} ${a.id} ${a.desc} ${title.get(a.group) ?? ""}`.toLowerCase().includes(q)).map(appEntry);
+			return all.filter((a) => `${a.title} ${a.id} ${a.desc} ${title.get(a.group) ?? ""} ${searchWords(a.id)}`.toLowerCase().includes(q)).map(appEntry);
 		}
 		if (page === "places") {
 			const place = (key: string, title: string, desc: string, icon: ReactNode, run: () => void): Entry => ({ key, title, desc, icon, run: () => { close(); run(); } });
