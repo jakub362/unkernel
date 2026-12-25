@@ -25,6 +25,7 @@
 // With the Tailscale option (?tailscale=1) the network is a spec with the
 // node (tailscale.ts) in both modes; a node that cannot start leaves the boot
 // with the Wisp network only.
+import { fetchAhead } from "./ahead.ts";
 import androidReadsText from "../../guest/android/reads.txt?raw";
 import "@wterm/dom/src/terminal.css";
 import { WTerm } from "@wterm/dom";
@@ -2002,7 +2003,7 @@ export function start(): void {
 					net: netSpec(), // Wisp, in the worker (net.ts)
 					restore, transferRestore: true, // the snapshot is read for this boot only
 				});
-				return cfg.worker
+				return (cfg.worker
 					? inWorker(module).catch((e: unknown) => {
 						if (!(e instanceof BootError && e.stage === "support" && /cannot send the kernel/.test(e.message))) throw e;
 						ui.hostLog(`[host] ${e.message}; the worker loads the kernel itself`);
@@ -2011,7 +2012,10 @@ export function start(): void {
 					: createKernel({
 						...common, ...glDevices(), kernel: module, disks: dataDisks as BlockDevice[], restore, distro: distroDisk ?? undefined,
 						net: tailscale ? netSpec() : browserNet({ enabled: cfg.net, servers: cfg.wisp, routes: cfg.routes, log }), // Wisp (net.ts)
-					});
+					})).then((k: KernelHandle) => {
+					if (!restore) void fetchAhead(k, "boot");
+					return k;
+				});
 			};
 			if (resume) {
 				try {

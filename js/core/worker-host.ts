@@ -783,6 +783,11 @@ export class WorkerKernel implements KernelHandle {
 		if (typeof this.#displayOpt === "function") this.#sendDisplaySize(false);
 	}
 
+	/** See KernelHandle.fetchAhead(). */
+	fetchAhead(parts: readonly (readonly [number, number])[]): void {
+		if (!this.#result) this.#endpoint.post({ t: "fetch-ahead", parts: parts.map(([a, b]) => [a, b]) });
+	}
+
 	/**
 	 * See KernelHandle.updateDisplaySize(): a `display` function is asked
 	 * here (inline the kernel calls it itself when it needs a size; the

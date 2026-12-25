@@ -29,7 +29,7 @@ import { BootError, kernelFetchOf, loadBytes, loadKernelModule, type BytesSource
 import { NetStack, type NetBackend, type NetStats, type NetTunnel } from "./net.ts";
 import type { TailscaleClient, TailscaleEvent } from "./tailscale/client.ts";
 import { buildNet, isNetSpec, startTailscale, type DeviceRegistry, type DiskSpec, type NetSpec, type SkippedDisk } from "./devices.ts";
-import { openDisks, type DistroInfo, type DistroSource } from "./distro.ts";
+import { openDisks, type DistroDisk, type DistroInfo, type DistroSource } from "./distro.ts";
 import { ConsoleOutput } from "./output.ts";
 import { snapshotCpuMismatch, type KernelSnapshot, type SnapshotOptions } from "./snapshot.ts";
 import type { WorkerEndpoint } from "./worker-protocol.ts";
@@ -579,6 +579,12 @@ export interface KernelHandle {
 	readonly input: WritableStream<Uint8Array | string>;
 	/** Set the console window size; the guest's foreground process gets SIGWINCH. */
 	resize(cols: number, rows: number): void;
+	/**
+	 * Fetch byte ranges of the distro image now, in this order: what a
+	 * program about to start is known to read, so that the guest does not
+	 * wait a round trip for each. Without a distro image over HTTP, nothing.
+	 */
+	fetchAhead(parts: readonly (readonly [number, number])[]): void;
 	/** Ask the guest to sync its file systems and disks; true once persistent disks have flushed. */
 	sync(opts?: { timeout?: number }): Promise<boolean>;
 	/** Stop the kernel now (no clean shutdown). Resolves with the exit. */
@@ -800,6 +806,8 @@ export class KernelInstance implements KernelHandle {
 	readonly net: NetDevice | undefined;
 	/** The distro image (the `distro` option) as the host read it, or undefined. */
 	distro: DistroInfo | undefined = undefined;
+	/** @internal The distro image's disk. */
+	distroDisk: DistroDisk | undefined = undefined;
 	/** Disks whose spec was optional and could not be built, and why. */
 	skippedDisks: SkippedDisk[] = [];
 	/** Disks built from specs: the instance closes them at exit. */
@@ -1090,6 +1098,11 @@ export class KernelInstance implements KernelHandle {
 	/** Set the console window size; the guest's foreground process gets SIGWINCH. */
 	resize(cols: number, rows: number): void {
 		this.kernel.setConsoleSize(cols, rows);
+	}
+
+	/** See KernelHandle.fetchAhead(). */
+	fetchAhead(parts: readonly (readonly [number, number])[]): void {
+		this.distroDisk?.fetchAhead(parts);
 	}
 
 	/**
@@ -1458,6 +1471,7 @@ export async function bootLocalKernel(
 	}
 	instance.skippedDisks = skipped;
 	instance.distro = distro?.disk.info;
+	instance.distroDisk = distro?.disk;
 	instance.own(owned);
 	if (opts.consoleSize) kernel.setConsoleSize(opts.consoleSize.cols, opts.consoleSize.rows);
 	if (raw?.keep) kernel.vsock.keep = new Set(raw.keep);

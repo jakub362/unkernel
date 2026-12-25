@@ -76,6 +76,7 @@
 // CPUs than it needs) is listed
 // but disabled, with why; so is one whose `packages` leave out this boot's
 // distro (?distro=).
+import { fetchAhead } from "./ahead.ts";
 import { createElement } from "react";
 import { isPageApp, type App, type AppDef, type AppDownload, type AppFiles, type Distro, type TerminalApp } from "./apps/types.ts";
 import { Installer } from "./components/Installer.tsx";
@@ -687,6 +688,8 @@ export async function launch(d: AppDef): Promise<void> {
 		const ok = await whenReady(`${d.title}: the system is paused; it opens once the system goes on`).finally(() => starting.delete(d.id));
 		if (!ok) { ui.toast(`${d.title}: the system did not go on`); return; }
 	}
+	// A site is Chromium with an address.
+	void fetchAhead(vm, d.packages?.debian?.includes("chromium") ? "chromium" : d.id);
 	const dir = d.dir ?? `~/.apps/${d.id}`;
 	noteRecent(d.id);
 	starting.add(d.id);
@@ -700,6 +703,7 @@ export async function launch(d: AppDef): Promise<void> {
 			starting.delete(d.id);
 		}
 		if (needsWork(plan)) {
+			void fetchAhead(vm, "apt");
 			let first: Plan | undefined = plan;
 			// Its descriptor as a terminal app's (appwindows.ts appMeta()): its pinned Dock tile stands for the installer.
 			const meta = { id: d.id, title: d.title, glyph: d.icon };

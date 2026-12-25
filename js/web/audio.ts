@@ -203,6 +203,8 @@ export interface AudioOut extends SoundSink {
 	 */
 	resume(): void;
 	stats(): AudioOutStats;
+	/** What is heard (muted: silence) as a stream, for a recording; null before there is an output. close() ends it. */
+	stream(): { stream: MediaStream; close(): void } | null;
 	/** Stop for good: releases the AudioContext, the listeners and what is held. */
 	close(): Promise<void>;
 }
@@ -547,6 +549,12 @@ export function createAudioOut(opts: AudioOutOptions = {}): AudioOut {
 			mode, state: ctx?.state ?? null, sampleRate: ctx?.sampleRate ?? 0,
 			dropped: dropped + workletDropped, underruns, queuedS, heldS,
 		}),
+		stream() {
+			if (closed || !ctx || !gain) return null;
+			const from = gain, to = ctx.createMediaStreamDestination();
+			from.connect(to);
+			return { stream: to.stream, close: () => { from.disconnect(to); for (const t of to.stream.getTracks()) t.stop(); } };
+		},
 		async close(): Promise<void> {
 			if (closed) return;
 			closed = true;

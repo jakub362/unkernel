@@ -171,6 +171,7 @@ export type ToWorker =
 	| { t: "boot"; spec: WorkerBootSpec }
 	| { t: "input"; data: Uint8Array | string }
 	| { t: "resize"; cols: number; rows: number }
+	| { t: "fetch-ahead"; parts: [number, number][] }
 	| { t: "sync"; id: number; timeout?: number }
 	| { t: "stop"; code?: number; reason?: string }
 	/** The owner's AbortSignal fired during the boot: abort it (no effect once booted). */

@@ -182,6 +182,11 @@ export class DistroDisk implements BlockDevice {
 		return (this.inner as { stats?: HttpBaseStats }).stats;
 	}
 
+	/** Fetch parts of an image over HTTP ahead of the guest (HttpBase.fetchAhead()); a file ignores it. */
+	fetchAhead(set: readonly (readonly [number, number])[]): void {
+		(this.inner as { fetchAhead?: (s: typeof set) => void }).fetchAhead?.(set);
+	}
+
 	read(off: number, views: Uint8Array[]): MaybePromise<void> {
 		return this.inner.read(off, views);
 	}

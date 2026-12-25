@@ -1387,8 +1387,8 @@ export interface HttpBaseOptions {
 	log?: (msg: string) => void;
 }
 
-/** HttpBaseOptions.warm: requests at once, and the bytes that may wait for the guest to read them. */
-const WARM_REQUESTS = 6, WARM_HELD = 128 << 20;
+/** HttpBaseOptions.warm and fetchAhead(): requests at once per set, and, with `release`, the bytes that may wait for the guest to read them. */
+const WARM_REQUESTS = 12, WARM_HELD = 128 << 20;
 
 /** What an HttpBase fetched (HttpBase.stats). */
 export interface HttpBaseStats {
@@ -1469,18 +1469,7 @@ export class HttpBase implements DiskBase {
 		}
 		b.#aheadMax = readAhead ? Math.max(1, Math.floor(readAhead / chunkSize)) : 0;
 		if (release) b.#left = new Map();
-		const end = Math.floor((size - 1) / chunkSize);
-		for (const set of warm ?? []) {
-			const runs: [number, number][] = [], chunks = new Set<number>();
-			for (const [from, to] of set) for (let c = Math.max(1, Math.floor(from / chunkSize)); c < Math.min(end, Math.ceil(to / chunkSize)); c++) {
-				if (chunks.has(c)) continue;
-				chunks.add(c);
-				const last = runs.at(-1);
-				if (last && last[1] === c && c - last[0] < b.maxChunks && c % b.#block !== 0) last[1]++;
-				else runs.push([c, c + 1]);
-			}
-			b.#sets.push({ runs, chunks });
-		}
+		for (const set of warm ?? []) b.#sets.push(b.#chunkSet(set));
 		b.stats.requests++;
 		b.stats.bytes += head.length;
 		// A body of another length than its Content-Range is not kept (read again lazily).
@@ -1647,7 +1636,29 @@ export class HttpBase implements DiskBase {
 		this.#gone.add(c);
 	}
 
-	/** Fetch a set ahead of the guest (HttpBaseOptions.warm). */
+	/** Byte ranges as chunks, in order, without the first and the last chunk: runs of one request each. */
+	#chunkSet(set: readonly (readonly [number, number])[]): { runs: [number, number][]; chunks: Set<number> } {
+		const cs = this.chunkSize, end = Math.floor((this.size - 1) / cs);
+		const runs: [number, number][] = [], chunks = new Set<number>();
+		for (const [from, to] of set) for (let c = Math.max(1, Math.floor(from / cs)); c < Math.min(end, Math.ceil(to / cs)); c++) {
+			if (chunks.has(c)) continue;
+			chunks.add(c);
+			const last = runs.at(-1);
+			if (last && last[1] === c && c - last[0] < this.maxChunks && c % this.#block !== 0) last[1]++;
+			else runs.push([c, c + 1]);
+		}
+		return { runs, chunks };
+	}
+
+	/**
+	 * Fetch these byte ranges now, in this order, ahead of the guest: like a
+	 * set of HttpBaseOptions.warm, for a program about to start.
+	 */
+	fetchAhead(set: readonly (readonly [number, number])[]): void {
+		this.#warmUp(this.#chunkSet(set).runs);
+	}
+
+	/** Fetch a set ahead of the guest (HttpBaseOptions.warm, fetchAhead()). */
 	#warmUp(runs: [number, number][]): void {
 		let next = 0;
 		const work = async () => {
@@ -1664,7 +1675,7 @@ export class HttpBase implements DiskBase {
 					this.#fetchRun(c, e, c);
 					for (; c < e; c++) {
 						const k = c;
-						waits.push(this.pending.get(k)!.then(() => { if (this.chunks.has(k) && !this.#left?.has(k)) this.#unread.add(k); }));
+						waits.push(this.pending.get(k)!.then(() => { if (this.#left && this.chunks.has(k) && !this.#left.has(k)) this.#unread.add(k); }));
 					}
 				}
 				await Promise.all(waits);
@@ -1991,6 +2002,11 @@ export class BaseDisk implements BlockDevice {
 	/** The base's fetch counters (an HttpBase's, see HttpBaseStats), if it keeps any. */
 	get stats(): HttpBaseStats | undefined {
 		return (this.base as { stats?: HttpBaseStats }).stats;
+	}
+
+	/** Fetch parts ahead of the guest, if the base is fetched (HttpBase.fetchAhead()). */
+	fetchAhead(set: readonly (readonly [number, number])[]): void {
+		(this.base as Partial<HttpBase>).fetchAhead?.(set);
 	}
 
 	read(off: number, views: Uint8Array[]): MaybePromise<void> {

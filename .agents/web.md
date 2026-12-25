@@ -2759,6 +2759,24 @@ registered in 25 s, a pod ran on it, logs and exec worked; cross-node pod
 traffic did not (both guests are 10.0.2.15 to flannel). Not tried:
 joining a real remote server, over Wisp or Tailscale.
 
+`ahead.ts` fetches ahead what a built-in app reads of the KDE image as it
+starts, once per boot, when it is opened (`KernelHandle.fetchAhead()`,
+js.md), and so for the start of the system ("boot") and an installation
+("apt"). Without it a start is hundreds of round trips one after the
+other. The ranges are recorded: `reads.txt`, made by `reads.py` (its top
+says from what), good for the image whose identity is its first line. After
+a new image, record again; until then nothing is fetched ahead. Time
+to the first window, the image's server answering after 300 ms, headless
+Chromium, 2 CPUs, a new boot, page cache dropped (2026-12-25), without and
+with: Chromium 119 and 21 s, Firefox 77 and 50 s, Writer over 120 and 36 s,
+GIMP over 120 and 112 s, Dolphin 35 and 12 s, SuperTux 34 and 14 s; the
+second figures are those of a server that answers at once.
+
+`shoot.ts` saves a picture (PNG) or a video (MP4 or WebM, with the guest's
+sound) of a program's window as a download: Take a Picture and Record Video
+in the window's menu (winmenu.tsx), Picture and Video in the phones' quick
+settings while such a window is open.
+
 `?showcase` runs `src/showcase.ts` once the guest is up: a
 fast, hands-off tour of the apps, leaving out the web servers (described at its top).
 Each step shows a caption and launches its app.

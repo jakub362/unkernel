@@ -611,6 +611,9 @@ export function serveKernel(port: WorkerPort, options: ServeKernelOptions = {}):
 		case "resize":
 			instance?.resize(msg.cols, msg.rows);
 			break;
+		case "fetch-ahead":
+			instance?.fetchAhead(msg.parts);
+			break;
 		case "sync":
 			if (instance) {
 				const { id } = msg;

@@ -2236,8 +2236,10 @@ parts that are easy to get wrong.
   read waits; a refusal or another image fails at once (EIO).
 - `HttpBase` `warm` (default none): sets of byte ranges in the order a
   program reads them, recorded before; at the guest's first read in one
-  the rest of it is fetched, 6 requests at once, at most 128 MiB ahead of
-  the guest. `release` (default false): a chunk is dropped once the guest
+  the rest of it is fetched, 12 requests at once, with `release` at most
+  128 MiB ahead of the guest. `fetchAhead(ranges)` does the same at once,
+  and `KernelHandle.fetchAhead()` calls it for the distro image: the page
+  uses it as an app is opened (web/src/ahead.ts, web.md). `release` (default false): a chunk is dropped once the guest
   has read all of it. Both are for the Android image (web.md,
   guest/android/README.md): its start asks for 400 MiB in 660 mostly
   sequential requests, and took 280 s with 300 ms per request; 180 s with

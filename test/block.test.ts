@@ -14,7 +14,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
-import { CowDisk, DirectBlocks, HttpBase, SUBMIT_DEFER, SparseBase, ZeroBase, type BlockDevice, type DiskBase, type DiskSnapshotState, type OverlayStore, type StoreIndex } from "../js/core/block.ts";
+import { CowDisk, DirectBlocks, BaseDisk, HttpBase, SUBMIT_DEFER, SparseBase, ZeroBase, type BlockDevice, type DiskBase, type DiskSnapshotState, type OverlayStore, type StoreIndex } from "../js/core/block.ts";
 import { decodeSnapshot, encodeSnapshot, restoreSnapshotMemory, snapshotDiskMismatch } from "../js/core/snapshot.ts";
 import { decodeKwsparse, encodeKwsparse, isZeroBlock, readKwsparse } from "../js/core/kwsparse.ts";
 import { createKernel } from "../js/node.ts";
@@ -1764,4 +1764,15 @@ test("HttpBase warm and release: a recorded set is fetched ahead once the guest 
 	assert.ok(b.chunks.has(11), "half read: kept");
 	await same(40960, 100); // again: fetched again
 	assert.equal(asked.at(-1), 10);
+	// fetchAhead(): at once, in the order given, without what is here, the first and the last chunk.
+	asked.length = 0;
+	const c = await HttpBase.open(url, { chunkSize: 4096, readAhead: 0, prefetch: false });
+	const disk = new BaseDisk(c);
+	await c.read(4096, 1);
+	disk.fetchAhead([[614400, 622592], [0, 12288], [image.length - 4096, image.length]]);
+	await new Promise((r) => setTimeout(r, 100));
+	assert.deepEqual(asked, [0, 1, 150, 2]);
+	assert.ok(c.chunks.has(150) && c.chunks.has(151) && c.chunks.has(2));
+	disk.fetchAhead([[614400, 622592]]);
+	assert.equal(asked.length, 4);
 });
