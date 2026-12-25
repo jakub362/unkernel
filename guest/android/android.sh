@@ -7,6 +7,7 @@
 #   DATA     where /data stays (default /data/android/data)
 #   W, H     the screen's size (default 854 480)
 #   GPU=0    draw on the CPU
+#   NFT      nft, with NFTLIB its libraries (default: the installed one)
 # android-exec CMD runs a command in it.
 here=$(cd "$(dirname "$0")" && pwd); R=/run/android; W=${W:-854} H=${H:-480} DATA=${DATA:-/data/android/data}
 die() { echo "$*" >&2; exit 1; }
@@ -123,7 +124,7 @@ asked=; trap 'asked=1; kill -9 "$p" 2>/dev/null' INT TERM HUP
 # eth0: a pair of interfaces, an address from dhcp.py, and NAT to the system's own network
 ip link del kwandroid0 2>/dev/null
 ip link add kwandroid0 type veth peer name eth0 netns "$p" && ip addr add 192.168.240.1/24 dev kwandroid0 && ip link set kwandroid0 up &&
-	nft -f - <<'P' && python3 "$here/dhcp.py" kwandroid0 192.168.240.1 192.168.240.2 "$(awk '/^nameserver/{print $2; exit}' /etc/resolv.conf)" & dhcp=$!
+	LD_LIBRARY_PATH=${NFTLIB:-} "${NFT:-nft}" -f - <<'P' && python3 "$here/dhcp.py" kwandroid0 192.168.240.1 192.168.240.2 "$(awk '/^nameserver/{print $2; exit}' /etc/resolv.conf)" & dhcp=$!
 table ip kwandroid
 delete table ip kwandroid
 table ip kwandroid {

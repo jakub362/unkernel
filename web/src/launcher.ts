@@ -272,17 +272,23 @@ export function installScript(d: TerminalApp): string | null {
 		// descriptor, so with 1 the packages' scripts have no stdout and their
 		// echo fails ("I/O error"; under set -e the install too). Opened inside
 		// sudo, which closes the descriptors from 3 up.
+		// SLIM: only the package lists. The KDE image's apt.conf.d adds Discover's
+		// catalogue and icons (22 of 32 MB; Discover fetches them itself): 26 s
+		// instead of 59 (2026-12-25). No index of the manual pages either: its
+		// trigger runs after every install.
+		const SLIM = ["", "-icons-small", "-icons", "-icons-large"].map((t) => `-o Acquire::IndexTargets::deb::DEP-11${t}::DefaultEnabled=false`).join(" ") + " -o Acquire::Languages=none";
 		const get = `get install -y -q -o Acquire::Retries=5 -o DPkg::Lock::Timeout=600 --no-install-recommends ${pk} </dev/null`;
 		install = `get() {
 	if [ -n "$KW_STATUS" ]; then $SUDO sh -c 'exec apt-get -o APT::Status-Fd=3 "$@" 3>&1' sh "$@"
 	else $SUDO apt-get "$@"; fi
 }
+[ ! -e /var/lib/man-db/auto-update ] || $SUDO rm -f /var/lib/man-db/auto-update
 ` +
 			`[ -z "$(ls -A /var/lib/dpkg/updates 2>/dev/null)" ] || {\n` +
 			step("$SUDO dpkg --configure -a   # finish an interrupted install", "$SUDO dpkg --configure -a </dev/null || true") +
 			`}\n` +
 			step(`$SUDO apt-get install ${pkgs.join(" ")}`, `${get} ||\n` +
-				`{ for i in 1 2 3 4; do $SUDO apt-get update -q -o APT::Update::Error-Mode=any -o Acquire::Retries=5 </dev/null && break; sleep 5; done; ${get}; } ||\n` +
+				`{ for i in 1 2 3 4; do $SUDO apt-get update -q ${SLIM} -o APT::Update::Error-Mode=any -o Acquire::Retries=5 </dev/null && break; sleep 5; done; ${get}; } ||\n` +
 				`{ $SUDO dpkg --configure -a </dev/null && $SUDO apt-get install -f -y -q -o Acquire::Retries=5 -o DPkg::Lock::Timeout=600 </dev/null && ${get}; }`);
 	}
 	return `#!/bin/sh

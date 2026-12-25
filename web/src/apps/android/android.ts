@@ -55,6 +55,24 @@ mem=$(awk '/^MemTotal/ { print int($2 / 1024) }' /proc/meminfo)
 [ "$mem" -ge 1700 ] || { echo "Android needs 2 GiB of memory or more, this machine has $mem MiB (Settings, Memory)"; exit 1; }
 case $WAYLAND_DISPLAY in /*) wl=$WAYLAND_DISPLAY ;; *) wl=$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY ;; esac
 echo "Starting Android: two minutes or more"
+# nft, for Android's network: its three packages unpacked here, not installed.
+# apt would read all of Debian's package lists first, a minute or more.
+nft=$PWD/nft/usr/sbin/nft; nftlib=$PWD/nft/usr/lib/aarch64-linux-gnu
+if ! command -v nft >/dev/null && [ ! -x /usr/sbin/nft ] && ! LD_LIBRARY_PATH=$nftlib "$nft" --version >/dev/null 2>&1; then
+	rm -rf nft; mkdir nft
+	while read -r sum f; do
+		curl -fsSL --retry 5 --retry-all-errors -o nft/p.deb "http://deb.debian.org/debian/pool/main/$f" &&
+			echo "$sum  nft/p.deb" | sha256sum -c --quiet && dpkg-deb -x nft/p.deb nft || break
+	done <<'P'
+6cced5fccfbd80a25dfbd4bd17cc16372d08cb76c9d1159532ba0f668aa77c37 n/nftables/nftables_1.1.3-1_arm64.deb
+260b0790a8f567ef27d293e15c722d867de113d579c330be17d13354cd61c356 n/nftables/libnftables1_1.1.3-1_arm64.deb
+070278465783af9f3c38a9465d3dec8ad51468a87b8c3a52f6451d4e95e08875 libn/libnftnl/libnftnl11_1.2.9-1_arm64.deb
+P
+	rm -f nft/p.deb
+	LD_LIBRARY_PATH=$nftlib "$nft" --version >/dev/null 2>&1 ||
+		{ rm -rf nft; sudo apt-get install -y -q nftables </dev/null || { sudo apt-get update -q </dev/null && sudo apt-get install -y -q nftables </dev/null; }; }
+fi
+[ ! -x "$nft" ] || export NFT="$nft" NFTLIB="$nftlib"
 # Low and wide, a phone on its side: apps that want to stand would lie in it
 turn=default; [ "\${W:-1024}" -le "\${H:-600}" ] || [ "\${H:-600}" -ge 600 ] || turn=enabled
 ( until sudo ./android-exec "getprop sys.boot_completed" 2>/dev/null | grep -q 1; do sleep 5; done
@@ -96,7 +114,7 @@ turn=default; [ "\${W:-1024}" -le "\${H:-600}" ] || [ "\${H:-600}" -ge 600 ] || 
   ) 2>&1 | sed -u 's/$/\\r/' & # sudo has the terminal in raw mode
 watch=$!
 trap 'pkill -P $$ 2>/dev/null; kill $watch 2>/dev/null' EXIT
-sudo GPU="\${GPU:-1}" WL="$wl" W="\${W:-1024}" H="\${H:-600}" ./android.sh
+sudo NFT="\${NFT:-}" NFTLIB="\${NFTLIB:-}" GPU="\${GPU:-1}" WL="$wl" W="\${W:-1024}" H="\${H:-600}" ./android.sh
 `;
 
 /**
@@ -121,7 +139,7 @@ export default {
 	colors: ["#4ade80", "#14532d"],
 	slow: 6,
 	needs: { wayland: true, net: true, cpus: 2 },
-	packages: { debian: ["curl", "nftables", "iproute2", "procps", "python3-minimal"] },
+	packages: { debian: ["curl", "iproute2", "procps", "python3-minimal"] },
 	files: {
 		README,
 		"start.sh": { content: START_SH, mode: 0o755 },
