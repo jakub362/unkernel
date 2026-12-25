@@ -143,6 +143,10 @@ pub fn exportAbi() void {
     // (js/core/jit.ts) needs to read them.
     @export(&kw_debug_run_ref, .{ .name = "kw_debug_run_ref" });
     @export(&kw_debug_last_stop, .{ .name = "kw_debug_last_stop" });
+    // The bitmap of code known to be hot (jitcore.zig, `hot_map`): a host may
+    // read it, and add to it what it read in an earlier boot.
+    if (@import("../emu/jitcore.zig").enabled)
+        @export(&kw_jit_hot_map, .{ .name = "kw_jit_hot_map" });
     if (kwemu.stats_on) @export(&kw_debug_stats, .{ .name = "kw_debug_stats" });
     if (kwemu.stats_on and @import("../emu/jitcore.zig").enabled)
         @export(&kwemu.kw_debug_cpu_of_jit_buf, .{ .name = "kw_debug_cpu_of_jit_buf" });
@@ -157,6 +161,10 @@ fn kw_debug_run_ref(cpu: *Cpu, regs: *Regs) callconv(.c) u32 {
 fn kw_debug_last_stop(cpu: *Cpu, block: *u64) callconv(.c) u32 {
     block.* = cpu.priv.a64.stop_block;
     return cpu.priv.a64.stop_tier;
+}
+/// Its address; its size is `jitcore.hot_map_bytes`.
+fn kw_jit_hot_map() callconv(.c) u64 {
+    return @intFromPtr(@import("../emu/jitcore.zig").hotMap());
 }
 /// Word by word through volatile pointers (a struct copy would call memmove).
 fn kw_debug_stats(cpu: *Cpu, out: *kwemu.Stats) callconv(.c) void {

@@ -625,6 +625,61 @@ pub inline fn newBlock(cpu: *Cpu) BlockState {
     return .{ .st = cpu.priv.jit.threshold };
 }
 
+// ---- code known to be hot -----------------------------------------------------
+//
+// A block that got hot once gets hot again: in the next process that maps the
+// same library, on another CPU, after its ops were dropped, and in the next
+// boot. `hot_map` remembers such blocks by what they are (`hotKey`: their
+// offset in the page, length and first instructions, so neither the address
+// nor the process matters), one bit each, for all CPUs; a block decoded with
+// its bit set counts only `hot_count` instructions before it is compiled. A
+// wrong bit (two keys share it) costs an early compile and nothing else. The
+// host may keep the map from boot to boot (`kw_jit_hot_map`).
+
+/// log2 of the map's bits: 128 KiB.
+pub const hot_bits = 20;
+/// The countdown of a block known to be hot (a region then finds its hot
+/// neighbours decoded and counted as warm).
+const hot_count: u32 = 1 << 12;
+var hot_map: [1 << (hot_bits - 5)]u32 align(64) = @splat(0);
+
+/// The map, for the host: bit k is bit k & 31 of little-endian word k >> 5.
+pub fn hotMap() [*]u32 {
+    return &hot_map;
+}
+pub const hot_map_bytes = @sizeOf(@TypeOf(hot_map));
+
+/// Whether blocks are remembered: not where a test or an eager host compiles early.
+inline fn hotOn(cpu: *const Cpu) bool {
+    return cpu.priv.jit.threshold > hot_count;
+}
+
+/// The bit of a decoded block (its instructions are still what it was decoded from).
+fn hotKey(b: *const Block) u32 {
+    const off: usize = @intCast(b.pc & kwemu.page_mask);
+    const words: [*]const u32 = @ptrFromInt(b.host);
+    const n = @min(@as(usize, b.ninsn), 12, (kwemu.page_mask + 1 - off) / 4);
+    var h: u64 = off << 16 | b.ninsn;
+    for (words[0..n]) |w| h = (h ^ w) *% 0x9e37_79b9_7f4a_7c15 ^ (h >> 29);
+    h ^= h >> 32;
+    return @truncate((h *% 0xff51_afd7_ed55_8ccd) >> (64 - hot_bits));
+}
+
+/// A new block that is known to be hot starts with a short countdown.
+pub inline fn hotStart(cpu: *Cpu, b: *Block) void {
+    if (!hotOn(cpu) or b.jx.st == never) return;
+    const k = hotKey(b);
+    if (@atomicLoad(u32, &hot_map[k >> 5], .monotonic) >> @intCast(k & 31) & 1 != 0) b.jx.st = @min(b.jx.st, hot_count);
+}
+
+/// b is about to be compiled having counted a quarter of the threshold at least.
+fn hotMark(cpu: *Cpu, b: *const Block) void {
+    if (!hotOn(cpu) or b.jx.st > cpu.priv.jit.threshold - (cpu.priv.jit.threshold >> warm_shift)) return;
+    const k = hotKey(b);
+    const bit = @as(u32, 1) << @intCast(k & 31);
+    if (@atomicLoad(u32, &hot_map[k >> 5], .monotonic) & bit == 0) _ = @atomicRmw(u32, &hot_map[k >> 5], .Or, bit, .monotonic);
+}
+
 /// Block-table replacement (kwemu lookupSlow): of a set's ways, the one
 /// with less to lose: an empty way, else the one with least countdown
 /// progress (compiled counts as more than any); `alt` breaks ties by rotating
@@ -2457,6 +2512,10 @@ pub fn Jit(comptime I: type) type {
             if (grow) |g| {
                 if (pool(cpu)[g].owner != 0) freeSlot(cpu, g, .exit_grow);
                 st.exit_grows += 1;
+            }
+            for (rg.idx[0..rg.n]) |x| {
+                const m = &cpu.blocks()[x];
+                if (m.jx.st < compiled) hotMark(cpu, m);
             }
             costShift(st, r);
             pool(cpu)[i].owner = rg.idx[0] + 1;

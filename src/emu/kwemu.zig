@@ -36,7 +36,7 @@ pub const Event = extern struct {
 
 const page_shift = 12;
 const page_size: u64 = 1 << page_shift;
-const page_mask: u64 = page_size - 1;
+pub const page_mask: u64 = page_size - 1;
 /// Exec TLB sets: two ways each, so 8 MiB of code. A program whose hot
 /// code is larger keeps refilling entries, and every refill makes the
 /// page's blocks stale (a64/performance.md, Exec TLB).
@@ -1526,6 +1526,7 @@ pub const Cpu = extern struct {
         b.tgen = gen;
         b.jx = if (jc.enabled) jc.newBlock(self) else .{};
         if (jc.enabled and heat != jc.never) b.jx.st = heat;
+        if (jc.enabled) jc.hotStart(self, b);
         self.markCode(host & ~page_mask, b.mask);
         return b;
     }

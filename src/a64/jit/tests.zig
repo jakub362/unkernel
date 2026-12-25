@@ -1089,6 +1089,28 @@ test "a64 jit: a compiled self-loop retires exactly its budget" {
     }
 }
 
+test "a64 jit: code that got hot once is compiled soon when it is decoded again" {
+    if (!jc.enabled) return error.SkipZigTest;
+    var m = try Machine.init(t.allocator);
+    defer m.deinit();
+    const st = &m.cpu.priv.jit;
+    st.caps &= ~jc.cap_eager;
+    st.threshold = 1 << 15;
+    selfLoop(&m); // short of the threshold, then past it
+    m.cpu.resetCache();
+    const c0 = st.compiles;
+    _ = m.run(1 << 14);
+    try t.expectEqual(c0, st.compiles);
+    _ = m.run(1 << 16);
+    try t.expect(st.compiles > c0);
+    // Its decode goes; the next one counts 2^12 instructions, not 2^15.
+    m.cpu.resetCache();
+    const c1 = st.compiles;
+    _ = m.run(1 << 13);
+    try t.expect(st.compiles > c1);
+    st.threshold = 1;
+}
+
 test "a64 jit: a compiled self-loop polls *irq_pending at its back edge" {
     if (!jc.enabled) return error.SkipZigTest;
     var m = try Machine.init(t.allocator);
