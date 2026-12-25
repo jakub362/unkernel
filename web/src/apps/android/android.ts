@@ -33,7 +33,7 @@ An app from your own phone: an APK exporter there saves its parts as files.
 Only 64-bit ARM apps run. Google Play is not there. Two stores are installed at
 the first start (swipe up on the home screen): F-Droid, free software and no
 account, and Aurora Store, which has Google Play's apps. Without an account:
-Android Apps, in the launcher's Linux folder, finds and installs many of them.
+Android Apps, in the launcher's Android folder, finds and installs many of them.
 The page's graphics card draws, with OpenGL ES 3.0. Ctrl-C stops it.
 On a phone Android gets the screen as it is held at the start: turn it on its
 side first for games that want that.

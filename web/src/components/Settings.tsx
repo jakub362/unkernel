@@ -38,8 +38,8 @@ import { addBluetoothDevice, forgetBluetoothDevice, parseUuids, setBluetoothAdap
 import { connectUsb, disconnectUsb, useUsb } from "../usb.ts";
 import { deviceAddress, formatAddress, type SerialPortState, type UsbPortState } from "../sdk.ts";
 import { launch } from "../launcher.ts";
-import { bluetoothShell } from "../apps/tools/bluetooth.ts";
-import { serialTerminal } from "../apps/tools/serialmon.ts";
+import { bluetoothShell } from "../apps/maker/bluetooth.ts";
+import { serialTerminal } from "../apps/maker/serialmon.ts";
 import { lastPreviewPort, openPreview, previewSupported } from "../preview.ts";
 import { APPLE, CHORD, COMMANDS, DIALOG_KEYS, PREFIX, directKeys, keyFor } from "../keys.ts";
 import { ui$, useStore, type Tab } from "../store.ts";

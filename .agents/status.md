@@ -4,7 +4,7 @@ Remove items when they are done.
 
 ## Not in the image
 
-The FreeDOS launcher app (`web/src/apps/media/dos.ts`, hidden) boots the FreeDOS
+The FreeDOS launcher app (`web/src/apps/systems/dos.ts`, hidden) boots the FreeDOS
 1.2 boot floppy in Alpine's qemu-system-i386 with the curses display. On
 the riscv64 guest it was too slow for the launcher (about 70 s from qemu's
 start to the prompt, 2026-11-15), also with a stripped FDCONFIG.SYS and

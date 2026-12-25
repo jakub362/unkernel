@@ -33,7 +33,7 @@
 import type { KeyboardEvent } from "react";
 import { addBluetoothDevice, forgetBluetoothDevice, setBluetoothAdapter, useBluetooth, type AdapterId, type AdapterView, type BluetoothView } from "../../bluetooth.ts";
 import { launch } from "../../launcher.ts";
-import { bluetoothShell } from "../../apps/tools/bluetooth.ts";
+import { bluetoothShell } from "../../apps/maker/bluetooth.ts";
 import { deviceAddress, formatAddress, type GattDeviceInfo } from "../../sdk.ts";
 import type { PopoverProps } from "../ControlCenter.tsx";
 import { BluetoothIcon, PromptIcon } from "../icons.tsx";

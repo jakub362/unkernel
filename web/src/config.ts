@@ -257,7 +257,7 @@ export const DISTROS_OFFERED: readonly DistroEntry[] = DISTROS;
 /** The ?distro= default. */
 export const DEFAULT_DISTRO = DISTROS_OFFERED.find((d) => d.name === "debian")?.name ?? DISTROS_OFFERED[0]?.name ?? "none";
 
-/** The Android image (KW_ANDROID; apps/linux/android.ts), a second read-only disk, read as it is used; or "": none. */
+/** The Android image (KW_ANDROID; apps/android/android.ts), a second read-only disk, read as it is used; or "": none. */
 export const ANDROID_URL = typeof __KW_ANDROID__ === "string" && __KW_ANDROID__ ? new URL(__KW_ANDROID__, location.origin).href : "";
 
 /** The page's own mirror (KW_MIRROR), or "": the project's. */
@@ -280,7 +280,7 @@ export const DEFAULT_ROUTES: Readonly<Record<string, string>> = Object.freeze({
 	"mirror.unkernel.dev": "https://mirror.unkernel.dev",
 	// Ladybird's apt repository (apps/browsers/ladybird.ts), as Debian's.
 	"apt.ladybird.org": "https://mirror.unkernel.dev/ladybird",
-	// Aptoide's catalogue (apps/linux/android-store.ts), which Wisp on a Worker cannot reach.
+	// Aptoide's catalogue (apps/android/android-store.ts), which Wisp on a Worker cannot reach.
 	...(OWN_MIRROR ? { "ws75.aptoide.com": `${OWN_MIRROR}/aptoide` } : {}),
 });
 

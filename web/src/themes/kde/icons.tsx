@@ -51,8 +51,9 @@ export function BIcon({ name, size = 16, className = "" }: { name: IconName; siz
 
 /** Kickoff's category icons by launcher group (apps/index.ts GROUPS). */
 export const GROUP_ICON: Record<string, IconName> = {
-	system: "system", agents: "science", tools: "utilities", runtimes: "development", servers: "server", linux: "terminal",
+	system: "system", agents: "science", tools: "development", servers: "server", systems: "computer", utils: "utilities",
 	browsers: "internet", desktop: "computer", games: "games", media: "multimedia", gl: "graphics",
+	internet: "internet", websites: "internet", shopping: "internet", puzzles: "games", pictures: "graphics", maker: "development",
 	retro: "games", learn: "science", "terminal-fun": "terminal", "kw-popular": "startHere", "kw-recent": "reboot",
 };
 

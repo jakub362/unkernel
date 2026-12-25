@@ -10,7 +10,7 @@ const MAX = 9;
 
 /** Popular's apps, by id, in this order. One the page does not have (or hides) is left out. */
 export const POPULAR: readonly string[] = [
-	"firefox", "kde", "plasma-mobile", "steam", "minecraft", "writer", "gimp", "retroarch", "supertux", "openttd", "doom", "wesnoth",
+	"android", "firefox", "youtube", "discord", "kde", "plasma-mobile", "steam", "minecraft", "writer", "gimp", "retroarch", "supertux", "openttd", "doom", "wesnoth",
 	"supertuxkart", "vlc", "krita", "audacity", "chromium", "gcompris",
 ];
 

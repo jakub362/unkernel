@@ -4,19 +4,14 @@
 import { gtk, qt } from "../quick.ts";
 
 export default [
-	{ ...qt("krita", "Krita", "Paint like an artist, with brushes and layers", "🖌️", "krita --nosplash"), slow: 2 },
-	qt("kdenlive", "Kdenlive", "Cut and mix videos", "🎬", "kdenlive"),
-	gtk("thunderbird", "Thunderbird", "Mail, calendar and contacts", "📧", "thunderbird"),
 	gtk("xournalpp", "Xournal++", "Handwritten notes, also on PDFs", "🖊️", "xournalpp"),
 	gtk("gnumeric", "Gnumeric", "A light spreadsheet", "📈", "gnumeric"),
 	gtk("abiword", "AbiWord", "A light word processor", "📝", "abiword"),
 	qt("okular", "Okular", "Read PDFs, e-books and comics", "📖", "okular"),
-	qt("kcalc", "KCalc", "A scientific calculator", "🧮", "kcalc"),
 	gtk("gnucash", "GnuCash", "Accounts and budgets", "💰", "gnucash"),
 	gtk("homebank", "HomeBank", "Home budget", "🏦", "homebank"),
 	gtk("zim", "Zim", "A wiki for your notes", "📓", "zim"),
 	qt("calibre", "calibre", "E-book library and reader", "📚", "calibre"),
-	gtk("evolution", "Evolution", "Mail, calendar and contacts", "📬", "evolution"),
 	gtk("gnome-calendar", "GNOME Calendar", "A simple calendar", "🗓️", "gnome-calendar"),
 	qt("scribus", "Scribus", "Lay out posters, leaflets and magazines", "🗞️", "scribus"),
 	qt("focuswriter", "FocusWriter", "Write with nothing else on the screen", "🖋️", "focuswriter"),
@@ -30,5 +25,4 @@ export default [
 	gtk("minder", "Minder", "Mind maps", "🧠", "com.github.phase1geo.minder"),
 	gtk("endeavour", "Endeavour", "To-do lists", "✅", "endeavour"),
 	qt("kmymoney", "KMyMoney", "Your money, account by account", "💶", "kmymoney"),
-	gtk("gedit", "gedit", "A simple text editor", "📄", "gedit"),
 ];

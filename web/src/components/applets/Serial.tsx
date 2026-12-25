@@ -24,7 +24,7 @@
 //   same and the toast says where.
 import { connectSerial, disconnectSerial, useSerial, type SerialView } from "../../serial.ts";
 import { launch } from "../../launcher.ts";
-import { serialTerminal } from "../../apps/tools/serialmon.ts";
+import { serialTerminal } from "../../apps/maker/serialmon.ts";
 import type { SerialPortState } from "../../sdk.ts";
 import type { PopoverProps } from "../ControlCenter.tsx";
 import { serialUse } from "../Settings.tsx";

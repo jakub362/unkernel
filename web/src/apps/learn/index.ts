@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 jakub362
-// The launcher's Learn folder: programs for children and for school.
+// The launcher's School folder: programs for children and for school.
 import { gtk, qt, sdl } from "../quick.ts";
 import { defineGroup } from "../types.ts";
+import { sites } from "../websites/sites.ts";
 
 export default defineGroup({
-	id: "learn", title: "Learn", desc: "Drawing, typing, maths, maps and programming, for children too",
+	id: "learn", title: "School", desc: "School registers, languages, maths, maps and typing, for children too",
 	icon: "🎓", colors: ["#facc15", "#854d0e"],
 }, [
 	qt("stellarium", "Stellarium", "The night sky from anywhere, any night", "🌌", "env LIBGL_ALWAYS_SOFTWARE=1 stellarium", "stellarium"),
@@ -29,4 +30,5 @@ export default defineGroup({
 	qt("octave", "GNU Octave", "Numbers and plots, like MATLAB", "📉", "octave --gui"),
 	qt("labplot", "LabPlot", "Plot and analyse data", "📊", "labplot"),
 	sdl("openuniverse", "OpenUniverse", "Fly through the solar system", "🪐", "openuniverse"),
+	...sites("librus", "eduvulcan", "mobidziennik", "duolingo", "khan-academy", "kahoot", "quizlet", "wikipedia", "geogebra", "desmos", "wolframalpha", "scratch", "turbowarp", "penguinmod"),
 ]);

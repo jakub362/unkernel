@@ -1,30 +1,23 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>
-// The launcher's Tools folder: Git, two editors (Neovim, Zed), Hex (local voice dictation), tmux,
-// the Go and Rust toolchains and
-// Thonny (MicroPython boards on the serial ports), GTKTerm and Serial Monitor (serial terminals
-// on them: a window, and picocom in the terminal) and
-// Bluetooth (a walk through the guest's adapter with bluetoothctl).
-// One file per app in this folder, listed below in the order it shows them.
+// The launcher's Programming folder: editors, Git, tmux, compilers and language runtimes.
+// One file per app in this folder (more.ts: those that need nothing but their
+// package), listed below in the order it shows them.
 import { defineGroup } from "../types.ts";
-import wine from "./wine.ts";
-import more from "./more.ts";
+import vscode from "./vscode.ts";
 import git from "./git.ts";
 import nvim from "./nvim.ts";
-import vscode from "./vscode.ts";
 import zed from "./zed.ts";
-import hex from "./hex.ts";
 import tmux from "./tmux.ts";
+import python from "./python.ts";
+import node from "./node.ts";
+import bun from "./bun.ts";
 import go from "./go.ts";
 import rust from "./rust.ts";
-import thonny from "./thonny.ts";
-import gtkterm from "./gtkterm.ts";
-import serialmon from "./serialmon.ts";
-import bluetooth from "./bluetooth.ts";
+import more from "./more.ts";
 
 export default defineGroup({
-	id: "tools", title: "Tools", desc: "Git, editors, voice dictation, tmux, compilers, microcontroller boards and Bluetooth",
-	// Code brackets and a slash.
+	id: "tools", title: "Programming", desc: "Editors, Git, compilers and languages",
 	icon: { svg: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></g>' },
 	colors: ["#6366f1", "#1e1b4b"],
-}, [git, vscode, nvim, zed, hex, tmux, go, rust, thonny, gtkterm, serialmon, bluetooth, wine, ...more]);
+}, [vscode, git, nvim, zed, tmux, python, node, bun, go, rust, ...more]);

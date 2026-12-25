@@ -5,13 +5,11 @@
 // the page (SDL with OpenGL, GTK).
 // One file per app in this folder, listed below in the order it shows them.
 import { defineGroup } from "../types.ts";
+import { sites } from "../websites/sites.ts";
 import more from "./more.ts";
 import small from "./small.ts";
 import doom from "./doom.ts";
 import glimmer from "./glimmer.ts";
-import puzzles from "./puzzles.ts";
-import fourInARow from "./four-in-a-row.ts";
-import tali from "./tali.ts";
 import neverball from "./neverball.ts";
 import armagetronad from "./armagetronad.ts";
 import blobby from "./blobby.ts";
@@ -28,12 +26,8 @@ import pinball from "./pinball.ts";
 import foobillardplus from "./foobillardplus.ts";
 import xmoto from "./xmoto.ts";
 import triggerRally from "./trigger-rally.ts";
-import kpat from "./kpat.ts";
-import kmines from "./kmines.ts";
-import kblocks from "./kblocks.ts";
 import kapman from "./kapman.ts";
 import kbounce from "./kbounce.ts";
-import ksudoku from "./ksudoku.ts";
 import supertux from "./supertux.ts";
 import openttd from "./openttd.ts";
 import luanti from "./luanti.ts";
@@ -46,8 +40,9 @@ export default defineGroup({
 	colors: ["#f43f5e", "#4c0519"],
 }, [
 	doom, minecraft, luanti, supertux, openttd, hedgewars, steam, openarena, bzflag, teeworlds, chromiumBsu, glimmer, neverball, armagetronad, lugaru,
-	supertuxkart, extremetuxracer, xmoto, triggerRally, pinball, foobillardplus, blobby, puzzles, fourInARow, tali,
-	kpat, kmines, kblocks, kapman, kbounce, ksudoku,
+	supertuxkart, extremetuxracer, xmoto, triggerRally, pinball, foobillardplus, blobby,
+	kapman, kbounce,
 	...more,
 	...small,
+	...sites("poki", "crazygames", "agar", "geoguessr"),
 ]);

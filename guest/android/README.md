@@ -2,7 +2,7 @@
 
 Android 13 (LineageOS 20, Waydroid's arm64_only images) in namespaces of its own on
 the Debian image, its screen a Wayland window on the page
-(`web/src/apps/linux/android.ts`).
+(`web/src/apps/android/android.ts`).
 
 - `build.sh SYSTEM_IMG VENDOR_IMG OUT_DIR`: `android.erofs` (label
   `kwandroid`), both images merged and trimmed; `SEED=data.tar` puts

@@ -505,15 +505,15 @@ deploying the page needs no kernel toolchain.
   page's attached through `KW.vm.serial`, bytes through the guest's
   `/dev/ttyACM0`, detach. `requestPort()` with a real device: by hand only.
   A port's Terminal button runs the Serial Monitor app on it
-  (`apps/tools/serialmon.ts`, Tools folder; `serialTerminal()`): picocom in
+  (`apps/maker/serialmon.ts`, Electronics & 3D folder; `serialTerminal()`): picocom in
   a terminal (Debian and Alpine, where picocom is in community), escape key
   Ctrl-B; its serial.sh takes a port and a speed, else the first ttyACM
   with a device. Checked 2026-11-29 under Node on a loopback port (Debian);
   the button not in a browser.
-  The GTKTerm app (`apps/tools/gtkterm.ts`, Tools folder) is a serial
+  The GTKTerm app (`apps/maker/gtkterm.ts`, Electronics & 3D folder) is a serial
   terminal started on the first ttyACM with a device; not run yet
   (2026-11-29).
-  The Thonny app (`apps/tools/thonny.ts`, Tools folder, described at its
+  The Thonny app (`apps/maker/thonny.ts`, Electronics & 3D folder, described at its
   top; Debian, X through xwayland-satellite; `needs.serial`) is for
   MicroPython boards on these ports (ESP32, Raspberry Pi Pico): its
   thonny.sh waits until a port has a device (Connect… in Settings), and its
@@ -553,7 +553,7 @@ deploying the page needs no kernel toolchain.
   `bluetooth`; `webBluetoothBlocker()`) nothing is attached and the
   section says why; `getAvailability()` false is a warning under the
   state. Not run against a real device yet (2026-11-29).
-  The Bluetooth app (`apps/tools/bluetooth.ts`, Tools folder, described at
+  The Bluetooth app (`apps/maker/bluetooth.ts`, Electronics & 3D folder, described at
   its top; Debian and Alpine; `needs.bluetooth`) installs BlueZ and runs
   bt.sh, a walk with bluetoothctl: it starts dbus and bluetoothd where
   nothing has, waits for hci0, scans (which brings up the toast when no
@@ -1269,13 +1269,13 @@ external buffer), else as wl_shm windows (frames read back).
   how Vulkan windows reach the page (`KW.wayland.externalBuffers()`):
   "zero-copy presentation" with the external commits, pictures and the
   renderer's `externalPresents`, or "by readback into wl_shm" and why.
-- The vkcube app (`apps/gl/vkcube.ts`, Graphics folder; `needs.vk`):
+- The vkcube app (`apps/gl/vkcube.ts`, Graphics Tests folder; `needs.vk`):
   `libvulkan1 vulkan-tools`, then `vulkaninfo --summary` and `vkcube --wsi
   wayland` on the Wayland desktop. The vkmark app (`apps/gl/vkmark.ts`):
   `vkmark --winsys wayland`. GTK on Vulkan (`apps/gl/gtkvk.ts`):
   `gtk-4-examples`, `GSK_RENDERER=vulkan gtk4-demo`.
 - D3D12 gears and D3D12 triangle (`apps/gl/d3d12gears.ts`, described at
-  its top, and `d3d12triangle.ts`; Graphics folder, `needs.vk`): vkd3d's
+  its top, and `d3d12triangle.ts`; Graphics Tests folder, `needs.vk`): vkd3d's
   Direct3D 12 demos, native Linux programs on D3D12 without Wine (vkd3d
   turns D3D12 into Vulkan, kwvk Vulkan into WebGPU). Debian's
   `vkd3d-demos` (vkd3d 1.2: `/usr/bin/vkd3d-gears`, `vkd3d-triangle`;
@@ -1469,7 +1469,7 @@ external buffer), else as wl_shm windows (frames read back).
   invented tool results more often than it called a tool; Qwen3 with fx on
   a GPU is untried. The field names
   follow fx's docs for 0.0.17.
-- The Hex app (`apps/tools/hex.ts`, Tools folder after Zed, described at
+- The Hex app (`apps/utils/hex.ts`, Files & Utilities folder, described at
   its top; Debian; `needs.vk`, `wayland`, `net`) is anomalyco/hex, local
   voice dictation: its window (Rune on wgpu) and its ggml-vulkan speech
   engine both on kwvk. The installer puts in the Debian package's
@@ -1843,7 +1843,7 @@ answered at the kernel's next yield.
   `web/node_modules` (Nitro's `last-build.json` is put back), `web/.output`
   and a running dev server alone: never replace `web/node_modules/wland`,
   a pnpm store link (a swapped package broke a running dev server's page).
-- The launcher's foot app (`apps/gl/foot.ts`, Debian: foot,
+- The launcher's foot app (`apps/utils/foot.ts`, Debian: foot,
   fonts-dejavu-core, fontconfig; `needs.wayland`: dimmed without the
   desktop) runs plain `foot` (the session is in every shell, the relay
   runs from boot); its README suggests wl-clipboard, wayland-info and a
@@ -2725,7 +2725,7 @@ command pulled and ran hello-world in 6 s (Node SDK, 1 GiB, data disk, the
 host's network, 2026-11-19); the first run adds the shim's install
 (about 1 min).
 
-Kubernetes (`apps/linux/k3s.ts`, described at its top; Debian, `needs.cpus`
+Kubernetes (`apps/servers/k3s.ts`, described at its top; Debian, `needs.cpus`
 2: k3s refuses to start without the cpuset controller, which only the SMP
 kernel has, kernel/config.md) is k3s's arm64 binary, which the page
 fetches from its mirror (71 MiB), and `k8s.sh`, a menu: Run a node (`k3s

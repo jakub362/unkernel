@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 jakub362
-// The launcher's Terminal fun folder: games and toys that need no more than
+// The launcher's Terminal Fun folder: games and toys that need no more than
 // a terminal, each in a window of its own.
 import { term } from "../quick.ts";
 import { defineGroup } from "../types.ts";
 
 export default defineGroup({
-	id: "terminal-fun", title: "Terminal fun", desc: "Games and toys in a terminal",
+	id: "terminal-fun", title: "Terminal Fun", desc: "Games and toys in a terminal",
 	icon: "⌨️", colors: ["#22c55e", "#052e16"],
 }, [
 	term("ninvaders", "nInvaders", "Space Invaders in text", "👾", "/usr/games/ninvaders"),
