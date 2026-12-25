@@ -20,8 +20,10 @@
 //      window, framed or not (a Wayland window takes its tile and its
 //      maximized state through wland: wayland.ts). Each shows the window
 //      too (a minimized one comes back);
-//   3. the caller's `more`;
-//   4. Close Window, unless the window cannot be closed (wm.close(): the
+//   3. a program's window (shoot.ts): Take a Picture, Record Video (Stop
+//      Recording while one runs);
+//   4. the caller's `more`;
+//   5. Close Window, unless the window cannot be closed (wm.close(): the
 //      app may ask first, or refuse; a Wayland window's app is sent
 //      xdg_toplevel.close: wayland/host.ts).
 // - openItem(meta, run): an item that opens an app, from its descriptor
@@ -30,10 +32,11 @@
 // Shortcuts show as in the rest of the chrome (KeyHint.tsx menuKeys(): not
 // on touch devices).
 import type { AppMeta } from "./apps/types.ts";
-import { CloseIcon, MaxIcon, MetaIcon, MinIcon, PlusIcon, PromptIcon, TileIcon, UnmaxIcon } from "./components/icons.tsx";
+import { CameraIcon, CloseIcon, MaxIcon, MetaIcon, MinIcon, PlusIcon, PhotoIcon, PromptIcon, TileIcon, UnmaxIcon } from "./components/icons.tsx";
 import { menuKeys } from "./components/KeyHint.tsx";
 import type { MenuEntry } from "./components/Menu.tsx";
 import { KW } from "./kw.ts";
+import { canFilm, canShoot, filming$, takePicture, toggleFilm } from "./shoot.ts";
 import { isRunning, ui$ } from "./store.ts";
 import { closeTerminal, newTerminal, newTerminalWindow, selectTerminal } from "./terminals.ts";
 import { CONSOLE_WIN, termWindow } from "./termtabs.ts";
@@ -99,6 +102,11 @@ export function windowItems(id: string, { first = [], more = [] }: { first?: Men
 		);
 		if (w.snap) frame.push({ label: "Restore Size", icon: <UnmaxIcon />, run: then(() => wm.snap(id, null)) });
 	}
+	const film = filming$.get().id;
+	const shoot: MenuEntry[] = canShoot(id) ? [
+		{ label: "Take a Picture", icon: <PhotoIcon size={13} />, disabled: w.minimized, run: () => void takePicture(id) },
+		...(canFilm() ? [{ label: film ? "Stop Recording" : "Record Video", icon: <CameraIcon size={13} />, disabled: w.minimized && !film, run: () => toggleFilm(id) }] : []),
+	] : [];
 	const close: MenuEntry[] = w.closable !== false ? [{ label: "Close Window", icon: <CloseIcon />, run: () => void wm.close(id) }] : [];
-	return groups(first, terminal, frame, more, close);
+	return groups(first, terminal, frame, shoot, more, close);
 }

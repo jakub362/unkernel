@@ -77,6 +77,9 @@ export function soundOut(log: (m: string) => void): AudioOut {
 	return out;
 }
 
+/** What is heard, for a recording (shoot.ts); null while nothing has played yet or without a sound card. */
+export const soundStream = (): ReturnType<AudioOut["stream"]> => out?.stream() ?? null;
+
 /** The capture source (boot.ts, with the mic option). */
 export function micIn(log: (m: string) => void): AudioIn {
 	mic = createAudioIn({ log, onChange: (s) => media$.set({ mic: s }) });

@@ -3,13 +3,13 @@
 // What the mobile themes' system panel (iOS's Control Center, Android's
 // Quick Settings) has, as the page's Control Center (components/
 // ControlCenter.tsx) has it: the machine's state and the guest's uptime, the
-// toggles (the colour theme, full screen, the wallpaper, the guest's
+// toggles (the colour theme, full screen, a picture or a video of the program shown, the wallpaper, the guest's
 // display), the applets the page has (components/applets/: each its own
 // item, whose press opens its panel), the system apps and About, and power:
 // Suspend or Resume, Reboot (to apply the options), Leave safe mode. The
 // element ids are the page's (#tb-cc-system, #tb-suspend...), so the page's
 // tests and docs find them under any theme.
-import type { ComponentType } from "react";
+import { useSyncExternalStore, type ComponentType } from "react";
 import { openAbout } from "../../components/About.tsx";
 import type { AppletItemProps } from "../../components/applets/Applet.tsx";
 import { BluetoothItem, BluetoothPanel } from "../../components/applets/Bluetooth.tsx";
@@ -31,6 +31,7 @@ import { fmtUptime } from "../../format.ts";
 import { KW } from "../../kw.ts";
 import { useStats } from "../../stats.ts";
 import { sendFiles } from "../../drop.ts";
+import { canFilm, filming$, shootable, takePicture, toggleFilm } from "../../shoot.ts";
 import { isRunning, phase, useStore, type Phase } from "../../store.ts";
 import { openSection, openSettings } from "../../sysapps.ts";
 import { isVisible, useWm } from "../../wm.ts";
@@ -56,7 +57,7 @@ export interface Toggle {
 	title: string;
 	/** Its state in words ("On", "Random", "Shown"). */
 	sub?: string;
-	icon: "dark" | "send" | "fullscreen" | "wallpaper" | "display";
+	icon: "dark" | "send" | "fullscreen" | "wallpaper" | "display" | "picture" | "film";
 	on: boolean;
 	busy?: boolean;
 	run: () => void;
@@ -97,6 +98,7 @@ export function useSystem(): SystemView {
 	useStore((s) => s.options); // "Reboot to apply" follows the options
 	const displayOn = useStore((s) => s.display.attached);
 	const displayShown = useWm((s) => { const w = s.windows.find((x) => x.id === DISPLAY_WIN); return !!w && isVisible(w, s); });
+	const target = useWm(() => !!shootable()), filming = useSyncExternalStore(filming$.subscribe, () => !!filming$.get().id);
 	const fs = useFullscreen();
 	const random = useDesktop((s) => s.prefs.wallpaper.kind === "random");
 	const rolling = useDesktop((s) => s.pending === "random");
@@ -114,6 +116,11 @@ export function useSystem(): SystemView {
 		run: () => void (random ? nextRandom() : setWallpaper({ kind: "random" })) });
 	if (displayOn)
 		toggles.push({ id: "tb-cc-display", title: "Display", sub: displayShown ? "Shown" : "Hidden", icon: "display", on: displayShown, run: toggleDisplay, closes: true });
+
+	if (target || filming)
+		toggles.push({ id: "m-cc-picture", title: "Picture", sub: "Of the app", icon: "picture", on: false, run: () => void takePicture(shootable()), closes: true });
+	if ((target || filming) && canFilm())
+		toggles.push({ id: "m-cc-film", title: "Video", sub: filming ? "Recording" : "With sound", icon: "film", on: filming, run: () => toggleFilm(shootable()), closes: true });
 
 	const apps: Action[] = [
 		{ id: "tb-cc-settings", label: "Settings", icon: "settings", keys: menuKeys("settings"), run: openSettings },

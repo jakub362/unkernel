@@ -8,6 +8,7 @@
 //   (Suspend or Resume) as a round control.
 // - The toggles (2 x 2, the first four): Dark Mode, Send files, Full Screen, Wallpaper, Display, round
 //   buttons filled in the accent colour while on.
+// - While a program's window shows: Picture and Video of it, as wide modules.
 // - The apps (1 x 1 each): Settings, System, Kernel Log, Keyboard Shortcuts.
 // - The applets (1 x 1 each): the page's own item in a module (its icon and
 //   meter, #tb-<id>); a press opens its panel in this one's place.
@@ -15,7 +16,7 @@
 //   modules.
 // Under 640 px it fills the page; wider (a tablet) it is a column at the
 // right, as iPadOS has it.
-import { TransferIcon } from "../../components/icons.tsx";
+import { CameraIcon, PhotoIcon, TransferIcon } from "../../components/icons.tsx";
 import type { ReactNode } from "react";
 import { useStore } from "../../store.ts";
 import { PanelShell } from "../mobile/PanelShell.tsx";
@@ -25,6 +26,7 @@ import { Expand, Gear, Info, Keyboard, Lines, Moon, Pause, Picture, Play, Pulse,
 
 const TOGGLE_ICON: Record<Toggle["icon"], () => ReactNode> = {
 	dark: () => <Moon size={22} />, send: () => <TransferIcon size={22} />, fullscreen: () => <Expand size={22} />, wallpaper: () => <Picture size={22} />, display: () => <Screen size={22} />,
+	picture: () => <PhotoIcon size={22} />, film: () => <CameraIcon size={22} />,
 };
 const ACTION_ICON: Record<Action["icon"], () => ReactNode> = {
 	settings: () => <Gear size={24} />, system: () => <Pulse size={24} />, log: () => <Lines size={24} />, keys: () => <Keyboard size={24} />,
@@ -63,6 +65,12 @@ export function ControlCenter({ onApplet, inside: _inside, ...props }: PanelProp
 						{sys.apps.slice(0, 4).map((a) => (
 							<button key={a.id} id={a.id} type="button" className="ios-mod ios-mod-1x1 ios-tile" aria-label={a.label} title={a.keys ? `${a.label} (${a.keys})` : a.label} onClick={() => pick(a)}>
 								{ACTION_ICON[a.icon]()}
+							</button>
+						))}
+						{sys.toggles.slice(4).filter((t) => t.icon === "picture" || t.icon === "film").map((t) => (
+							<button key={t.id} id={t.id} type="button" className="ios-mod ios-mod-2x1 ios-wide" aria-pressed={t.on} onClick={() => pick(t)}>
+								<span className="ios-wide-icon">{TOGGLE_ICON[t.icon]()}</span>
+								<span className="ios-wide-label">{t.on ? "Stop Recording" : t.title}</span>
 							</button>
 						))}
 						{APPLETS.map(({ id, name, Item }) => (

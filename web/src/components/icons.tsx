@@ -142,6 +142,8 @@ export const SpeakerIcon = ({ size = 14, waves, muted, ...p }: P & { waves?: boo
 export const MicIcon = ({ size = 14, ...p }: P) => <Icon size={size} {...p}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></Icon>;
 /** A video camera (the guest's camera). */
 export const CameraIcon = ({ size = 14, ...p }: P) => <Icon size={size} {...p}><rect x="2.5" y="6.5" width="13" height="11" rx="2" /><path d="m15.5 10.5 6-3.5v10l-6-3.5" /></Icon>;
+/** A photo camera: a picture of a window (shoot.ts). */
+export const PhotoIcon = ({ size = 14, ...p }: P) => <Icon size={size} {...p}><path d="M4.5 7.5H8l1.5-2.5h5L16 7.5h3.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9a1.5 1.5 0 0 1 1.5-1.5Z" /><circle cx="12" cy="13.2" r="3.4" /></Icon>;
 /** Crossing arrows: another wallpaper (DesktopSettings). */
 export const ShuffleIcon = ({ size = 16, ...p }: P) => <Icon size={size} {...p}><path d="M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 4.8C14.3 16 15.5 17 17.5 17H21M3 17h3.5c1.4 0 2.4-.5 3.2-1.4M14.3 8.4C15.1 7.5 16.1 7 17.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3" /></Icon>;
 /** A push pin: keep this wallpaper (DesktopSettings). */
