@@ -24,8 +24,8 @@ Proton VPN is free and takes no card:
      (in Chromium here, or in your own browser)
   2. OpenVPN configuration files: platform ${b}Linux${n}, protocol ${b}TCP${n},
      Free server configs, and download one (Poland or the Netherlands are near)
-  3. If you did it in your own browser, drop the .ovpn file on this page, or
-     pick it with Send files... (Transfers, in the panel)
+  3. If you did it in your own browser, drop the .ovpn file on this page. On a
+     phone: the arrow at the top right, the two arrows there, ${b}Send files...${n}
 
 Any other VPN's .ovpn file for TCP works too. Waiting for the file...
 T
