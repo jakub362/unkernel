@@ -2176,6 +2176,9 @@ export function start(): void {
 			// Every resume says so, the same way (a machine that went on in place, never stopped, says nothing).
 			sayResumed(resumed.saved);
 		}
+		// The apps whose windows the last page had (reopen.ts); a second tab runs its own.
+		if (!otherTab) void import("./reopen.ts").then((m) => m.reopenApps(resumed ? "resumed" : resumeRequest === "fresh" ? "fresh" : "booted"))
+			.catch((e: Error) => ui.hostLog(`[host] apps not opened again: ${e.message}`));
 		const res = await vm.exited;
 		clearInterval(quiet);
 		unquiet(); // it ended before the screen was restored

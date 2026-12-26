@@ -1751,6 +1751,15 @@ answered at the kernel's next yield.
   page fetches nothing of wland until then. A session saved before the
   relay started at boot resumes as it was (its relay, started by `wland`,
   dials at once and the page loads wland).
+  The apps are then opened again (`reopen.ts`): the launcher apps with a
+  window are kept in localStorage `kw.open` while the system runs; a resume
+  starts them one after the other, each once its last run has ended
+  (`relaunch()`), and a fresh boot after a page that went away unsaved (a
+  running GL app rules a session out) offers them in a toast. They start
+  anew: what was not saved in the app is gone. Reboot empties the list; a
+  private tab and a tab beside another keep none. Tried 2026-12-26: KCalc
+  and KSudoku after Suspend and a closed tab, KCalc and SuperTux after a
+  closed tab; not on a phone, not with Writer or Plasma.
 - **GL apps by GPU resource** (`gpuSource()`): with guest GL's virtio-gpu
   device (gl.md, The DRM path) the relay starts with
   `--dmabuf virtgpu:/dev/dri/renderD128` where that node exists and the

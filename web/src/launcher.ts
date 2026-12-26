@@ -742,6 +742,21 @@ export async function launch(d: AppDef): Promise<void> {
 	}
 }
 
+/** How long relaunch() waits for the app of before to end, and then for its window. */
+const ENDS_MS = 12000, WINDOW_MS = 45000;
+
+/** An app opened again (reopen.ts): after a resume its last run is still ending, its terminal waiting; resolves once its window is up, or does not come. */
+export async function relaunch(d: TerminalApp): Promise<void> {
+	const vm = KW.vm as KernelHandle | undefined;
+	if (!vm) return;
+	const until = async (ms: number, done: () => Promise<boolean>) => {
+		for (const end = performance.now() + ms; performance.now() < end; await new Promise((r) => setTimeout(r, 500))) if (await done()) return;
+	};
+	if (appTerminal(d)) await until(ENDS_MS, async () => !(await stillRuns(vm, d)));
+	await launch(d);
+	await until(WINDOW_MS, async () => !!(await appWaylandWindow(d)) || !appTerminal(d));
+}
+
 /** How long an app waits for the desktop session it opens in (KDE Plasma's first start on a slow machine). */
 const SESSION_WAIT_S = 300;
 
