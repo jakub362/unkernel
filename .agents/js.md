@@ -2239,7 +2239,16 @@ parts that are easy to get wrong.
   the rest of it is fetched, 12 requests at once, with `release` at most
   128 MiB ahead of the guest. `fetchAhead(ranges)` does the same at once,
   and `KernelHandle.fetchAhead()` calls it for the distro image: the page
-  uses it as an app is opened (web/src/ahead.ts, web.md). `release` (default false): a chunk is dropped once the guest
+  uses it as an app is opened (web/src/ahead.ts, web.md). `keep` bounds
+  what is held: the chunks not read for longest go to `spill`. The page's
+  distro images hold 256 MiB, 128 on a phone or with 4 GB, 64 with 2
+  (js/web/memory.ts), and spill to a scratch file in OPFS (js/web/spill.ts,
+  removed at the disk's close or by the next machine); without OPFS they
+  keep all. The HTTP cache is no substitute: it kept few of the parallel
+  Range responses, so without a spill Chromium's start took 92 s instead of
+  29 and fetched 692 MiB instead of 373. The tab after Dolphin, Chromium,
+  Writer and Inkscape, 512 MiB guest, limit 128: 1402 MiB instead of 1922,
+  with the same start times (2026-12-26). `release` (default false): a chunk is dropped once the guest
   has read all of it. Both are for the Android image (web.md,
   guest/android/README.md): its start asks for 400 MiB in 660 mostly
   sequential requests, and took 280 s with 300 ms per request; 180 s with

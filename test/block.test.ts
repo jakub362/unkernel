@@ -1775,4 +1775,33 @@ test("HttpBase warm and release: a recorded set is fetched ahead once the guest 
 	assert.ok(c.chunks.has(150) && c.chunks.has(151) && c.chunks.has(2));
 	disk.fetchAhead([[614400, 622592]]);
 	assert.equal(asked.length, 4);
+	// keep: at most so much is held (32 chunks at least), and the longest unread goes first.
+	const k = await HttpBase.open(url, { chunkSize: 4096, readAhead: 0, prefetch: false, keep: 32 * 4096 });
+	const read = async (c: number, n = 4096) => assert.deepEqual(Buffer.from(await k.read(c * 4096, n)), image.subarray(c * 4096, c * 4096 + n));
+	for (let c = 1; c < 32; c++) await read(c);
+	await read(1);
+	await read(32);
+	assert.equal(k.chunks.size, 32);
+	assert.ok(!k.chunks.has(0) && k.chunks.has(1));
+	await read(33);
+	assert.ok(k.chunks.has(1) && !k.chunks.has(2), "read again: stays");
+	await read(2);
+	await read(40, 30 * 4096);
+	assert.equal(k.chunks.size, 32);
+	// A set twice as large as what may wait is fetched as it is read, and what is read comes right.
+	k.fetchAhead([[90 * 4096, 130 * 4096]]);
+	for (let c = 90; c < 130; c++) await read(c);
+	assert.ok(k.chunks.size <= 32);
+	// spill: what goes is read from there, not fetched again, and a set skips it.
+	const kept = new Map<number, Uint8Array>();
+	const s = await HttpBase.open(url, { chunkSize: 4096, readAhead: 0, prefetch: false, keep: 32 * 4096, spill: { has: (c) => kept.has(c), put: (c, d) => void kept.set(c, d.slice()), get: (c) => kept.get(c)!.slice(), close: () => kept.clear() } });
+	for (let c = 1; c < 80; c++) await s.read(c * 4096, 4096);
+	asked.length = 0;
+	for (let c = 1; c < 80; c += 3) assert.deepEqual(Buffer.from(await s.read(c * 4096 - 100, 3000)), image.subarray(c * 4096 - 100, c * 4096 + 2900));
+	s.fetchAhead([[4096, 80 * 4096]]);
+	await new Promise((r) => setTimeout(r, 50));
+	assert.deepEqual(asked, []);
+	assert.equal(s.chunks.size, 32);
+	s.close();
+	assert.equal(kept.size, 0);
 });

@@ -29,3 +29,13 @@ export function autoMemoryMiB(opts: { mobile?: boolean } = {}): { mib: number; w
 	if (mobile) return { mib: 512, why: "auto: mobile device" };
 	return { mib: 2048, why: "auto" };
 }
+
+/**
+ * How much of a distro image over HTTP the page holds, in MiB
+ * (HttpBaseOptions.keep), the rest being on its disk (spill.ts): a phone's
+ * browser ends a tab that takes too much.
+ */
+export function imageKeepMiB(opts: { mobile?: boolean } = {}): number {
+	const devMem = (globalThis.navigator as (Navigator & { deviceMemory?: number }) | undefined)?.deviceMemory ?? 8;
+	return devMem <= 2 ? 64 : devMem <= 4 || (opts.mobile ?? isMobile()) ? 128 : 256;
+}

@@ -1271,6 +1271,16 @@ export function readDistroHeader(head: Uint8Array, size?: number): DistroHeader 
 	return { size: n, prefetch, background: bg > prefetch ? bg : 0, distro: str(head.subarray(32, 64)), image: str(head.subarray(64, 128)) };
 }
 
+/** A store for chunks out of memory (HttpBaseOptions.spill), synchronous. */
+export interface ChunkSpill {
+	has(c: number): boolean;
+	/** Keep chunk c; may fail silently. */
+	put(c: number, data: Uint8Array): void;
+	/** A chunk it has; null if it cannot be read. */
+	get(c: number): Uint8Array | null;
+	close(): void;
+}
+
 export interface HttpBaseOptions {
 	/** Fetch granularity (power of two), default 256 KiB. */
 	chunkSize?: number;
@@ -1383,11 +1393,20 @@ export interface HttpBaseOptions {
 	 * instead of keeping all: for large images on small devices. Default false.
 	 */
 	release?: boolean;
+	/**
+	 * Hold at most about this many bytes of the image: beyond, the chunks
+	 * not read for the longest time go: to `spill`, else they are fetched
+	 * again (few come from the HTTP cache). At least 32 chunks. Default: no
+	 * limit.
+	 */
+	keep?: number;
+	/** Where `keep` puts chunks, and reads find them. */
+	spill?: ChunkSpill;
 	/** Host diagnostics (a failed prefetch); default console.warn. */
 	log?: (msg: string) => void;
 }
 
-/** HttpBaseOptions.warm and fetchAhead(): requests at once per set, and, with `release`, the bytes that may wait for the guest to read them. */
+/** HttpBaseOptions.warm and fetchAhead(): requests at once per set, and, with `release`, the bytes that may wait for the guest to read them (with `keep`: half of it). */
 const WARM_REQUESTS = 12, WARM_HELD = 128 << 20;
 
 /** What an HttpBase fetched (HttpBase.stats). */
@@ -1438,7 +1457,7 @@ export class HttpBase implements DiskBase {
 	 * prefetch, if any, starts (see HttpBaseOptions.prefetch), and the
 	 * background tier waits for its turn (HttpBaseOptions.background).
 	 */
-	static async open(url: string, { chunkSize = 256 * 1024, maxRequest = 4 * 1024 * 1024, readAhead = 4 * 1024 * 1024, strict = false, ignoreValidator = false, prefetch, background, cacheTurns = false, retry = 0, warm, release = false, log }: HttpBaseOptions = {}): Promise<HttpBase> {
+	static async open(url: string, { chunkSize = 256 * 1024, maxRequest = 4 * 1024 * 1024, readAhead = 4 * 1024 * 1024, strict = false, ignoreValidator = false, prefetch, background, cacheTurns = false, retry = 0, warm, release = false, keep, spill, log }: HttpBaseOptions = {}): Promise<HttpBase> {
 		// The one request that asks the server (a cached copy is revalidated):
 		// its validator is what every later, cached response is held to.
 		const r = await fetch(url, { headers: { range: `bytes=0-${chunkSize - 1}` }, cache: "no-cache" });
@@ -1469,6 +1488,9 @@ export class HttpBase implements DiskBase {
 		}
 		b.#aheadMax = readAhead ? Math.max(1, Math.floor(readAhead / chunkSize)) : 0;
 		if (release) b.#left = new Map();
+		if (keep) b.#keep = Math.max(32, Math.floor(keep / chunkSize));
+		b.#spill = spill ?? null;
+		b.#held = Math.max(1, Math.min(Math.floor(WARM_HELD / chunkSize), Math.floor(b.#keep / 2)));
 		for (const set of warm ?? []) b.#sets.push(b.#chunkSet(set));
 		b.stats.requests++;
 		b.stats.bytes += head.length;
@@ -1481,6 +1503,12 @@ export class HttpBase implements DiskBase {
 			: Math.min(b.size, Math.max(0, background ?? b.header?.background ?? 0));
 		if (bg > n) void b.#background(n, bg, validator, boot);
 		return b;
+	}
+
+	/** The disk has ended: its scratch (`spill`) goes. */
+	close(): void {
+		this.#spill?.close();
+		this.#spill = null;
 	}
 
 	read(off: number, len: number): MaybePromise<Uint8Array> {
@@ -1497,6 +1525,10 @@ export class HttpBase implements DiskBase {
 			if (c > c1) continue;
 			this.#sets = this.#sets.filter((o) => o !== set);
 			this.#warmUp(set.runs);
+		}
+		if (this.#spill) for (let c = c0; c <= c1; c++) {
+			const data = !this.chunks.has(c) && this.#spill.has(c) ? this.#spill.get(c) : null;
+			if (data) this.#put(c, data);
 		}
 		const waits: Promise<void>[] = [];
 		const runs: [number, number][] = [];
@@ -1624,16 +1656,31 @@ export class HttpBase implements DiskBase {
 	/** HttpBaseOptions.release: bytes of each chunk not read yet, and the chunks dropped; null: keep all. */
 	#left: Map<number, number> | null = null;
 	#gone = new Set<number>();
+	/** HttpBaseOptions.keep in chunks, `chunks` being in the order of their last read then; and how many may wait unread. */
+	#keep = Infinity;
+	#held = 0;
+	/** HttpBaseOptions.spill. */
+	#spill: ChunkSpill | null = null;
 
 	/** The guest read [s, e) of chunk c. */
 	#took(c: number, n: number): void {
-		if (this.#unread.delete(c) && this.#unread.size * this.chunkSize < WARM_HELD) for (const go of this.#room.splice(0)) go();
+		this.#isRead(c);
+		if (this.#keep !== Infinity) {
+			const data = this.chunks.get(c)!;
+			this.chunks.delete(c);
+			this.chunks.set(c, data);
+		}
 		if (!this.#left) return;
 		const left = (this.#left.get(c) ?? this.chunkSize) - n;
 		if (left > 0) { this.#left.set(c, left); return; }
 		this.#left.delete(c);
 		this.chunks.delete(c);
 		this.#gone.add(c);
+	}
+
+	/** Chunk c no longer waits for the guest: the sets being fetched may go on. */
+	#isRead(c: number): void {
+		if (this.#unread.delete(c) && this.#unread.size < this.#held) for (const go of this.#room.splice(0)) go();
 	}
 
 	/** Byte ranges as chunks, in order, without the first and the last chunk: runs of one request each. */
@@ -1663,19 +1710,19 @@ export class HttpBase implements DiskBase {
 		let next = 0;
 		const work = async () => {
 			while (next < runs.length) {
-				while (this.#unread.size * this.chunkSize >= WARM_HELD) await new Promise<void>((go) => this.#room.push(go));
+				while (this.#unread.size >= this.#held) await new Promise<void>((go) => this.#room.push(go));
 				const run = runs[next++];
 				if (!run) return;
 				const waits: Promise<void>[] = [];
 				for (let c = run[0]; c < run[1];) {
-					const here = (k: number) => this.chunks.has(k) || this.pending.has(k) || this.#gone.has(k);
+					const here = (k: number) => this.chunks.has(k) || this.pending.has(k) || this.#gone.has(k) || !!this.#spill?.has(k);
 					if (here(c)) { c++; continue; }
 					let e = c + 1;
 					while (e < run[1] && !here(e)) e++;
 					this.#fetchRun(c, e, c);
 					for (; c < e; c++) {
 						const k = c;
-						waits.push(this.pending.get(k)!.then(() => { if (this.#left && this.chunks.has(k) && !this.#left.has(k)) this.#unread.add(k); }));
+						waits.push(this.pending.get(k)!.then(() => { if ((this.#left || this.#keep !== Infinity) && this.chunks.has(k) && !this.#left?.has(k)) this.#unread.add(k); }));
 					}
 				}
 				await Promise.all(waits);
@@ -1723,7 +1770,7 @@ export class HttpBase implements DiskBase {
 	#readAhead(miss: number, last: number): [number, number] | null {
 		const max = this.#aheadMax;
 		let from: number, win: number;
-		if (miss > 0 && (this.chunks.has(miss - 1) || this.pending.has(miss - 1) || this.#gone.has(miss - 1))) {
+		if (miss > 0 && (this.chunks.has(miss - 1) || this.pending.has(miss - 1) || this.#gone.has(miss - 1) || this.#spill?.has(miss - 1))) {
 			win = Math.min(max, miss === this.#aheadEnd ? this.#aheadWin * 2 : 4);
 			from = last + 1;
 		} else if (miss < 0 && last < this.#aheadEnd && last >= this.#aheadEnd - Math.ceil(this.#aheadLen / 2)) {
@@ -1732,7 +1779,7 @@ export class HttpBase implements DiskBase {
 		} else return null;
 		const n = Math.min(Math.ceil(this.size / this.chunkSize), this.#blockEnd(from));
 		let to = from;
-		while (to < n && to - from < win && !this.chunks.has(to) && !this.pending.has(to)) to++;
+		while (to < n && to - from < win && !this.chunks.has(to) && !this.pending.has(to) && !this.#spill?.has(to)) to++;
 		if (to === from) return null;
 		this.#aheadEnd = to;
 		this.#aheadWin = win;
@@ -1843,6 +1890,12 @@ export class HttpBase implements DiskBase {
 		}
 		this.chunks.set(c, data);
 		this.#gone.delete(c);
+		if (this.chunks.size > this.#keep) {
+			const [old] = this.chunks.keys();
+			this.#spill?.put(old!, this.chunks.get(old!)!);
+			this.chunks.delete(old!);
+			this.#isRead(old!);
+		}
 	}
 
 	/**
@@ -2007,6 +2060,10 @@ export class BaseDisk implements BlockDevice {
 	/** Fetch parts ahead of the guest, if the base is fetched (HttpBase.fetchAhead()). */
 	fetchAhead(set: readonly (readonly [number, number])[]): void {
 		(this.base as Partial<HttpBase>).fetchAhead?.(set);
+	}
+
+	close(): void {
+		(this.base as Partial<HttpBase>).close?.();
 	}
 
 	read(off: number, views: Uint8Array[]): MaybePromise<void> {

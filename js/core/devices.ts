@@ -83,6 +83,8 @@ export interface HttpDiskSpec extends SpecCommon {
 	warm?: readonly (readonly (readonly [number, number])[])[];
 	/** Drop what the guest has read (HttpBaseOptions.release). */
 	release?: boolean;
+	/** Hold at most about this many bytes of the image (HttpBaseOptions.keep). */
+	keep?: number;
 	/** Ask again for a part that failed, for this many milliseconds (HttpBaseOptions.retry); default: ten minutes in browsers (js/web), 0 elsewhere. */
 	retry?: number;
 	/** As the distro image (CreateKernelOptions.distro): its SHA-256 (hex), the stamp a snapshot records (distro.ts); other disks ignore it. */
@@ -192,7 +194,7 @@ export interface DeviceRegistry {
 export const coreDevices: DeviceRegistry = {
 	disks: {
 		async http(spec: HttpDiskSpec, ctx: DeviceContext) {
-			const opts = { chunkSize: spec.chunkSize, prefetch: spec.prefetch, ignoreValidator: spec.ignoreValidator, cacheTurns: spec.cacheTurns, retry: spec.retry, warm: spec.warm, release: spec.release, log: ctx.log };
+			const opts = { chunkSize: spec.chunkSize, prefetch: spec.prefetch, ignoreValidator: spec.ignoreValidator, cacheTurns: spec.cacheTurns, retry: spec.retry, warm: spec.warm, release: spec.release, keep: spec.keep, log: ctx.log };
 			if (spec.readOnly) return new BaseDisk(await HttpBase.open(spec.url, { ...opts, strict: true }));
 			return new CowDisk(await HttpBase.open(spec.url, opts), { log: ctx.log });
 		},

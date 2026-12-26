@@ -18,12 +18,16 @@
 import { BaseDisk, CowDisk, HttpBase } from "../core/block.ts";
 import { bundledBoot } from "../core/kernel.ts";
 import { coreDevices, extendDevices, type DataDiskSpec, type DeviceContext, type DeviceRegistry, type HttpDiskSpec } from "../core/devices.ts";
+import { openSpill } from "./spill.ts";
 import { HTTP_RETRY_MS, IdbStore, openDataDisk } from "./disk.ts";
 
 export const webDevices: DeviceRegistry = extendDevices(coreDevices, {
 	disks: {
 		async http(spec: HttpDiskSpec, ctx: DeviceContext) {
 			const opts = { chunkSize: spec.chunkSize, prefetch: spec.prefetch, ignoreValidator: spec.ignoreValidator, cacheTurns: spec.cacheTurns ?? true, retry: spec.retry ?? HTTP_RETRY_MS, warm: spec.warm, release: spec.release, log: ctx.log };
+			// Without a place to put them, chunks stay: another download costs more than the memory.
+			const spill = spec.keep ? await openSpill(spec.chunkSize ?? 256 * 1024) : null;
+			if (spill) Object.assign(opts, { keep: spec.keep, spill });
 			if (spec.readOnly) return new BaseDisk(await HttpBase.open(spec.url, { ...opts, strict: true }));
 			const base = await HttpBase.open(spec.url, opts);
 			const store = spec.persist && typeof indexedDB !== "undefined" ? new IdbStore(spec.persist, { log: ctx.log }) : null;

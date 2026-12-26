@@ -16,7 +16,7 @@
 import type { GlModuleSource } from "../core/gl.ts";
 import type { Platform } from "../core/instance.ts";
 import type { VkPlatform } from "../core/vk.ts";
-import { DEFAULT_MEMORY_FALLBACK_MIB, autoMemoryMiB } from "./memory.ts";
+import { DEFAULT_MEMORY_FALLBACK_MIB, autoMemoryMiB, imageKeepMiB } from "./memory.ts";
 import { spawnWebCpu, webCpuBlock } from "./cpu.ts";
 import { webDevices } from "./devices.ts";
 import { loadTailscale } from "../core/tailscale-load.ts";
@@ -37,7 +37,7 @@ export function webPlatform(defaultKernel: URL, gl?: GlModuleSource, vk?: VkPlat
 		absoluteUrl: (src) => new URL(src, location.href).href,
 		devices: webDevices,
 		// A distro URL (relative to the page) as a read-only "http" spec: read lazily with Range requests, no IndexedDB.
-		distroSpec: (src) => ({ kind: "http", url: new URL(src, location.href).href, readOnly: true }),
+		distroSpec: (src) => ({ kind: "http", url: new URL(src, location.href).href, readOnly: true, keep: imageKeepMiB() * 2 ** 20 }),
 		// net.tailscale: the client is a chunk of its own, imported only then.
 		tailscale: loadTailscale,
 	};
