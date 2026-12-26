@@ -15,6 +15,12 @@
 // which no machine here runs, still fails, a few lines); and without its
 // background requests to Google's services (updates, variations, Safe
 // Browsing lists), work an emulated CPU need not do.
+// It opens about:blank: the New Tab page is a program of its own, a minute of
+// work for an emulated CPU, in which everything else is slow too. The address
+// bar has the focus all the same. That bar's suggestions are web pages of
+// Chromium's own too, loaded at each start; OMNIBOX_PAGES turns them off for
+// the plain ones it still has. The machine ends with the tab, so the
+// question to restore pages would come at each start; History has them.
 // Its window is no narrower than MIN_W (532 px at scale 1, maximized,
 // 2026-11-23): on a narrower workspace (a phone) it ignored the maximized
 // size and was cut off at the right, its menu button too. There it starts
@@ -26,6 +32,8 @@ import type { TerminalApp } from "../types.ts";
 
 /** Chromium's narrowest window at scale 1, px. */
 const MIN_W = 532;
+
+const OMNIBOX_PAGES = "WebUIOmniboxPopup,WebUIOmniboxAimPopup,WebUIOmniboxFullPopup";
 
 /** --force-device-scale-factor for the workspace's width, or "" (it fits as it is). */
 function scaleFlag(): string {
@@ -47,6 +55,6 @@ export default {
 	packages: { debian: ["chromium", "libegl1", "libegl-mesa0", "libva2", "libva-drm2", "fonts-liberation", "dbus-daemon"] },
 	// Read when it launches (run.sh): the scale for the workspace then.
 	get commands() {
-		return [`dbus-run-session -- chromium --no-first-run --no-default-browser-check --disable-background-networking${scaleFlag()}`];
+		return [`dbus-run-session -- chromium --no-first-run --no-default-browser-check --disable-background-networking --hide-crash-restore-bubble --disable-features=${OMNIBOX_PAGES}${scaleFlag()} about:blank`];
 	},
 } satisfies TerminalApp;
