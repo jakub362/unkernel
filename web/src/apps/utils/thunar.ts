@@ -23,6 +23,7 @@ export default {
 	colors: ["#facc15", "#a16207"],
 	needs: { net: true, wayland: true },
 	inSession: true,
+	gvfs: true,
 	packages: { debian: ["thunar", "dbus-daemon", "librsvg2-common"] },
 	commands: ["dbus-run-session -- thunar \"$HOME\""],
 } satisfies TerminalApp;

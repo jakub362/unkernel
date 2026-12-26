@@ -1,0 +1,5 @@
+SPDX-License-Identifier: MPL-2.0
+Copyright The Document Foundation and contributors
+
+profile.txt: the user profile LibreOffice 25.2 (Debian 13) makes at its first
+start, without window positions: a gzipped tar in base64 (profile.ts).
