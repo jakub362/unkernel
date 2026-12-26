@@ -305,11 +305,12 @@ ${install}`;
 /**
  * A GTK program starts a dozen services in its session bus: GVfs with its
  * watchers of phones, cameras and online accounts, and the accessibility bus.
+ * (which GIO_USE_VOLUME_MONITOR alone does not stop: GIO asks them besides).
  * None finds anything here, and they were about a tenth of the work of
  * Inkscape's start (2026-12-25). A desktop (session) and a file manager (gvfs:
  * its trash) keep them, and so does who sets a variable.
  */
-const LEAN_SH = `export GIO_USE_VFS="\${GIO_USE_VFS-local}" GIO_USE_VOLUME_MONITOR="\${GIO_USE_VOLUME_MONITOR-unix}" NO_AT_BRIDGE="\${NO_AT_BRIDGE-1}"\n`;
+const LEAN_SH = `export GIO_USE_VFS="\${GIO_USE_VFS-local}" GIO_USE_VOLUME_MONITOR="\${GIO_USE_VOLUME_MONITOR-unix}" GVFS_REMOTE_VOLUME_MONITOR_IGNORE="\${GVFS_REMOTE_VOLUME_MONITOR_IGNORE-1}" NO_AT_BRIDGE="\${NO_AT_BRIDGE-1}"\n`;
 
 /** run.sh for this boot's distro: install.sh when there is one, then the commands, each printed (dim, after a $) before it runs. */
 export function runScript(d: TerminalApp): string {

@@ -37,6 +37,7 @@ import { Menu } from "../../components/Menu.tsx";
 import { useLongPress, useOutsidePress } from "../../hooks.ts";
 import { KW } from "../../kw.ts";
 import { launch, setLauncher, unavailable } from "../../launcher.ts";
+import { offlineItems } from "../../offline.ts";
 import { ownGroups, sessionItems, slowNote } from "../../own-groups.ts";
 import { canPin, canPinGroup, isPinned, pin, unpin, usePins } from "../../pins.ts";
 import { useSession } from "../../session-apps.ts";
@@ -192,6 +193,7 @@ function Popup() {
 			{ label: "Open", disabled: !!en.why, run: en.run },
 			...(en.app && sessionItems(en.app, session).length ? [null, ...sessionItems(en.app, session)] : []),
 			...(t && can ? [null, isPinned(t) ? { label: "Remove from Favorites", run: () => unpin(t) } : { label: "Add to Favorites", run: () => pin(t) }] : []),
+			...(en.app ? offlineItems(en.app) : []),
 		];
 	};
 	const sideW = 224;

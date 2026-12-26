@@ -26,6 +26,7 @@
 // node (tailscale.ts) in both modes; a node that cannot start leaves the boot
 // with the Wisp network only.
 import { fetchAhead } from "./ahead.ts";
+import { startOffline } from "./offline.ts";
 import androidReadsText from "../../guest/android/reads.txt?raw";
 import "@wterm/dom/src/terminal.css";
 import { WTerm } from "@wterm/dom";
@@ -1844,6 +1845,7 @@ export function start(): void {
 			throw e;
 		}
 		dropLegacyScope(); // an older build's offline copy (sw.ts)
+		void startOffline();
 		if (ui.stageState("compile") !== "active") ui.stage("compile", "active"); // no progress events (e.g. a cached module)
 		ui.stage("compile", "done", `${WebAssembly.Module.imports(module).length} imports, ${WebAssembly.Module.exports(module).length} exports`);
 		setLive(null);

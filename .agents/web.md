@@ -2429,9 +2429,8 @@ The page's one service worker (`public/vm-sw.js`, registered by `sw.ts`)
 has scope `/vm/`, in dev and in a build alike, and serves only the guest
 preview (below). It does not control the page: `/`, `/assets/` (the
 kernel among them) and everything else the page loads go to the network
-and the HTTP cache, so a reload always runs the newest deploy. There is no
-offline copy: a cache-first page stays old whenever caching a new build
-fails.
+and the HTTP cache, so a reload always runs the newest deploy. Only who
+keeps an app for offline use gets a second one, at scope `/` (Offline).
 
 - Its own updates: `register()` with an unchanged script URL does not
   look for a new one, and loads of `/` are outside the scope, so the
@@ -2452,6 +2451,49 @@ fails.
   new script still ran the old cached page; the next one comes from the
   network, and its `boot.ts` calls `dropLegacyScope()`, which unregisters
   `/`. Activation never deletes other caches (`kw-apk-index-v1` is apk.ts's).
+
+## Offline
+
+An app's menu (Kickoff, the launcher, Plasma Mobile's) has Use Offline in a
+build on the KDE image: after a question that names the size, `offline.ts`
+stores the page's files and the pieces of the image that the system and this
+app need, and registers `public/offline-sw.js` at `/`. Then both start
+without a network. Settings, Storage lists the apps kept (`#offline-apps`)
+and removes them; with the last one go the worker and both caches. The ids
+are in localStorage `kw.offline`.
+
+- The page: `kw-offline-shell-<build>` holds `/` and the files that
+  `offline.json` names (vite.config.ts, `offlineList()`). A navigation asks
+  the network first and takes the copy when that fails or takes over 4 s, so
+  a deploy is seen at once; `/` is stored last, so a copy that has it is
+  whole. A load with a network fetches what a new build or image needs.
+- The image: `kw-offline-image` holds pieces of 256 KiB. What is read of the
+  image online goes there too (up to 3 GiB).
+- Which pieces: `offline.txt`, made by `offline.py IMAGE APPS.json
+  EROFS-BIN-DIR` (its top says how) and good for the image in its first line;
+  make it again after a new image or a change of an app's packages. A
+  recorded start (`reads.txt`) is not enough: it lacks what the page cache
+  held and what another choice in the program reads. So a line has the whole
+  files of the app's packages and their dependencies, the libraries'
+  recommended packages (plug-ins: libheif loads all it finds), what the start
+  read, and in "base" the system, generated files and the fonts that toolkits
+  choose themselves. Small files and tails are in the packed inode, taken with
+  the extent on either side: a page there spans two, and the kernel's request
+  for it fails as a whole when one is missing. An app is listed only when all
+  its packages are in the image; websites and apps that download themselves
+  are not.
+- A missing piece: the kernel reads ahead past what a program needs. The
+  worker answers with the pieces up to the missing one and breaks off, and
+  the rest gets 410, which `js/core/block.ts` takes as final, so the
+  read-ahead fails and nothing waits. A piece asked for alone waits for a
+  network, as any read does.
+
+Sizes, the system included (2026-12-26): KCalc 511 MiB, Chromium 599,
+SuperTux 615, GIMP 627, Writer 898; a second app adds little (KSudoku after
+KCalc 32). Tried with the server stopped, headless Chromium: up in 3 to 4.5 s
+and a window from these five, KPatience, KSudoku, Inkscape, Neverball,
+Galculator, Thunar and Doom, as fast as with a network. Not tried: the other
+listed apps, a phone, Safari, and features of an app beyond its start.
 
 ## Guest preview
 

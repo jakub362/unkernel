@@ -23,6 +23,9 @@ export const readParts = (runs: string): [number, number][] => runs.split(" ").m
 	return [c * CHUNK, (c + (n ? parseInt(n, 36) : 1)) * CHUNK];
 });
 
+/** reads.txt, loaded once. */
+export const appReads = (): Promise<{ image: string; of: Map<string, string> }> => (sets ??= import("./reads.txt?raw").then((m) => parseReads(m.default), (e) => { sets = undefined; throw e; }));
+
 const asked = new WeakMap<KernelHandle, Set<string>>();
 /**
  * Fetch what these read as they start, each once per boot: app ids, "boot"
@@ -36,11 +39,10 @@ export async function fetchAhead(vm: KernelHandle, ...ids: string[]): Promise<vo
 	if (!now.length || !identity) return;
 	for (const id of now) done.add(id);
 	try {
-		const { image, of } = await (sets ??= import("./reads.txt?raw").then((m) => parseReads(m.default)));
+		const { image, of } = await appReads();
 		if (identity !== image) return;
 		for (const id of now) if (of.has(id)) vm.fetchAhead(readParts(of.get(id)!));
-	} catch (e) {
-		sets = undefined; // the list did not load: only slower
+	} catch (e) { // the list did not load: only slower
 		console.warn("reads.txt:", e);
 	}
 }

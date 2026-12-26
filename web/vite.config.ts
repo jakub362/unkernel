@@ -52,8 +52,9 @@
 //   PORT, HOST (NITRO_PORT, NITRO_HOST)  where it listens (default: port 3000, all interfaces)
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
-import { copyFile, link, mkdir, readFile, rm, stat, utimes, writeFile } from "node:fs/promises";
+import { copyFile, link, mkdir, readdir, readFile, rm, stat, utimes, writeFile } from "node:fs/promises";
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -326,12 +327,27 @@ export default defineConfig({
 						await utimes(to, st.atime, st.mtime);
 					}
 					console.log(`[kernel] distro images in ${path.relative(process.cwd(), dir)}/: ${s.distros.map((d) => `${servedName(d)} (${(d.size / 1048576).toFixed(1)} MiB)`).join(", ")}`);
+					await offlineList(output.publicDir);
 					if (output.preset.startsWith("vercel")) await vercelImmutable(path.join(output.dir, "config.json"));
 				},
 			},
 		},
 	],
 });
+
+/**
+ * /offline.json: the files the page may ask for, for a copy that works
+ * without a network (src/offline.ts), and a name for the build. Not the
+ * images (its pieces are chosen per app) nor what only a person or a crawler
+ * opens; "/" is fetched by the page itself.
+ */
+async function offlineList(dir: string): Promise<void> {
+	const files = (await readdir(dir, { recursive: true, withFileTypes: true })).filter((f) => f.isFile())
+		.map((f) => path.relative(dir, path.join(f.parentPath, f.name)).split(path.sep).join("/"))
+		.filter((f) => !/^distros\/|\.(gz|br|zst|md|txt|json)$|^(og\.png|reset\.html|offline-sw\.js|vm-sw\.js|(index|profile|smp-probe|jit-probe)\.html)$/.test(f)).sort();
+	const build = createHash("sha256").update(files.join("\n")).digest("hex").slice(0, 12);
+	await writeFile(path.join(dir, "offline.json"), JSON.stringify({ build, files: files.map((f) => `/${f}`) }));
+}
 
 /**
  * Vercel (Build Output API v3): the images' Cache-Control. Nitro's route

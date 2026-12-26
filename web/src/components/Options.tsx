@@ -38,6 +38,7 @@ import { useStore, type Options as Opts } from "../store.ts";
 import { autoFont } from "../ui.ts";
 import { chooseExitNode } from "../tailscale.ts";
 import { THEMES, setTheme, useTheme } from "../themes/index.ts";
+import { OfflineApps } from "./OfflineApps.tsx";
 import { StorageQuota, useStorageEstimate } from "./StorageQuota.tsx";
 
 /** A field changed: the store's option of its name, or the font size (applied at once). */
@@ -338,6 +339,7 @@ export function StorageOptions() {
 					note={elsewhere ? "Set in the tab that has the data disk" : undefined} />
 			</div>
 			<StorageQuota st={est} size={o.data === "off" || elsewhere ? undefined : live ?? value} cap={cap} asked={asked} />
+			<OfflineApps />
 		</OptionsForm>
 	);
 }

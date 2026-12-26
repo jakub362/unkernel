@@ -12,6 +12,7 @@
 // Dock: pins.ts) are the page's.
 import { useMemo } from "react";
 import { GROUPS } from "../../apps/index.ts";
+import { offlineItems } from "../../offline.ts";
 import { ownGroups, sessionItems } from "../../own-groups.ts";
 import { store } from "../../prefs.ts";
 import { isPageApp, type App, type AppIcon, type Group } from "../../apps/types.ts";
@@ -119,7 +120,7 @@ export function appItems(t: HomeApp, dock: string, open: () => void): MenuEntry[
 	const items: MenuEntry[] = [{ label: "Open", disabled: !!t.why, run: open }];
 	const more = sessionItems(t.app, store("session") ?? "");
 	if (more.length) items.push(null, ...more);
-	if (canPin(t.app)) items.push(null, dockItem({ app: t.app }, dock));
+	if (canPin(t.app)) items.push(null, dockItem({ app: t.app }, dock), ...offlineItems(t.app));
 	return items;
 }
 

@@ -66,6 +66,7 @@ import { useInstalls, type Install } from "../installer.ts";
 import { KW } from "../kw.ts";
 import { appPackages, launch, setLauncher, unavailable } from "../launcher.ts";
 import { PREFIX } from "../keys.ts";
+import { offlineItems } from "../offline.ts";
 import { ownGroups, sessionItems } from "../own-groups.ts";
 import { useSession } from "../session-apps.ts";
 import { canPin, canPinGroup, isPinned, pin, unpin, usePins, type PinTarget } from "../pins.ts";
@@ -409,7 +410,7 @@ function Pad() {
 		const items: MenuEntry[] = [{ label: "Open", disabled: !!t.why, run: () => { setLauncher(false); void launch(t.app); } }];
 		const more = sessionItems(t.app, session);
 		if (more.length) items.push(null, ...more);
-		if (canPin(t.app)) items.push(null, dockItem({ app: t.app }));
+		if (canPin(t.app)) items.push(null, dockItem({ app: t.app }), ...offlineItems(t.app));
 		return items;
 	};
 	/** A folder's menu: Open (the folder), then Keep in Dock or Remove from Dock (its group). */

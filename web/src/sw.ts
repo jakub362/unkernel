@@ -61,6 +61,6 @@ async function register(): Promise<ServiceWorkerRegistration> {
 export function dropLegacyScope(): void {
 	if (!swSupported()) return;
 	navigator.serviceWorker.getRegistration("/").then((old) => {
-		if (old && new URL(old.scope).pathname === "/") return old.unregister();
+		if (old && new URL(old.scope).pathname === "/" && !(old.active ?? old.waiting ?? old.installing)?.scriptURL.endsWith("/offline-sw.js")) return old.unregister(); // not offline.ts's
 	}).catch(() => {});
 }
