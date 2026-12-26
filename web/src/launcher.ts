@@ -302,6 +302,15 @@ ${test} && exit 0
 ${install}`;
 }
 
+/**
+ * A GTK program starts a dozen services in its session bus: GVfs with its
+ * watchers of phones, cameras and online accounts, and the accessibility bus.
+ * None finds anything here, and they were about a tenth of the work of
+ * Inkscape's start (2026-12-25). A desktop (session) and a file manager (gvfs:
+ * its trash) keep them, and so does who sets a variable.
+ */
+const LEAN_SH = `export GIO_USE_VFS="\${GIO_USE_VFS-local}" GIO_USE_VOLUME_MONITOR="\${GIO_USE_VOLUME_MONITOR-unix}" NO_AT_BRIDGE="\${NO_AT_BRIDGE-1}"\n`;
+
 /** run.sh for this boot's distro: install.sh when there is one, then the commands, each printed (dim, after a $) before it runs. */
 export function runScript(d: TerminalApp): string {
 	return `#!/bin/sh
@@ -310,7 +319,7 @@ set -e
 # Root for the steps written $SUDO: sudo, unless this runs as root already.
 ${SUDO_SH}
 cd "$(dirname "$0")"
-${installedTest(d) ? "[ -n \"$KW_CHECKED\" ] || ./install.sh   # the launcher has just looked\n" : ""}${d.commands.map((c) => step(c)).join("")}`;
+${d.needs?.wayland && !d.session && !d.gvfs ? LEAN_SH : ""}${installedTest(d) ? "[ -n \"$KW_CHECKED\" ] || ./install.sh   # the launcher has just looked\n" : ""}${d.commands.map((c) => step(c)).join("")}`;
 }
 
 /** What an app lacks before it can run (planApp()). */

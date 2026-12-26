@@ -152,6 +152,8 @@ export interface TerminalApp extends AppBase {
 	 * all enabled indexes and community's makes that ~2 s slower.
 	 */
 	community?: boolean;
+	/** It uses GVfs (a file manager: the trash, places in the network): its services run (launcher.ts, LEAN_SH). */
+	gvfs?: boolean;
 	/**
 	 * Shell commands run in order in dir (run.sh, set -e); the last may run in
 	 * the foreground. A step that needs root is written `$SUDO cmd` (sudo.ts),

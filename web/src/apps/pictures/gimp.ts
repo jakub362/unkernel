@@ -4,6 +4,23 @@
 // desktop (wayland.ts; Debian), drawn in software.
 import type { TerminalApp } from "../types.ts";
 
+// GIMP's first start asks each of its 125 plug-ins what it offers, a process
+// each, and keeps the answers in pluginrc: 123 s to the window instead of 67
+// (2026-12-25). So it gets the KDE image's list ready made; a plug-in with
+// another date than in the list is asked again, and all are after a change of
+// language, which gimprc remembers (the launcher's LANG is C.UTF-8). BABL_PATH_LENGTH: babl looks
+// for the fastest conversion between two pixel formats through up to this many
+// steps at every start; with the default, 4, that took 10-17 s of it, and the
+// picture work timed next to it was no faster.
+const PLUGINS_SH = `#!/bin/sh
+# GIMP's list of its plug-ins, ready made; an existing one is kept.
+d=~/.config/GIMP/3.0
+[ -e "$d/pluginrc" ] && exit 0
+mkdir -p "$d" && cd "$d" && mkdir -p brushes curves dynamics environ filters fonts fractalexplorer gfig gflare gimpressionist gradients icons interpreters levels modules palettes patterns plug-ins scripts templates themes tmp tool-options tool-presets
+base64 -d "$OLDPWD/pluginrc.txt" | gzip -d > pluginrc || rm -f pluginrc
+[ -e gimprc ] || echo '(prev-language "C.UTF-8") (config-version "3.0.4")' > gimprc
+`;
+
 export default {
 	id: "gimp",
 	title: "GIMP",
@@ -15,5 +32,9 @@ export default {
 	waylandIds: ["gimp", "gimp-3.0", "org.gimp.GIMP"],
 	inSession: true,
 	packages: { debian: ["gimp", "adwaita-icon-theme", "dbus-daemon", "fonts-dejavu-core"] },
-	commands: ["dbus-run-session -- gimp --no-splash"],
+	files: async () => ({
+		"pluginrc.txt": (await import("./gimp-pluginrc.txt?raw")).default,
+		"plugins.sh": { content: PLUGINS_SH, mode: 0o755 },
+	}),
+	commands: ["./plugins.sh", "BABL_PATH_LENGTH=3 dbus-run-session -- gimp --no-splash"],
 } satisfies TerminalApp;

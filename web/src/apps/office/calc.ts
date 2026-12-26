@@ -5,6 +5,7 @@
 // Debian; the KDE image has it.
 import type { TerminalApp } from "../types.ts";
 import { KDE_GAME_PACKAGES } from "../kdegame.ts";
+import { PROFILE, profileFiles } from "./profile.ts";
 
 export default {
 	id: "calc",
@@ -17,5 +18,6 @@ export default {
 	inSession: true,
 	waylandIds: ["libreoffice-calc"],
 	packages: { debian: ["libreoffice-calc", "libreoffice-qt6", ...KDE_GAME_PACKAGES] },
-	commands: ["SAL_USE_VCLPLUGIN=qt6 dbus-run-session -- libreoffice --norestore --nologo --calc"],
+	files: profileFiles,
+	commands: [PROFILE, "SAL_USE_VCLPLUGIN=qt6 dbus-run-session -- libreoffice --norestore --nologo --calc"],
 } satisfies TerminalApp;

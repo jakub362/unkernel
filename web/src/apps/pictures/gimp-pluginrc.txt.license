@@ -1,0 +1,5 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+Copyright The GIMP team
+
+gimp-pluginrc.txt: ~/.config/GIMP/3.0/pluginrc as GIMP 3.0.4 of the KDE image
+writes it, gzipped, in base64 (its image signatures are not UTF-8) (`LANG=C.UTF-8 gimp-console-3.0 -i --quit`; gimp.ts).
