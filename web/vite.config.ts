@@ -24,6 +24,12 @@
 // src/net.ts) instead of the project's, which refuses other origins; a
 // relative URL (/wisp/) is on the page's own origin.
 //
+// KW_BASE=<folder>: the page is served from that folder of a site, not its
+// root. KW_NET=<origin>: where the images and the apps' own files
+// (/distros/, /files/) are, if not beside the page: a Worker of the network
+// part alone (web/cloudflare/net-worker.js), whose /wisp/ and /mirror go in
+// KW_WISP and KW_MIRROR.
+//
 // The guest GL renderer (virgl.mjs and virgl.wasm, only with the page's GL
 // option) and the Vulkan translator (kwvk-naga.wasm, only with the Vulkan
 // option, at the guest's first Vulkan instance): scripts/kernel-plugin.ts.
@@ -126,6 +132,8 @@ function licenses(bundled: BundledPackage[]): string {
 /** The build output's directories and preset (Nitro's), known once Nitro has compiled. */
 let output: { dir: string; publicDir: string; preset: string } | undefined;
 
+/** KW_BASE: the folder of the site the page is served from ("/unkernel/"), or its root. */
+const base = `/${(process.env.KW_BASE ?? "").replace(/^\/+|\/+$/g, "")}/`.replace("//", "/");
 /** KW_WLAND_PKG: a local wland package for a build, and where that build goes. */
 const wlandPkg = process.env.KW_WLAND_PKG ? path.resolve(import.meta.dirname, process.env.KW_WLAND_PKG) : undefined;
 const wlandLocal = path.join(import.meta.dirname, ".wland-local");
@@ -160,6 +168,7 @@ function wlandPkgPlugin(dir: string): Plugin {
 }
 
 export default defineConfig({
+	base,
 	// Every interface, so a phone on the LAN can open http://<this-machine>:8080/.
 	server: {
 		host: true,
@@ -194,7 +203,7 @@ export default defineConfig({
 			name: "unkernel:build-info",
 			async config(_, { command }) {
 				const wisp = (process.env.KW_WISP ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-				return { define: { __KW_BUILD__: JSON.stringify(await buildInfo(command === "serve")), __KW_WISP__: JSON.stringify(wisp), __KW_MIRROR__: JSON.stringify(process.env.KW_MIRROR ?? ""), __KW_ANDROID__: JSON.stringify(process.env.KW_ANDROID ?? "") } };
+				return { define: { __KW_BUILD__: JSON.stringify(await buildInfo(command === "serve")), __KW_WISP__: JSON.stringify(wisp), __KW_MIRROR__: JSON.stringify(process.env.KW_MIRROR ?? ""), __KW_ANDROID__: JSON.stringify(process.env.KW_ANDROID ?? ""), __KW_NET__: JSON.stringify(process.env.KW_NET ?? "") } };
 			},
 		},
 		// src/sdk.ts's kernelUrl and kernelSmpUrl, glUrl and vkShaderUrl, and
@@ -346,7 +355,7 @@ async function offlineList(dir: string): Promise<void> {
 		.map((f) => path.relative(dir, path.join(f.parentPath, f.name)).split(path.sep).join("/"))
 		.filter((f) => !/^distros\/|\.(gz|br|zst|md|txt|json)$|^(og\.png|reset\.html|offline-sw\.js|vm-sw\.js|(index|profile|smp-probe|jit-probe)\.html)$/.test(f)).sort();
 	const build = createHash("sha256").update(files.join("\n")).digest("hex").slice(0, 12);
-	await writeFile(path.join(dir, "offline.json"), JSON.stringify({ build, files: files.map((f) => `/${f}`) }));
+	await writeFile(path.join(dir, "offline.json"), JSON.stringify({ build, files: files.map((f) => `${base}${f}`) }));
 }
 
 /**

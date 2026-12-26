@@ -5,8 +5,10 @@
 // and its build's files always come from the network (and the HTTP cache).
 // .agents/web.md, Guest preview, has the design.
 
-const SW_URL = "/vm-sw.js";
-const SCOPE = "/vm/";
+/** The page's folder on its site: "/", or KW_BASE (vite.config.ts). */
+const ROOT = import.meta.env.BASE_URL;
+const SW_URL = `${ROOT}vm-sw.js`;
+const SCOPE = `${ROOT}vm/`;
 /** The tab came back after this long: check for a new vm-sw.js again. */
 const RECHECK_MS = 3600_000;
 
@@ -59,7 +61,7 @@ async function register(): Promise<ServiceWorkerRegistration> {
  * starts, so that the next load cannot come from it.
  */
 export function dropLegacyScope(): void {
-	if (!swSupported()) return;
+	if (!swSupported() || ROOT !== "/") return; // a page in a folder never had one, and / is the site's
 	navigator.serviceWorker.getRegistration("/").then((old) => {
 		if (old && new URL(old.scope).pathname === "/" && !(old.active ?? old.waiting ?? old.installing)?.scriptURL.endsWith("/offline-sw.js")) return old.unregister(); // not offline.ts's
 	}).catch(() => {});

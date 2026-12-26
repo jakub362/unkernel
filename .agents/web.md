@@ -2473,6 +2473,23 @@ keeps an app for offline use gets a second one, at scope `/` (Offline).
   network, and its `boot.ts` calls `dropLegacyScope()`, which unregisters
   `/`. Activation never deletes other caches (`kw-apk-index-v1` is apk.ts's).
 
+## In a folder of another site
+
+`KW_BASE=/unkernel/` builds the page for a folder (Vite's `base`; the
+workers and the WebSocket shim take the folder from their own address), and
+`KW_NET=<origin>` says where `/distros/` and `/files/` are, if not beside it.
+Then only static files are in the folder (95, the largest 14 MiB), and the
+network part is a Worker of its own: `cloudflare/net-worker.js`
+(`unkernel-net`: `/wisp/`, `/mirror/`, and the image and `/files/` from the
+Worker `unkernel-kde` over a service binding), which answers only the sites
+in `ALLOWED_HOSTS` and sends them CORS headers. The site must send COOP
+same-origin and COEP require-corp for the folder (Cloudflare Pages:
+`_headers`). Build: `KW_BASE=/unkernel/ KW_NET=https://NET
+KW_WISP=wss://NET/wisp/ KW_MIRROR=https://NET/mirror
+KW_ANDROID=https://NET/distros/android-HASH.erofs`, then `pack.mjs` with the
+same `KW_BASE`. Settings, files and the data disk belong to the site's
+origin, so they are not those of the page at another address.
+
 ## Offline
 
 An app's menu (Kickoff, the launcher, Plasma Mobile's) has Use Offline in a

@@ -8,10 +8,11 @@ import thonny from "./thonny.ts";
 import gtkterm from "./gtkterm.ts";
 import serialmon from "./serialmon.ts";
 import bluetooth from "./bluetooth.ts";
+import arduino2 from "./arduino2.ts";
 import more from "./more.ts";
 
 export default defineGroup({
 	id: "maker", title: "Electronics & 3D", desc: "Arduino and other boards, circuits, 3D parts and printing",
 	icon: "🔧",
 	colors: ["#f97316", "#431407"],
-}, [...more, thonny, serialmon, gtkterm, bluetooth]);
+}, [arduino2, ...more, thonny, serialmon, gtkterm, bluetooth]);

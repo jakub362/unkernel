@@ -15,24 +15,28 @@
 // touched. A plain script, as vm-sw.js.
 "use strict";
 
+/** The page's folder on its site ("/", or KW_BASE): this script is in it. */
+const ROOT = new URL("./", self.location.href).pathname;
 const NAV_MS = 4000, CHUNK = 262144;
 const IMAGE = "kw-offline-image", SHELL = "kw-offline-shell-";
 /** Pieces kept of what is read along the way: 3 GiB. */
 const MAX_PIECES = 12288;
 const IMAGE_RE = /^\/distros\/[a-z0-9]+-[0-9a-f]{16}\.erofs$/;
-const RELAYED = /^\/(vm|mirror|wisp)\//;
+const RELAYED = ["vm/", "mirror/", "wisp/"].map((d) => ROOT + d);
 
 self.addEventListener("install", () => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => { e.waitUntil(self.clients.claim()); });
 
 self.addEventListener("fetch", (e) => {
 	const url = new URL(e.request.url);
-	if (e.request.method !== "GET" || url.origin !== location.origin || RELAYED.test(url.pathname)) return;
+	if (e.request.method !== "GET") return;
+	// The image may be on another site (KW_NET): its pieces go by its path all the same.
 	if (IMAGE_RE.test(url.pathname)) {
 		const m = /^bytes=(\d+)-(\d+)$/.exec(e.request.headers.get("range") ?? "");
 		if (m && !e.request.headers.has("x-kw-keep")) e.respondWith(image(e, url.pathname, Number(m[1]), Number(m[2])));
-	} else if (url.pathname.startsWith("/assets/")) e.respondWith(kept(url.pathname).then((r) => r ?? fetch(e.request)));
-	else if (e.request.mode !== "navigate" || url.pathname === "/") e.respondWith(fromNetwork(e.request, url.pathname));
+	} else if (url.origin !== location.origin || RELAYED.some((d) => url.pathname.startsWith(d))) return;
+	else if (url.pathname.startsWith(`${ROOT}assets/`)) e.respondWith(kept(url.pathname).then((r) => r ?? fetch(e.request)));
+	else if (e.request.mode !== "navigate" || url.pathname === ROOT) e.respondWith(fromNetwork(e.request, url.pathname));
 });
 
 /** The shell's copy of a path: the newest build's that has it. */

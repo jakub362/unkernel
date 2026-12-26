@@ -18,6 +18,8 @@
 //      Cloudflare nie pozwala Workerom laczyc sie w ten sposob z serwerami
 //      stojacymi za Cloudflare, wiec czesc stron sie nie otworzy.
 //      WISP=off w zmiennych Workera wylacza te czesc.
+//      /files/: gotowe programy, ktorych nikt inny nie wydaje na ARM (Arduino
+//      IDE 2), w kawalkach po 20 MiB, tez w Static Assets.
 //   4. /mirror/deb/: PACZKI. Przekazuje pliki z deb.debian.org, zeby apt i
 //      Discover szly zwyklym pobieraniem, a nie przez punkt 3.
 //      /mirror/steam/ tak samo przekazuje pliki klienta Steam prosto z serwera
@@ -43,7 +45,7 @@ const ISOLATED = {
 };
 const text = (status, body, headers = {}) => new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", ...ISOLATED, ...headers } });
 
-function allowed(request, url) {
+export function allowed(request, url) {
 	const o = request.headers.get("origin");
 	if (!o) return false;
 	let h;

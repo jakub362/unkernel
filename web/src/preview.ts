@@ -64,7 +64,7 @@ let active = 0;
 const waiting: Array<() => void> = [];
 
 /** The preview URL of a guest port on this page's kernel. */
-export const previewUrl = (port: number, path = "/"): string => `/vm/${vmId}/${port}${path}`;
+export const previewUrl = (port: number, path = "/"): string => `${import.meta.env.BASE_URL}vm/${vmId}/${port}${path}`;
 
 /**
  * Serve previews for this kernel handle (boot.ts, once it runs; null once
@@ -172,7 +172,8 @@ async function serve(r: RelayRequest, port: MessagePort) {
  * the referrer.
  */
 export function previewEscape(): string | null {
-	if (location.pathname.startsWith("/vm/")) return null;
+	const root = import.meta.env.BASE_URL;
+	if (location.pathname.startsWith(`${root}vm/`)) return null;
 	let from = "";
 	try { from = (window.frameElement as HTMLElement | null)?.dataset.kwPreview ?? ""; } catch { /* a cross-origin parent */ }
 	if (!from && document.referrer) {
@@ -181,8 +182,8 @@ export function previewEscape(): string | null {
 			if (u.origin === location.origin) from = u.pathname;
 		} catch { /* not a URL */ }
 	}
-	const m = /^\/vm\/[\w-]+\/\d+(?=\/)/.exec(from);
-	return m ? m[0] + location.pathname + location.search + location.hash : null;
+	const m = from.startsWith(root) ? /^vm\/[\w-]+\/\d+(?=\/)/.exec(from.slice(root.length)) : null;
+	return m ? root + m[0] + location.pathname + location.search + location.hash : null;
 }
 
 /** What Web Preview shows where nothing answers (a page of its own: i18n/ does not reach it). */

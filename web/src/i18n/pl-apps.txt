@@ -427,6 +427,7 @@ codeblocks|Małe środowisko do C i C++
 wireshark|Podglądaj ruch w sieci
 meld|Porównuj pliki i foldery
 sqlitebrowser|Otwieraj i edytuj bazy SQLite
+arduino2|Nowe Arduino IDE: podpowiedzi, płytki i biblioteki (duże pobieranie, wolny start)
 arduino|Pisz i kompiluj szkice Arduino (1.8; płytki: porty szeregowe w Ustawieniach)
 fritzing|Układy z Arduino na płytce stykowej
 kicad|Schematy i płytki drukowane

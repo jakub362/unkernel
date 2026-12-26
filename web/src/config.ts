@@ -260,6 +260,9 @@ export const DEFAULT_DISTRO = DISTROS_OFFERED.find((d) => d.name === "debian")?.
 /** The Android image (KW_ANDROID; apps/android/android.ts), a second read-only disk, read as it is used; or "": none. */
 export const ANDROID_URL = typeof __KW_ANDROID__ === "string" && __KW_ANDROID__ ? new URL(__KW_ANDROID__, location.origin).href : "";
 
+/** Files some apps need that nobody else serves (KW_NET; web/cloudflare/pack.mjs KW_FILES). */
+export const FILES = new URL("/files", (typeof __KW_NET__ === "string" && __KW_NET__) || (typeof location === "undefined" ? "http://localhost" : location.origin)).href;
+
 /** The page's own mirror (KW_MIRROR), or "": the project's. */
 export const OWN_MIRROR = typeof __KW_MIRROR__ === "string" && __KW_MIRROR__ ? new URL(__KW_MIRROR__, location.origin).href : "";
 
@@ -280,6 +283,8 @@ export const DEFAULT_ROUTES: Readonly<Record<string, string>> = Object.freeze({
 	"mirror.unkernel.dev": "https://mirror.unkernel.dev",
 	// Ladybird's apt repository (apps/browsers/ladybird.ts), as Debian's.
 	"apt.ladybird.org": "https://mirror.unkernel.dev/ladybird",
+	// Arduino's boards and libraries (apps/maker/arduino2.ts): behind Cloudflare, but with CORS headers.
+	"downloads.arduino.cc": "https://downloads.arduino.cc",
 	// Aptoide's catalogue (apps/android/android-store.ts), which Wisp on a Worker cannot reach.
 	...(OWN_MIRROR ? { "ws75.aptoide.com": `${OWN_MIRROR}/aptoide` } : {}),
 });
