@@ -57,6 +57,8 @@ import type { DndBridge, Wland } from "wland/client";
 import { getGpuLast, gpuSource, handleSource, stats, type Stats } from "./wayland/buffers.ts";
 import { createCopyOut, withholdPaths } from "./wayland/copyout.ts";
 import { createHost } from "./wayland/host.ts";
+import { attachSoftKeys } from "./wayland/softkeys.ts";
+import { attachTouch } from "./wayland/touch.ts";
 import { applyKeymap, initialKeymap, keymapChoice, setKeymapChoice } from "./wayland/keymap.ts";
 import { attachLook } from "./wayland/look.ts";
 import { attachPaste } from "./wayland/paste.ts";
@@ -177,9 +179,10 @@ export function attachWayland(vm: KernelHandle, log: (line: string) => void): ((
 		hosted.attach(started);
 		withholdPaths(started.engine, W.TEXT_MIMES);
 		dnd = waylandDnd(W, started, log);
+		const unTouch = attachTouch(), unKeys = attachSoftKeys();
 		const unPaste = attachPaste(started, container, W.TEXT_MIMES, log);
 		// Its dispose ends the host and the drags too.
-		const wl: Wland = { ...started, dispose() { unPaste(); look.dispose(); started.dispose(); dnd?.dispose(); hosted.dispose(); if (getHost() === hosted) setHost(null); } };
+		const wl: Wland = { ...started, dispose() { unPaste(); unTouch(); unKeys(); look.dispose(); started.dispose(); dnd?.dispose(); hosted.dispose(); if (getHost() === hosted) setHost(null); } };
 		// Stopped while wland loaded: this kernel is gone, and a later one may have its own.
 		if (stopped) wl.dispose();
 		else {

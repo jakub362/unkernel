@@ -16,6 +16,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { trackBottom } from "../bottom.ts";
 import { KW } from "../kw.ts";
 import { installShortcuts } from "../keys.ts";
+import { keyboardGone, sinkFocused } from "../wayland/softkeys.ts";
 import { ui$, useStore } from "../store.ts";
 import { terminalHasFocus } from "../termtabs.ts";
 import { useTheme } from "../themes/index.ts";
@@ -140,12 +141,14 @@ function useViewport(app: RefObject<HTMLDivElement | null>) {
 function useKeyBar(mobile: boolean) {
 	useEffect(() => {
 		if (!mobile) return;
-		let tallest = 0, tallestW = 0;
+		let tallest = 0, tallestW = 0, was = false;
 		const update = () => {
 			const h = visualViewport?.height ?? innerHeight;
 			if (innerWidth !== tallestW) { tallest = 0; tallestW = innerWidth; }
 			tallest = Math.max(tallest, h);
-			const on = h < tallest - 120 && terminalHasFocus(); // a terminal itself, never wland's input sink
+			const up = h < tallest - 120, on = up && (terminalHasFocus() || sinkFocused()); // a terminal, or a program (wayland/softkeys.ts)
+			if (was && !up) keyboardGone();
+			was = up;
 			if (ui$().get().keysOn !== on) ui$().set({ keysOn: on });
 		};
 		const later = () => setTimeout(update, 0); // after focus lands elsewhere
@@ -197,8 +200,8 @@ function usePinchFont(mobile: boolean) {
 		const span = (t: TouchList) => Math.hypot(t[0]!.clientX - t[1]!.clientX, t[0]!.clientY - t[1]!.clientY);
 		let pinch: { d: number; size: number; on: boolean } | null = null;
 		const startPinch = (e: TouchEvent) => {
-			// Not over the guest's display or its touch controls (a d-pad and a button held at once).
-			const onDisplay = [...e.touches].some((t) => !!(t.target as Element | null)?.closest?.("#fb-layer"));
+			// Not over a program (wayland/touch.ts), the guest's display or its touch controls (a d-pad and a button held at once).
+			const onDisplay = [...e.touches].some((t) => !!(t.target as Element | null)?.closest?.("#fb-layer, [id^='win-wl-']"));
 			pinch = { d: span(e.touches), size: ui$().get().fontSize, on: !onDisplay && !!(e.target as Element | null)?.closest?.("#desktop") };
 		};
 		const start = (e: TouchEvent) => { if (e.touches.length === 2) startPinch(e); };

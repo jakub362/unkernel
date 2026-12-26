@@ -21,6 +21,7 @@ import {
 	type Photo, type Wallpaper,
 } from "../desktop.ts";
 import { APPS } from "../apps/index.ts";
+import { APP_SCALES, appScale, setAppScale } from "../app-scale.ts";
 import { useAppVisible } from "../sysapps.ts";
 import { sessionApps, setSession, setSessionAuto, useSession, useSessionAuto } from "../session-apps.ts";
 import { H3, useSection } from "./AppShell.tsx";
@@ -39,6 +40,7 @@ export function DesktopSettings() {
 			<DesktopTheme />
 			<Theme />
 			<Language />
+			<AppScale />
 			<OpenAppsIn />
 			<H3>Wallpaper</H3>
 			<Builtins />
@@ -46,6 +48,20 @@ export function DesktopSettings() {
 			<Photos />
 			<PhotoOptions />
 		</>
+	);
+}
+
+/** How large programs draw themselves (app-scale.ts). */
+function AppScale() {
+	const [now, setNow] = useState(appScale);
+	return (
+		<fieldset className="mt-5 flex max-w-sm flex-col gap-1.5">
+			<legend className="mb-1.5 text-[11.5px] text-faint">Size of programs</legend>
+			<div className="flex flex-wrap gap-x-5 gap-y-1" role="radiogroup" id="opt-app-scale">
+				{APP_SCALES.map((v) => <Radio key={v} id={`opt-app-scale-${v * 100}`} value={String(v)} current={String(now)} label={`${v * 100}%`} onPick={() => { setAppScale(v); setNow(v); }} />)}
+			</div>
+			<small className="text-[11.5px] text-faint">Buttons and text in programs, larger for fingers. For the programs you open from now on.</small>
+		</fieldset>
 	);
 }
 

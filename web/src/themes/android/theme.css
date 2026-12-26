@@ -279,6 +279,11 @@
 :root[data-desktop="android"][data-wallpaper="light"] #dock.m-homebar[data-home] .m-handle { background: #1d1b20; }
 :root[data-desktop="android"] .m-handle-hit:active .m-handle { width: 128px; height: 6px; }
 :root[data-desktop="android"] .m-handle-hit:focus-visible .m-handle { outline: 2px solid var(--md-primary); outline-offset: 4px; }
+:root[data-desktop="android"] .m-kbd {
+	position: absolute; right: max(4px, var(--sc, 0px)); bottom: var(--sb); z-index: 1; width: 52px; height: calc(var(--dock-h) + 8px); display: grid; place-items: center;
+	color: var(--md-on-surface); opacity: .75; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+:root[data-desktop="android"] .m-kbd:active { opacity: 1; }
 :root[data-desktop="android"] .m-sr-btn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :root[data-desktop="android"] .m-sr-btn:focus-visible { left: 8px; bottom: 2px; width: auto; height: auto; clip: auto; padding: 6px 12px; border-radius: 16px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); font: 500 14px var(--font-sans); }
 

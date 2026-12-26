@@ -1719,6 +1719,18 @@ answered at the kernel's next yield.
   Pointer Lock from wland. Fingers cannot be locked, and some browsers
   have none: `wayland/look.ts` (described at its top) stands in for it
   there and turns touches on that window into a mouse's moves and buttons.
+- Fingers and the on-screen keyboard in programs (`wayland/touch.ts` and
+  `wayland/softkeys.ts`, described at their tops): a held finger is the right
+  button, two fingers scroll or zoom (Ctrl and the wheel), not in games, and
+  browsers keep their own two-finger gestures; the home bar's keyboard button
+  (`#m-keyboard`) and Show Keyboard in the window's menu open the keyboard for
+  programs without a text field, whose composed words are typed as keys; the
+  extra keys' bar (`#keys`) shows over programs too. Chromium gets
+  `--enable-wayland-ime` on phones, else it names no text field. Settings,
+  Look and desktop, Size of programs (`app-scale.ts`) sets the toolkits'
+  scale for programs started from then on. Tried 2026-12-26 with touches and
+  compositions sent by headless Chromium (Writer, foot, Chromium, KSudoku);
+  not on a real phone or with its keyboard.
 - What a phone brings back from its file picker or another app arrives
   while the machine is still held (autosuspend.ts): `running.ts`
   `whenReady()` makes it wait; do not refuse on `isHeld()`.

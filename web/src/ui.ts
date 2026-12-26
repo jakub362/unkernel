@@ -16,6 +16,8 @@ import { openSection, showSystem } from "./sysapps.ts";
 import { fmtMiB, fmtT } from "./format.ts";
 import { exitPending, initialView, rebootTailscale, savedExitNode } from "./tailscale.ts";
 import { PRIVATE } from "./private.ts";
+import { pressSoftKey } from "./wayland/softkeys.ts";
+import { waylandFocused } from "./wayland/state.ts";
 import { desktop } from "./wm.ts";
 
 export type { CheckResult, State } from "./store.ts";
@@ -544,6 +546,7 @@ export function createUi(cfg: Config) {
 		setCtrl(on: boolean) { $.set({ ctrl: on }); },
 		/** A key bar button: arrows, Esc, Tab, ^C, Ctrl (latches), the shortcut prefix (arms it, or disarms it: keys.ts), Paste, or a character. */
 		pressKey(k: string) {
+			if (waylandFocused()) { pressSoftKey(k); return; }
 			const ctrl = $.get().ctrl;
 			if (k === "ctrl") { ui.setCtrl(!ctrl); return; }
 			if (k === "prefix") { ui.setCtrl(false); ui.setPrefix(!$.get().prefix); return; }

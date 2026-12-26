@@ -288,6 +288,11 @@
 :root[data-desktop="ios"][data-wallpaper="light"] #dock.m-homebar[data-home] .m-handle { background: #000; }
 :root[data-desktop="ios"] .m-handle-hit:active .m-handle { width: 150px; }
 :root[data-desktop="ios"] .m-handle-hit:focus-visible .m-handle { outline: 2px solid var(--ios-blue); outline-offset: 4px; }
+:root[data-desktop="ios"] .m-kbd {
+	position: absolute; right: max(4px, var(--sc, 0px)); bottom: var(--sb); z-index: 1; width: 52px; height: calc(var(--dock-h) + 8px); display: grid; place-items: center;
+	color: var(--ios-label); opacity: .75; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+:root[data-desktop="ios"] .m-kbd:active { opacity: 1; }
 :root[data-desktop="ios"] .m-sr-btn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :root[data-desktop="ios"] .m-sr-btn:focus-visible { left: 8px; bottom: 4px; padding: 4px 10px; border-radius: 10px; background: var(--ios-glass-strong); color: var(--ios-label); font: 600 12px var(--font-sans); }
 

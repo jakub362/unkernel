@@ -22,6 +22,7 @@
 //      too (a minimized one comes back);
 //   3. a program's window (shoot.ts): Take a Picture, Record Video (Stop
 //      Recording while one runs);
+//      before them on a touch screen, Show Keyboard (wayland/softkeys.ts);
 //   4. the caller's `more`;
 //   5. Close Window, unless the window cannot be closed (wm.close(): the
 //      app may ask first, or refuse; a Wayland window's app is sent
@@ -40,6 +41,7 @@ import { canFilm, canShoot, filming$, takePicture, toggleFilm } from "./shoot.ts
 import { isRunning, ui$ } from "./store.ts";
 import { closeTerminal, newTerminal, newTerminalWindow, selectTerminal } from "./terminals.ts";
 import { CONSOLE_WIN, termWindow } from "./termtabs.ts";
+import { showKeyboard } from "./wayland/softkeys.ts";
 import { focusWayland, isWaylandWindow, waylandFocused } from "./wayland.ts";
 import { wm, wm$ } from "./wm.ts";
 
@@ -108,5 +110,6 @@ export function windowItems(id: string, { first = [], more = [] }: { first?: Men
 		...(canFilm() ? [{ label: film ? "Stop Recording" : "Record Video", icon: <CameraIcon size={13} />, disabled: w.minimized && !film, run: () => toggleFilm(id) }] : []),
 	] : [];
 	const close: MenuEntry[] = w.closable !== false ? [{ label: "Close Window", icon: <CloseIcon />, run: () => void wm.close(id) }] : [];
-	return groups(first, terminal, frame, shoot, more, close);
+	const keyboard: MenuEntry[] = isWaylandWindow(id) && matchMedia("(pointer: coarse)").matches ? [{ label: "Show Keyboard", icon: <PromptIcon />, run: () => { showWindow(id); showKeyboard(); } }] : [];
+	return groups(first, terminal, frame, keyboard, shoot, more, close);
 }

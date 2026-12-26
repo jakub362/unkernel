@@ -12,7 +12,10 @@
 // beside it opens the switcher; both read only to assistive technology and
 // the keyboard (.sr-only until focused). Hidden with the rest of the chrome
 // while the on-screen keyboard is up (style.css :root.kb #dock).
+// At its right end, over a program: the button that opens that keyboard.
 import { useEffect, useRef } from "react";
+import { showKeyboard } from "../../wayland/softkeys.ts";
+import { useWaylandFocused } from "../../wayland/state.ts";
 import { attachHomeBar, type BarEnd } from "./gestures.ts";
 import { followBar, goHomeAnimated, releaseBar } from "./motion.ts";
 import { goHome, mobile$, neighbour, setOverlay, switchTo, toggleOverlay, useHome, useMobile } from "./state.ts";
@@ -20,6 +23,7 @@ import { goHome, mobile$, neighbour, setOverlay, switchTo, toggleOverlay, useHom
 export function HomeBar({ label, onHomeSwipe }: { label: string; onHomeSwipe?: () => void }) {
 	const bar = useRef<HTMLButtonElement>(null);
 	const home = useHome();
+	const program = useWaylandFocused();
 	const sw = useMobile((s) => s.overlay === "switcher");
 	const hs = useRef(onHomeSwipe);
 	hs.current = onHomeSwipe;
@@ -53,7 +57,16 @@ export function HomeBar({ label, onHomeSwipe }: { label: string; onHomeSwipe?: (
 				onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); goHomeAnimated(); } }}>
 				<span className="m-handle" aria-hidden="true" />
 			</button>
+			{program && !home && !sw && (
+				<button id="m-keyboard" type="button" className="m-kbd" aria-label="Show Keyboard" title="Show Keyboard" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={showKeyboard}><KeyboardGlyph /></button>
+			)}
 			<button type="button" className="m-sr-btn" aria-label="App Switcher" aria-pressed={sw} onClick={() => toggleOverlay("switcher", true)}>App Switcher</button>
 		</footer>
 	);
 }
+
+const KeyboardGlyph = () => (
+	<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+		<rect x="2.5" y="6" width="19" height="12" rx="2.2" /><path d="M6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M6.5 14h.01M17.5 14h.01M10 14h4" />
+	</svg>
+);

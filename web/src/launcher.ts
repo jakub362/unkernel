@@ -77,6 +77,7 @@
 // but disabled, with why; so is one whose `packages` leave out this boot's
 // distro (?distro=).
 import { fetchAhead } from "./ahead.ts";
+import { appScale, appScaleSh } from "./app-scale.ts";
 import { createElement } from "react";
 import { isPageApp, type App, type AppDef, type AppDownload, type AppFiles, type Distro, type TerminalApp } from "./apps/types.ts";
 import { Installer } from "./components/Installer.tsx";
@@ -320,7 +321,7 @@ set -e
 # Root for the steps written $SUDO: sudo, unless this runs as root already.
 ${SUDO_SH}
 cd "$(dirname "$0")"
-${d.needs?.wayland && !d.session && !d.gvfs ? LEAN_SH : ""}${installedTest(d) ? "[ -n \"$KW_CHECKED\" ] || ./install.sh   # the launcher has just looked\n" : ""}${d.commands.map((c) => step(c)).join("")}`;
+${d.needs?.wayland && !d.session && !d.gvfs ? LEAN_SH : ""}${d.needs?.wayland && !d.session ? appScaleSh() : ""}${installedTest(d) ? "[ -n \"$KW_CHECKED\" ] || ./install.sh   # the launcher has just looked\n" : ""}${d.commands.map((c) => step(c)).join("")}`;
 }
 
 /** What an app lacks before it can run (planApp()). */
@@ -628,7 +629,7 @@ const starting = new Set<string>();
 /** Apps whose packages and files this boot has checked and written: id to readyKey(). */
 const ready = new Map<string, string>();
 /** What would be written for the app now. */
-const readyKey = async (d: TerminalApp): Promise<string> => JSON.stringify([d.commands, appPackages(d), typeof d.files === "function" ? await d.files() : d.files]);
+const readyKey = async (d: TerminalApp): Promise<string> => JSON.stringify([appScale(), d.commands, appPackages(d), typeof d.files === "function" ? await d.files() : d.files]);
 
 /** The guest's own screen (display.ts, which this module cannot import: the terminals need it first). */
 const DISPLAY_WIN = "display";

@@ -5,11 +5,13 @@
 // prefix (^A: arms it, keys.ts, as Ctrl-A on a keyboard does, and the
 // shortcuts HUD shows; again disarms it), arrows, a few symbols and Paste.
 // The display's soft keyboard (Display.tsx, Pad.tsx) shows one too, with its own press
-// (key presses for the guest), without the prefix key and without Paste there.
+// (key presses for the guest), without the prefix key and without Paste there;
+// a program's window has this one, without them too (wayland/softkeys.ts).
 import { useRef, type MouseEvent, type TouchEvent } from "react";
 import { KW } from "../kw.ts";
 import { PREFIX, PREFIX_SHORT } from "../keys.ts";
 import { useStore } from "../store.ts";
+import { useWaylandFocused } from "../wayland/state.ts";
 
 type K = { key: string; label: string; word?: boolean; aria?: string; title?: string } | "gap";
 const KEYS: K[] = [
@@ -38,6 +40,7 @@ export function Keys({ show, onPress, omit, className = "" }: {
 	const keysOn = useStore((s) => s.keysOn);
 	const prefix = useStore((s) => s.prefix);
 	const on = show ?? keysOn;
+	const program = useWaylandFocused() && !onPress;
 	// Keep focus (and so the on-screen keyboard) on the terminal: a mouse
 	// press is cancelled at mousedown; a tap is handled at touchend, whose
 	// cancellation suppresses the tap's focus change and click. A touch that
@@ -60,7 +63,7 @@ export function Keys({ show, onPress, omit, className = "" }: {
 			}}
 			onClick={(e) => press(keyOf(e))}
 		>
-			{KEYS.filter((k) => k === "gap" || (!omit?.includes(k.key) && !(onPress && k.key === "prefix"))).map((k, i) => k === "gap"
+			{KEYS.filter((k) => k === "gap" || (!omit?.includes(k.key) && !((onPress || program) && k.key === "prefix") && !(program && k.key === "paste"))).map((k, i) => k === "gap"
 				? <span key={i} className="mx-px my-2 w-px flex-none bg-line" />
 				: (
 					<button

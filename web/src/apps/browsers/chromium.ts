@@ -27,6 +27,8 @@
 // with a smaller scale factor, the largest step of 0.05 at which it fits
 // (0.7 on a 390 px phone; not below 0.6: at 0.5 its window went away), as
 // the workspace is when it starts (a phone turned later keeps it).
+import { appScale } from "../../app-scale.ts";
+import { KW } from "../../kw.ts";
 import { wm$ } from "../../wm.ts";
 import type { TerminalApp } from "../types.ts";
 
@@ -35,12 +37,14 @@ const MIN_W = 532;
 
 const OMNIBOX_PAGES = "WebUIOmniboxPopup,WebUIOmniboxAimPopup,WebUIOmniboxFullPopup";
 
+/** On a phone: Chromium says where its text fields are, so the on-screen keyboard opens in them. */
+const imeFlag = () => (KW.config?.mobile ? " --enable-wayland-ime --wayland-text-input-version=3" : "");
+
 /** --force-device-scale-factor for the workspace's width, or "" (it fits as it is). */
 function scaleFlag(): string {
 	const w = wm$.get().area.w || innerWidth;
-	if (w >= MIN_W) return "";
-	const scale = Math.max(0.6, Math.floor((w / MIN_W) * 20) / 20);
-	return ` --force-device-scale-factor=${scale}`;
+	const scale = Math.min(appScale(), Math.max(0.6, Math.floor((w / MIN_W) * 20) / 20));
+	return scale === 1 ? "" : ` --force-device-scale-factor=${scale}`;
 }
 
 export default {
@@ -55,6 +59,6 @@ export default {
 	packages: { debian: ["chromium", "libegl1", "libegl-mesa0", "libva2", "libva-drm2", "fonts-liberation", "dbus-daemon"] },
 	// Read when it launches (run.sh): the scale for the workspace then.
 	get commands() {
-		return [`dbus-run-session -- chromium --no-first-run --no-default-browser-check --disable-background-networking --hide-crash-restore-bubble --disable-features=${OMNIBOX_PAGES}${scaleFlag()} about:blank`];
+		return [`dbus-run-session -- chromium --no-first-run --no-default-browser-check --disable-background-networking --hide-crash-restore-bubble --disable-features=${OMNIBOX_PAGES}${scaleFlag()}${imeFlag()} about:blank`];
 	},
 } satisfies TerminalApp;
