@@ -1081,6 +1081,7 @@ retry without a new reason.
 
 | Idea | Result |
 | --- | --- |
+| Remembering hot code: a bitmap, shared by the CPUs and kept from boot to boot, of the contents of blocks that got hot, which then compile after 2^12 instructions (branch `hot-code`, 2026-12-26) | 1.4-2x the compiles (regions form before their neighbours are decoded and are compiled again); first windows in the page on 2 CPUs with the map filled: Firefox 80 vs 60-64 s, Chromium 30 vs 20-22, Dolphin 24 vs 14-19, Writer 37 vs 34-38, Inkscape 52 vs 41-42, GIMP 78 vs 62 |
 | Threaded dispatch (`continue :sw` per handler) | a `br_table` per handler, run loop 7x larger, `kwemu.o` 528 vs 363 KB; `npx --version` 6.14 vs 3.66 s with `--no-jit` |
 | Tail-call dispatch (`return_call_indirect` chain) | about 2x slower |
 | Fusing common op pairs | no gain |

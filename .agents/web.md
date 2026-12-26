@@ -2772,6 +2772,15 @@ with: Chromium 119 and 21 s, Firefox 77 and 50 s, Writer over 120 and 36 s,
 GIMP over 120 and 112 s, Dolphin 35 and 12 s, SuperTux 34 and 14 s; the
 second figures are those of a server that answers at once.
 
+Some of a first start is work that need not be done again: GIMP asks each
+plug-in what it offers (its list is shipped, with the language it holds for:
+apps/pictures/gimp.ts) and LibreOffice makes its profile (shipped:
+apps/office/profile.ts). First windows in a new boot, images served at once
+(2026-12-26): GIMP 134 to 55-62 s, Writer 43 to 34-38 s. A new image with
+another GIMP asks again by itself; ship its list then. Wayland apps get no
+GVfs services and no accessibility bus (launcher.ts `LEAN_SH`); a file
+manager sets `gvfs`.
+
 `shoot.ts` saves a picture (PNG) or a video (MP4 or WebM, with the guest's
 sound) of a program's window as a download: Take a Picture and Record Video
 in the window's menu (winmenu.tsx), Picture and Video in the phones' quick
