@@ -2490,6 +2490,37 @@ KW_ANDROID=https://NET/distros/android-HASH.erofs`, then `pack.mjs` with the
 same `KW_BASE`. Settings, files and the data disk belong to the site's
 origin, so they are not those of the page at another address.
 
+## Arduino IDE 2
+
+Arduino has no Linux arm64 build of it, so `guest/tools/arduino-ide.sh` makes
+one from their x86-64 release: arm64 Electron, tools and Node modules. Its
+pieces (`KW_FILES` of `pack.mjs`, 133 MB) are served under `/files/`, and
+`apps/maker/arduino2-files.ts` has their SHA-256. It runs through Xwayland:
+Electron 30 crashes as a Wayland client here. Boards and libraries come from
+downloads.arduino.cc, which our network cannot reach; `fetch.py` in
+`arduino2.ts` hands arduino-cli's requests to the page.
+
+`guest/tools/arduino-ide/patch.mjs` changes the IDE's scripts for speed, each
+change by a text that must be there exactly once, so a new version stops it:
+
+- `start.js` starts the server at once and the window's page beside it; its
+  requests are held until the server answers. The page is `ide://app/`,
+  because Chromium keeps compiled scripts only for listed schemes.
+- `cache.js` runs the server's scripts from V8 code caches. Those and the
+  page's are in the archive, taken from a start in the guest with
+  `KW_SAVE_CACHE=1` (arduino-ide.sh says how): V8 refuses those of another
+  architecture. After a change of a script without new caches it still
+  works, only slower.
+- The settings and shortcut panels are made when first shown, the splash does
+  not move, scripts are plain ASCII (V8 keeps them at a byte a character).
+
+Until the editor shows, two CPUs of a 2-core machine without a GPU
+(2026-12-26): 204 s the first time and 179 s after, from 415 and 279 to 333.
+The window's process halved (186 to 95 s of CPU); most of what is left is
+Electron's own start (54 s before the page loads) and arduino-cli reading its
+boards. Compiling was checked with arduino-cli, not with the Verify button;
+uploading to a real board was not.
+
 ## Offline
 
 An app's menu (Kickoff, the launcher, Plasma Mobile's) has Use Offline in a

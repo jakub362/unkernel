@@ -71,8 +71,10 @@ class S(http.server.ThreadingHTTPServer):
 S(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
 `;
 
-const CLI_SH = `#!/bin/sh
+const CLI_SH = `#!/bin/bash
 # arduino-cli through fetch.py (see arduino2.sh)
+i=0
+while ! (: < /dev/tcp/127.0.0.1/38211) 2>/dev/null && [ $i -lt 60 ]; do i=$((i + 1)); sleep 0.5; done
 export ARDUINO_NETWORK_PROXY=http://127.0.0.1:38211 SSL_CERT_FILE="$HOME/.apps/arduino2/ca.pem"
 exec "$0.bin" "$@"
 `;
@@ -101,11 +103,13 @@ if [ ! -e ca.pem ]; then
 	chmod 600 key.pem
 	cat /etc/ssl/certs/ca-certificates.crt cert.pem > ca.pem
 fi
+# The compiled form of the window's scripts, where Chromium looks for it (arduino-ide.sh).
+C=~/.config/arduino-ide/"Code Cache"
+[ -e "$C" ] || { mkdir -p "$C"; cp -r arduino-ide/page-cache "$C/js"; }
 [ -e ~/.arduinoIDE/settings.json ] || { mkdir -p ~/.arduinoIDE; cp settings.json ~/.arduinoIDE/; }
 python3 fetch.py 38211 cert.pem key.pem &
 trap 'kill %1 2>/dev/null' EXIT
-for i in $(seq 60); do (: < /dev/tcp/127.0.0.1/38211) 2>/dev/null && break; sleep 0.5; done
-echo "Starting: about seven minutes the first time (the window shows the logo meanwhile), then faster"
+echo "Starting: three or four minutes (the window shows the logo meanwhile)"
 export FRONTEND_CONNECTION_TIMEOUT=900000
 dbus-run-session -- ./arduino-ide/arduino-ide --no-sandbox --ozone-platform=x11 --password-store=basic
 `;
@@ -114,7 +118,7 @@ export default {
 	id: "arduino2",
 	title: "Arduino IDE 2",
 	desc: "The new Arduino IDE: autocomplete, board and library manager (a large download, slow to start)",
-	slow: 7,
+	slow: 4,
 	icon: "♾️",
 	colors: ["#2dd4bf", "#134e4a"],
 	needs: { net: true, wayland: true },
