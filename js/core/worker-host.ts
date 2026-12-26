@@ -278,6 +278,8 @@ export class WorkerKernel implements KernelHandle {
 	#profiles = new Map<number, (r: ProfileReport | undefined) => void>();
 	#nextProfile = 1;
 	#profile: ProfileReport | undefined;
+	/** hotCode() calls waiting for "hot-code-result", by id. */
+	#hotCodes = new Map<number, (codes: Uint32Array | null) => void>();
 	/**
 	 * Snapshots asked of the worker, by id. With a commit: the snapshot the
 	 * worker holds the kernel for ("snapshot-held"), the commit's signal, and
@@ -608,6 +610,10 @@ export class WorkerKernel implements KernelHandle {
 			w.reject(m.commitFailed && w.own && w.busy ? new Error(`snapshot: host file systems: ${w.busy}`, { cause: e }) : e);
 			break;
 		}
+		case "hot-code-result":
+			this.#hotCodes.get(m.id)?.(m.codes);
+			this.#hotCodes.delete(m.id);
+			break;
 		case "profile-result":
 			this.#profiles.get(m.id)?.(m.report);
 			this.#profiles.delete(m.id);
@@ -705,6 +711,8 @@ export class WorkerKernel implements KernelHandle {
 		this.#vsock?.shutdown();
 		for (const resolve of this.#profiles.values()) resolve(this.#profile);
 		this.#profiles.clear();
+		for (const resolve of this.#hotCodes.values()) resolve(null);
+		this.#hotCodes.clear();
 		for (const c of this.#shmCalls.values()) c.reject(new ShmError("ECONNABORTED", "the kernel exited"));
 		this.#shmCalls.clear();
 		this.#shm?.shutdown();
@@ -1220,6 +1228,16 @@ export class WorkerKernel implements KernelHandle {
 	/** Disk `index`'s current content as a kwsparse image in parts (CowDisk or OpfsDisk exportParts(); gzipBlob() compresses them). */
 	exportDisk(index: number): Promise<{ size: number; blocks: number; parts: BlobPart[] }> {
 		return this.#diskOp(index, "export") as Promise<{ size: number; blocks: number; parts: BlobPart[] }>;
+	}
+
+	/** See KernelHandle.hotCode(): a round trip; null after the exit. */
+	hotCode(add?: Uint32Array): Promise<Uint32Array | null> {
+		if (this.#result) return Promise.resolve(null);
+		const id = this.#nextProfile++;
+		return new Promise((resolve) => {
+			this.#hotCodes.set(id, resolve);
+			this.#endpoint.post({ t: "hot-code", id, add });
+		});
 	}
 
 	/** With the profile option: the samples so far (a round trip), or after the exit the worker's last report. */

@@ -8,6 +8,7 @@ import type { CpuBlocker, CpuEndpoint, CpuInit, CpuLimit } from "./cpu.ts";
 import type { DisplayFrame, DisplayHost, DisplayMode, DisplayOption, DisplaySize, DisplayStats } from "./display.ts";
 import type { Evdev, InputHost, InputState, InputStats } from "./input.ts";
 import type { JitStats, KwemuStats } from "./jit.ts";
+import { hotCode } from "./hot-code.ts";
 import type { ProfileOptions, ProfileReport, SamplerHandle, SamplerInit } from "./profile.ts";
 import type { SoundHost, SoundInOption, SoundInStats, SoundOption, SoundState, SoundStats } from "./sound.ts";
 import { prepareCamera, type CameraFrameStore, type CameraFormat, type CameraOption, type CameraStats } from "./camera.ts";
@@ -593,6 +594,13 @@ export interface KernelHandle {
 	snapshot(opts?: SnapshotOptions): Promise<KernelSnapshot>;
 	/** Counters (in a worker: the latest snapshot, at most about 500 ms old while running). */
 	stats(): InstanceStats;
+	/**
+	 * The guest code that has got hot so far, as numbers that name it in any
+	 * process and in the next boot (hot-code.ts); null for a kernel without
+	 * the JIT's map. `add`: such numbers from an earlier boot, to compile that
+	 * code as soon as it runs instead of once it proves hot again.
+	 */
+	hotCode(add?: Uint32Array): Promise<Uint32Array | null>;
 	/** With the profile option: the samples so far (after the exit: all of them), else undefined. In a worker, a round trip. */
 	profile(): Promise<ProfileReport | undefined>;
 	/** Memory actually allocated, in MiB. */
@@ -1178,6 +1186,11 @@ export class KernelInstance implements KernelHandle {
 			usb: this.#usb?.stats,
 			gpu: k.gpu ? { ...k.gpu.stats } : undefined,
 		};
+	}
+
+	/** See KernelHandle.hotCode(). */
+	hotCode(add?: Uint32Array): Promise<Uint32Array | null> {
+		return Promise.resolve(hotCode(this.kernel.memory, this.kernel.exports, add));
 	}
 
 	/** With the profile option: the samples so far (profile.ts), else undefined. */

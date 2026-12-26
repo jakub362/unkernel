@@ -694,6 +694,12 @@ export function serveKernel(port: WorkerPort, options: ServeKernelOptions = {}):
 			} else holds.set(msg.id, { early: how }); // before the kernel asked (its microtasks after the commit)
 			break;
 		}
+		case "hot-code": {
+			const { id, add } = msg;
+			if (!instance) post({ t: "hot-code-result", id, codes: null });
+			else void instance.hotCode(add).then((codes) => post({ t: "hot-code-result", id, codes }));
+			break;
+		}
 		case "profile": {
 			const { id } = msg;
 			if (!instance) post({ t: "profile-result", id });
